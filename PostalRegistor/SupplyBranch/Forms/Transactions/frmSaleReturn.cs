@@ -103,13 +103,18 @@ namespace SupplyBranch.Forms.Transactions
 
             foreach (TextBox tb in new[]
             {
-                txtReturnNo, txtFinancialYear, txtReturnStatus,
+                txtFinancialYear, txtReturnStatus,
                 txtOfficeName, txtInvoiceNo, txtSupplyDate
             })
             {
                 tb.ReadOnly = true;
                 tb.TabStop = false;
             }
+
+            // Return No ab manually enter hota hai (auto SR0001/26-27 hata diya gaya).
+            txtReturnNo.ReadOnly = false;
+            txtReturnNo.TabStop = true;
+            txtReturnNo.MaxLength = 30;
 
             dtReturnDate.ValueChanged += dtReturnDate_ValueChanged;
             AppTheme.ThemeChanged += HandleThemeChanged;
@@ -257,7 +262,7 @@ namespace SupplyBranch.Forms.Transactions
                 cmbFilterStatus.Items.AddRange(new object[] { "All", "Draft", "Posted" });
                 cmbFilterStatus.SelectedIndex = 0;
 
-                RefreshFinancialYearAndPreviewNo();
+                RefreshFinancialYear();
                 SetStatus(StatusDraft, "Draft");
 
                 LoadIssuedSuppliesCombo();
@@ -277,23 +282,13 @@ namespace SupplyBranch.Forms.Transactions
         private void dtReturnDate_ValueChanged(object sender, EventArgs e)
         {
             if (_isLoadingData || _returnID > 0) return;
-            RefreshFinancialYearAndPreviewNo();
+            RefreshFinancialYear();
         }
 
-        private void RefreshFinancialYearAndPreviewNo()
+        private void RefreshFinancialYear()
         {
             string fy = SupplyDAL.GetFinancialYearsRange(dtReturnDate.Value).CurrentFY;
             txtFinancialYear.Text = fy;
-
-            try
-            {
-                var next = _returnDal.GetNextReturnNumber(fy);
-                txtReturnNo.Text = next.ReturnNo;
-            }
-            catch
-            {
-                txtReturnNo.Text = "SR0001/" + fy;
-            }
         }
 
         private void btnModeEntry_Click(object sender, EventArgs e)
@@ -1172,6 +1167,34 @@ namespace SupplyBranch.Forms.Transactions
         {
             _errors.Clear();
 
+            string returnNo = (txtReturnNo.Text ?? string.Empty).Trim();
+            txtReturnNo.Text = returnNo;
+
+            if (returnNo.Length == 0)
+            {
+                MessageBox.Show("Please enter a Return No.", "Validation",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtReturnNo.Focus();
+                return false;
+            }
+
+            if (returnNo.Length > 30)
+            {
+                MessageBox.Show("Return No cannot be longer than 30 characters.", "Validation",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtReturnNo.Focus();
+                return false;
+            }
+
+            if (_returnDal.ReturnNoExists(returnNo, _returnID))
+            {
+                MessageBox.Show($"Return No '{returnNo}' already exists. Please enter a different number.",
+                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtReturnNo.Focus();
+                txtReturnNo.SelectAll();
+                return false;
+            }
+
             if (_selectedSupplyID <= 0)
             {
                 MessageBox.Show("Please select an Issued Supply first.", "Validation",
@@ -1326,6 +1349,7 @@ namespace SupplyBranch.Forms.Transactions
             {
                 _returnID = _returnDal.SaveDraft(
                     _returnID,
+                    txtReturnNo.Text.Trim(),
                     txtFinancialYear.Text.Trim(),
                     dtReturnDate.Value.Date,
                     _selectedSupplyID,
@@ -1364,6 +1388,7 @@ namespace SupplyBranch.Forms.Transactions
             {
                 _returnID = _returnDal.PostReturnWithStockIn(
                     _returnID,
+                    txtReturnNo.Text.Trim(),
                     txtFinancialYear.Text.Trim(),
                     dtReturnDate.Value.Date,
                     _selectedSupplyID,
@@ -1442,6 +1467,7 @@ namespace SupplyBranch.Forms.Transactions
         {
             cmbIssuedSupply.Enabled = false;
             dtReturnDate.Enabled = false;
+            txtReturnNo.ReadOnly = true;
             txtRemarks.ReadOnly = true;
             dgvReturnDetail.ReadOnly = true;
             dgvStockEntry.ReadOnly = true;

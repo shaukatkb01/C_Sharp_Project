@@ -21,6 +21,8 @@ namespace SupplyBranch.Forms
     {
         private readonly DBHelper db = new DBHelper();
         private readonly SupplyDAL supplyDal = new SupplyDAL();
+        private readonly ModuleDAL moduleDAL = new ModuleDAL();
+        private readonly List<ModernButton> quickActionButtons = new List<ModernButton>();
         private readonly Label[] statValues = new Label[4];
 
         private Label taskEmptyState;
@@ -184,12 +186,12 @@ namespace SupplyBranch.Forms
                 Margin = new Padding(0)
             };
 
-            actions.Controls.Add(CreateNavigationButton("New Indent", ThemeIcons.Add, () => new frmIndent(), true));
-            actions.Controls.Add(CreateNavigationButton("Generate Draft", ThemeIcons.Page, () => new frmSupplySearch(), false));
-            actions.Controls.Add(CreateNavigationButton("Draft Supplies", ThemeIcons.Document, () => new frmDraftSupply(), false));
-            actions.Controls.Add(CreateNavigationButton("Reports", ThemeIcons.Chart, () => new frmReport(), false));
-            actions.Controls.Add(CreateNavigationButton("Stock Balance", ThemeIcons.Package, () => new frmStockBalance(), false));
-            actions.Controls.Add(CreateNavigationButton("Blank Performa", ThemeIcons.Print, () => new frmReportPreview(), false));
+            actions.Controls.Add(CreateNavigationButton("New Indent", ThemeIcons.Add, "IndentEntryer", () => new frmIndent(), true));
+            actions.Controls.Add(CreateNavigationButton("Generate Draft", ThemeIcons.Page, "SupplySearch", () => new frmSupplySearch(), false));
+            actions.Controls.Add(CreateNavigationButton("Draft Supplies", ThemeIcons.Document, "DraftSearch", () => new frmDraftSupply(), false));
+            actions.Controls.Add(CreateNavigationButton("Reports", ThemeIcons.Chart, "GeneralReport", () => new frmReport(), false));
+            actions.Controls.Add(CreateNavigationButton("Stock Balance", ThemeIcons.Package, "StockBalance", () => new frmStockBalance(), false));
+            actions.Controls.Add(CreateNavigationButton("Blank Performa", ThemeIcons.Print, "BlankPerforma", () => new frmReportPreview(), false));
 
             return actions;
         }
@@ -526,6 +528,7 @@ namespace SupplyBranch.Forms
         private Control CreateNavigationButton(
             string text,
             string icon,
+            string moduleCode,
             Func<Form> formFactory,
             bool isPrimary)
         {
@@ -533,11 +536,14 @@ namespace SupplyBranch.Forms
             {
                 Text = text,
                 IconGlyph = icon,
+                Tag = moduleCode,
                 Variant = isPrimary ? ButtonVariant.Primary : ButtonVariant.Secondary,
                 Size = new Size(148, 38),
                 Margin = new Padding(0, 0, 8, 4),
                 CornerRadius = 9
             };
+
+            quickActionButtons.Add(button);
 
             button.Click += (s, e) =>
             {
@@ -565,6 +571,43 @@ namespace SupplyBranch.Forms
             };
 
             return button;
+        }
+
+        /// <summary>
+        /// Dashboard quick action buttons ko User Permissions ke mutabiq
+        /// enable/disable karta hai. Har button ka Tag module code hai.
+        /// </summary>
+        private void ApplyQuickActionPermissions()
+        {
+            // Blank Performa ka module ensure karo taake User Permissions
+            // checklist me nazar aaye (baqi codes pehle se maujood hain).
+            try
+            {
+                moduleDAL.EnsureModule("BlankPerforma", "Blank Performa", 4);
+            }
+            catch
+            {
+                // Seeding fail ho to dashboard load block na ho.
+            }
+
+            bool isAdmin = string.Equals(
+                (CurrentUser.UserName ?? string.Empty).Trim(),
+                "admin",
+                StringComparison.OrdinalIgnoreCase);
+
+            HashSet<string> allowedCodes = isAdmin
+                ? null
+                : moduleDAL.GetAllowedModuleCodes(CurrentUser.UserID);
+
+            foreach (ModernButton button in quickActionButtons)
+            {
+                string code = button.Tag as string;
+                if (string.IsNullOrWhiteSpace(code))
+                    continue;
+
+                button.Enabled = isAdmin ||
+                    (allowedCodes != null && allowedCodes.Contains(code));
+            }
         }
 
         // =============================================================
@@ -673,6 +716,7 @@ namespace SupplyBranch.Forms
                     currentUserName = CurrentUser.UserName;
 
                 UpdateWelcomeText();
+                ApplyQuickActionPermissions();
 
                 LoadTasks();
                 FillCompletedTasksCombo();

@@ -214,6 +214,7 @@ D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\StampStoreApp.frmStoc
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.Forms.Stock.frmStockBalance.resources
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.Forms.Transactions.frmDraftSupply.resources
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.Forms.Transactions.frmIndentSearch.resources
+D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.Forms.Transactions.frmSaleReturn.resources
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.Forms.Transactions.frmSupply.resources
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.Forms.Transactions.frmSupplySearch.resources
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.Properties.Resources.resources
@@ -222,4 +223,3 @@ D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.csproj.C
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBr.DF40EA13.Up2Date
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.exe
 D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.pdb
-D:\C_Sharp_Project\PostalRegistor\SupplyBranch\obj\Release\SupplyBranch.Forms.Transactions.frmSaleReturn.resources

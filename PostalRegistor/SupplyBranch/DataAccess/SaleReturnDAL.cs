@@ -49,17 +49,28 @@ namespace SupplyBranch.DAL
             return (v == null || v == DBNull.Value) ? 0 : Convert.ToInt32(v);
         }
 
-        public (int SequenceNo, string ReturnNo) GetNextReturnNumber(string financialYear)
+        /// <summary>
+        /// Return No ab user manually enter karta hai. Ye method duplicate
+        /// number save hone se pehle friendly message dene ke liye hai.
+        /// </summary>
+        public bool ReturnNoExists(string returnNo, int excludeReturnID = 0)
         {
-            string sql = @"
-                SELECT ISNULL(MAX(SequenceNo), 0)
-                FROM SaleReturnMaster
-                WHERE FinancialYear = @FinancialYear;";
+            if (string.IsNullOrWhiteSpace(returnNo))
+                return false;
 
-            SqlParameter[] p = { new SqlParameter("@FinancialYear", financialYear) };
-            int nextSeq = Convert.ToInt32(db.ExecuteScalar(sql, p)) + 1;
-            string returnNo = $"SR{nextSeq:0000}/{financialYear}";
-            return (nextSeq, returnNo);
+            string sql = @"
+                SELECT COUNT(*)
+                FROM SaleReturnMaster
+                WHERE ReturnNo = @ReturnNo
+                  AND ReturnID <> @ExcludeReturnID;";
+
+            SqlParameter[] p =
+            {
+                new SqlParameter("@ReturnNo", returnNo.Trim()),
+                new SqlParameter("@ExcludeReturnID", excludeReturnID)
+            };
+
+            return Convert.ToInt32(db.ExecuteScalar(sql, p)) > 0;
         }
 
         public int GetAlreadyReturnedPieces(int supplyDetailID, int excludeReturnID = 0)
@@ -83,6 +94,7 @@ namespace SupplyBranch.DAL
 
         public int SaveDraft(
             int returnID,
+            string returnNo,
             string financialYear,
             DateTime returnDate,
             int supplyID,
@@ -93,12 +105,22 @@ namespace SupplyBranch.DAL
             int savedID = returnID;
             string error = null;
 
+            string cleanReturnNo = (returnNo ?? string.Empty).Trim();
+            if (cleanReturnNo.Length == 0)
+                throw new InvalidOperationException("Return No is required. Please enter a return number.");
+            if (cleanReturnNo.Length > 30)
+                throw new InvalidOperationException("Return No cannot be longer than 30 characters.");
+
             bool ok = db.ExecuteTransaction((con, tx) =>
             {
                 try
                 {
                     if (savedID <= 0)
                     {
+                        if (ReturnNoExistsTx(con, tx, cleanReturnNo, 0))
+                            throw new InvalidOperationException(
+                                $"Return No '{cleanReturnNo}' already exists. Please enter a different number.");
+
                         int nextSeq;
                         using (SqlCommand seqCmd = new SqlCommand(
                             "SELECT ISNULL(MAX(SequenceNo), 0) + 1 FROM SaleReturnMaster WITH (UPDLOCK, HOLDLOCK) WHERE FinancialYear = @FY",
@@ -107,8 +129,6 @@ namespace SupplyBranch.DAL
                             seqCmd.Parameters.AddWithValue("@FY", financialYear);
                             nextSeq = TxInt(seqCmd.ExecuteScalar());
                         }
-
-                        string returnNo = $"SR{nextSeq:0000}/{financialYear}";
 
                         string insertMaster = @"
                             INSERT INTO SaleReturnMaster
@@ -119,7 +139,7 @@ namespace SupplyBranch.DAL
 
                         using (SqlCommand cmd = new SqlCommand(insertMaster, con, tx))
                         {
-                            cmd.Parameters.AddWithValue("@ReturnNo", returnNo);
+                            cmd.Parameters.AddWithValue("@ReturnNo", cleanReturnNo);
                             cmd.Parameters.AddWithValue("@FinancialYear", financialYear);
                             cmd.Parameters.AddWithValue("@SequenceNo", nextSeq);
                             cmd.Parameters.AddWithValue("@ReturnDate", returnDate.Date);
@@ -130,13 +150,19 @@ namespace SupplyBranch.DAL
                     }
                     else
                     {
+                        if (ReturnNoExistsTx(con, tx, cleanReturnNo, savedID))
+                            throw new InvalidOperationException(
+                                $"Return No '{cleanReturnNo}' already exists. Please enter a different number.");
+
                         int rows = TxExec(con, tx, @"
                             UPDATE SaleReturnMaster
-                            SET ReturnDate = @ReturnDate,
+                            SET ReturnNo   = @ReturnNo,
+                                ReturnDate = @ReturnDate,
                                 SupplyID   = @SupplyID,
                                 Remarks    = @Remarks
                             WHERE ReturnID = @ReturnID
                               AND StatusID = 1;",
+                            new SqlParameter("@ReturnNo", cleanReturnNo),
                             new SqlParameter("@ReturnDate", returnDate.Date),
                             new SqlParameter("@SupplyID", supplyID),
                             new SqlParameter("@Remarks", remarks ?? ""),
@@ -147,6 +173,11 @@ namespace SupplyBranch.DAL
                     }
 
                     WriteReturnChildren(con, tx, savedID, lines, stockLines);
+                }
+                catch (SqlException sx) when (sx.Number == 2601 || sx.Number == 2627)
+                {
+                    error = $"Return No '{cleanReturnNo}' already exists. Please enter a different number.";
+                    throw new InvalidOperationException(error, sx);
                 }
                 catch (Exception ex)
                 {
@@ -159,6 +190,24 @@ namespace SupplyBranch.DAL
             if (!ok || savedID <= 0) throw new InvalidOperationException("Sale return draft could not be saved.");
 
             return savedID;
+        }
+
+        private static bool ReturnNoExistsTx(
+            SqlConnection con,
+            SqlTransaction tx,
+            string returnNo,
+            int excludeReturnID)
+        {
+            using (SqlCommand cmd = new SqlCommand(@"
+                SELECT COUNT(*)
+                FROM SaleReturnMaster WITH (UPDLOCK, HOLDLOCK)
+                WHERE ReturnNo = @ReturnNo
+                  AND ReturnID <> @ExcludeReturnID;", con, tx))
+            {
+                cmd.Parameters.AddWithValue("@ReturnNo", returnNo);
+                cmd.Parameters.AddWithValue("@ExcludeReturnID", excludeReturnID);
+                return TxInt(cmd.ExecuteScalar()) > 0;
+            }
         }
 
         private static void WriteReturnChildren(
@@ -220,6 +269,7 @@ namespace SupplyBranch.DAL
 
         public int PostReturnWithStockIn(
             int returnID,
+            string returnNo,
             string financialYear,
             DateTime returnDate,
             int supplyID,
@@ -245,7 +295,7 @@ namespace SupplyBranch.DAL
                     "This sale return has no stock quantities to add back. Nothing was posted.");
 
             // First ensure latest draft values exist
-            int targetID = SaveDraft(returnID, financialYear, returnDate, supplyID, remarks, lines, stockLines);
+            int targetID = SaveDraft(returnID, returnNo, financialYear, returnDate, supplyID, remarks, lines, stockLines);
             string error = null;
 
             bool ok = db.ExecuteTransaction((con, tx) =>
@@ -295,12 +345,12 @@ namespace SupplyBranch.DAL
                     if (rows != 1)
                         throw new InvalidOperationException("Only a Draft sale return can be posted.");
 
-                    string returnNo = "";
+                    string savedReturnNo = "";
                     using (SqlCommand noCmd = new SqlCommand(
                         "SELECT ReturnNo FROM SaleReturnMaster WHERE ReturnID = @ReturnID", con, tx))
                     {
                         noCmd.Parameters.AddWithValue("@ReturnID", targetID);
-                        returnNo = Convert.ToString(noCmd.ExecuteScalar());
+                        savedReturnNo = Convert.ToString(noCmd.ExecuteScalar());
                     }
 
                     foreach (SaleReturnStockLine s in stockLines)
@@ -339,8 +389,8 @@ namespace SupplyBranch.DAL
                             new SqlParameter("@StockID", stockID));
 
                         string txRemarks = string.IsNullOrWhiteSpace(remarks)
-                            ? $"Sale Return {returnNo}"
-                            : $"Sale Return {returnNo} - {remarks.Trim()}";
+                            ? $"Sale Return {savedReturnNo}"
+                            : $"Sale Return {savedReturnNo} - {remarks.Trim()}";
 
                         TxExec(con, tx, @"
                             INSERT INTO StockTransaction

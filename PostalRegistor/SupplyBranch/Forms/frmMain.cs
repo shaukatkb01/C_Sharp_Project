@@ -921,17 +921,18 @@ namespace SupplyBranch.Forms
             }
         }
 
-        private void ApplyNavPermissions()
+        private void ApplyNavPermissions(int userID, string userName)
         {
             bool isAdmin = string.Equals(
-                CurrentUser.UserName,
+                (userName ?? string.Empty).Trim(),
                 "admin",
                 StringComparison.OrdinalIgnoreCase);
 
-            Dictionary<string, bool> states = new Dictionary<string, bool>(
-                StringComparer.OrdinalIgnoreCase);
-
-            CollectMenuStates(menuStrip1.Items, states);
+            // Nav buttons ka Tag hi module code hai, is liye permissions seedha
+            // SystemModules/UserModuleAccess se check hoti hain (legacy menu se nahi).
+            HashSet<string> allowedCodes = isAdmin
+                ? null
+                : moduleDAL.GetAllowedModuleCodes(userID);
 
             foreach (SidebarButton button in navButtons)
             {
@@ -939,27 +940,40 @@ namespace SupplyBranch.Forms
                     button.Visible = isAdmin;
 
                 string code = button.Tag as string;
-                if (!string.IsNullOrWhiteSpace(code) && states.ContainsKey(code))
-                    button.Enabled = states[code];
+                if (string.IsNullOrWhiteSpace(code))
+                    continue; // Dashboard har user ke liye available hai.
+
+                button.Enabled = isAdmin ||
+                    (allowedCodes != null && allowedCodes.Contains(code));
             }
         }
 
-        private static void CollectMenuStates(
-            ToolStripItemCollection items,
-            Dictionary<string, bool> states)
+        /// <summary>
+        /// Dynamically banne wale nav buttons ke module codes ko SystemModules
+        /// me ensure karta hai, taake User Permissions checklist me show hon.
+        /// </summary>
+        private void EnsureDynamicNavModules()
         {
-            foreach (ToolStripItem item in items)
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (SidebarButton button in navButtons)
             {
-                ToolStripMenuItem menuItem = item as ToolStripMenuItem;
-                if (menuItem == null)
+                string code = button.Tag as string;
+                if (string.IsNullOrWhiteSpace(code) || !seen.Add(code))
                     continue;
 
-                string code = menuItem.Tag as string;
-                if (!string.IsNullOrWhiteSpace(code))
-                    states[code] = menuItem.Enabled;
+                try
+                {
+                    int sortOrder = string.Equals(code, "SaleReturn", StringComparison.OrdinalIgnoreCase)
+                        ? 4
+                        : 99;
 
-                if (menuItem.DropDownItems.Count > 0)
-                    CollectMenuStates(menuItem.DropDownItems, states);
+                    moduleDAL.EnsureModule(code, button.Text, sortOrder);
+                }
+                catch
+                {
+                    // Permission seeding fail ho to app start block na ho.
+                }
             }
         }
 
@@ -983,7 +997,8 @@ namespace SupplyBranch.Forms
         private void frmMain_Load(object sender, EventArgs e)
         {
             ApplyMenuPermissions(CurrentUser.UserID, CurrentUser.UserName);
-            ApplyNavPermissions();
+            EnsureDynamicNavModules();
+            ApplyNavPermissions(CurrentUser.UserID, CurrentUser.UserName);
 
             this.Text = "SupplyBranch Version " + AppVersion.CurrentVersion;
 

@@ -137,6 +137,31 @@ namespace SupplyBranch
             return db.ExecuteQuery(query, null);
         }
 
+        /// <summary>
+        /// Naye dynamically created nav buttons ke module code ko SystemModules
+        /// me ensure karta hai taake User Permissions checklist me nazar aaye.
+        /// </summary>
+        public void EnsureModule(string moduleCode, string moduleName, int sortOrder)
+        {
+            string query = @"
+                IF NOT EXISTS (SELECT 1 FROM dbo.SystemModules WHERE ModuleCode = @ModuleCode)
+                BEGIN
+                    INSERT INTO dbo.SystemModules
+                        (ModuleCode, ModuleName, SortOrder, IsActive, CreatedDate)
+                    VALUES
+                        (@ModuleCode, @ModuleName, @SortOrder, 1, GETDATE());
+                END";
+
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@ModuleCode", moduleCode.Trim().ToUpper()),
+                new SqlParameter("@ModuleName", moduleName.Trim()),
+                new SqlParameter("@SortOrder", sortOrder)
+            };
+
+            db.ExecuteNonQuery(query, parameters);
+        }
+
         public bool ModuleCodeExists(string moduleCode, int excludeModuleID = 0)
         {
             string query = @"
