@@ -266,6 +266,7 @@ namespace SupplyBranch.DataAccess
 
             query.Append(@"
         SELECT 
+            ST.TransactionID,
             ST.TransactionType,
             ST.BoxQty,
             ST.PacketQty,
@@ -273,12 +274,37 @@ namespace SupplyBranch.DataAccess
             ST.StampQty,
             ST.TransactionDate,
             ST.ReferenceType,
+            ST.ReferenceID,
             ST.Remarks,
             SM.CategoryID,
-            SC.Name AS StampCategory
+            SM.DenominationID,
+            SC.Name AS StampCategory,
+            'Rs. ' + FORMAT(D.Denomination, '0.##') + '/-' AS Denomination,
+            COALESCE(OFC.OfficeName, SROFC.OfficeName, '') AS OfficeName,
+            CASE
+                WHEN ST.ReferenceType = 'Supply' THEN 'Supply'
+                WHEN ST.ReferenceType = 'SaleReturn' THEN 'Return'
+                WHEN ST.ReferenceType = 'Stock IN' THEN 'Opening'
+                WHEN ST.ReferenceType IS NULL OR ST.ReferenceType = '' THEN '-'
+                ELSE ST.ReferenceType
+            END AS ReferenceSource,
+            CASE
+                WHEN ST.ReferenceType = 'Supply' AND SUP.SupplyNo IS NOT NULL THEN SUP.SupplyNo
+                WHEN ST.ReferenceType = 'SaleReturn' AND SR.ReturnNo IS NOT NULL THEN SR.ReturnNo
+                WHEN ST.ReferenceType = 'Stock IN' THEN 'Opening Balance'
+                ELSE ''
+            END AS ReferenceNo
         FROM StockTransaction ST
         INNER JOIN StockMaster SM ON SM.StockID = ST.StockID
         INNER JOIN StampCategory SC ON SC.CategoryID = SM.CategoryID
+        INNER JOIN Denomination D ON D.DenominationID = SM.DenominationID
+        LEFT JOIN SupplyMaster SUP ON SUP.SupplyID = ST.ReferenceID AND ST.ReferenceType = 'Supply'
+        LEFT JOIN IndentMaster IM ON IM.IndentID = SUP.IndentID
+        LEFT JOIN Office OFC ON OFC.OfficeID = IM.OfficeID
+        LEFT JOIN SaleReturnMaster SR ON SR.ReturnID = ST.ReferenceID AND ST.ReferenceType = 'SaleReturn'
+        LEFT JOIN SupplyMaster SRSUP ON SRSUP.SupplyID = SR.SupplyID
+        LEFT JOIN IndentMaster SRIM ON SRIM.IndentID = SRSUP.IndentID
+        LEFT JOIN Office SROFC ON SROFC.OfficeID = SRIM.OfficeID
         WHERE 1=1 ");
 
             List<SqlParameter> parameters = new List<SqlParameter>();
@@ -305,7 +331,7 @@ namespace SupplyBranch.DataAccess
             }
 
             // 4. Sorting
-            query.Append(" ORDER BY ST.TransactionDate DESC");
+            query.Append(" ORDER BY ST.TransactionDate DESC, ST.TransactionID DESC");
 
             return db.ExecuteQuery(query.ToString(), parameters.ToArray());
         }
@@ -314,27 +340,53 @@ namespace SupplyBranch.DataAccess
         {
             StringBuilder query = new StringBuilder();
 
-            // Base query from View
-            query.Append("SELECT * FROM vw_CurrentStockPosition WHERE 1=1");
+            // Base query from View + unit conversion (used for packing break-up
+            // and for the "Total Stamps" / stock value columns of the report)
+            query.Append(@"
+SELECT
+    v.StockID,
+    v.CategoryID,
+    LTRIM(RTRIM(REPLACE(REPLACE(v.CategoryName, CHAR(13), ''), CHAR(10), ''))) AS CategoryName,
+    v.DenominationID,
+    v.DenominationValue,
+    v.BalanceBoxQty,
+    v.BalancePacketQty,
+    v.BalanceSheetQty,
+    v.BalanceStampQty,
+    CASE WHEN u.ConversionID IS NULL THEN NULL ELSE u.PacketsPerBox END AS PacketsPerBox,
+    CASE WHEN u.ConversionID IS NULL THEN NULL ELSE u.SheetsPerPacket END AS SheetsPerPacket,
+    CASE WHEN u.ConversionID IS NULL THEN NULL ELSE u.PiecesPerSheet END AS PiecesPerSheet,
+    CASE WHEN u.ConversionID IS NULL THEN NULL
+         ELSE CAST(v.BalanceBoxQty AS bigint) * u.PacketsPerBox * u.SheetsPerPacket * u.PiecesPerSheet
+            + CAST(v.BalancePacketQty AS bigint) * u.SheetsPerPacket * u.PiecesPerSheet
+            + CAST(v.BalanceSheetQty AS bigint) * u.PiecesPerSheet
+            + v.BalanceStampQty
+    END AS TotalStamps,
+    v.ModifiedDate
+FROM vw_CurrentStockPosition v
+LEFT JOIN UnitConversionMaster u
+       ON u.CategoryID = v.CategoryID
+      AND u.DenominationID = v.DenominationID
+WHERE 1=1");
 
             List<SqlParameter> parameters = new List<SqlParameter>();
 
             // 1. Category ID Check
             if (categoryID > 0)
             {
-                query.Append(" AND CategoryID = @CategoryID");
+                query.Append(" AND v.CategoryID = @CategoryID");
                 parameters.Add(new SqlParameter("@CategoryID", SqlDbType.Int) { Value = categoryID });
             }
 
             // 2. Denomination ID Check
             if (denominationID > 0)
             {
-                query.Append(" AND DenominationID = @DenominationID");
+                query.Append(" AND v.DenominationID = @DenominationID");
                 parameters.Add(new SqlParameter("@DenominationID", SqlDbType.Int) { Value = denominationID });
             }
 
             // 3. Sorting
-            query.Append(" ORDER BY CategoryName, DenominationValue");
+            query.Append(" ORDER BY v.CategoryName, v.DenominationValue");
 
             return db.ExecuteQuery(query.ToString(), parameters.ToArray());
         }

@@ -508,12 +508,18 @@ namespace SupplyBranch.DAL
                     D.DenominationID,
                     SC.Name AS CategoryName,
                     DN.Denomination,
+                    CASE
+                        WHEN DN.Denomination IS NULL OR DN.Denomination = 0 THEN ''
+                        ELSE FORMAT(DN.Denomination, '#,##0') + '/-' + SC.Name
+                    END AS Description,
                     D.PiecesPerSheet,
+                    D.PiecesPerSheet AS SetQty,
                     SD.SupplyQty AS IssuedSheets,
                     SD.TotalPieces AS IssuedTotalPieces,
                     D.ReturnSheets,
                     D.ReturnPieces AS ReturnLoosePieces,
                     D.TotalPieces AS ReturnTotalPieces,
+                    ISNULL(SD.LedgerFolio, '') AS StockLedgerFolio,
                     ISNULL(D.Remarks, '') AS ReturnRemarks
                 FROM SaleReturnDetail D
                 INNER JOIN SupplyDetail SD  ON D.SupplyDetailID = SD.SupplyDetailID

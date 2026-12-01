@@ -301,6 +301,7 @@
     <Compile Include="Helpers\FormStyleHelper.cs" />
     <Compile Include="Helpers\SupplyNumberGenerator.cs" />
     <Compile Include="Helpers\SupplyNumberInfo.cs" />
+    <Compile Include="Helpers\SidebarIcons.cs" />
     <Compile Include="Helpers\UITheme.cs" />
     <Compile Include="Models\DenominationModel.cs" />
     <Compile Include="Models\IndentDetailModel.cs" />

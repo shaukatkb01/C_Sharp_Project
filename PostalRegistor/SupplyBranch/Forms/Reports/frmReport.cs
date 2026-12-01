@@ -16,7 +16,6 @@ namespace SupplyBranch.Forms.Reports
         private readonly ReportDAL _dal = new ReportDAL();
         private readonly OfficeDAL _officeDal = new OfficeDAL();
         private readonly SupplyDAL _supplyDal = new SupplyDAL();
-        private readonly StockDAL _stockDal = new StockDAL();
 
         private ToolTip _toolTip;
         private bool _isLoadingLookups = false;
@@ -409,7 +408,7 @@ namespace SupplyBranch.Forms.Reports
 
                 case "Financial Year Report":
                     reportFile = "rptCurrentStock.rdlc";
-                    dt = _stockDal.GetCurrentStockPosition();
+                    dt3 = _dal.GetCurrentStockReport(categoryID, denominationID);
                     break;
 
                 case "Index Register":

@@ -616,9 +616,9 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!SetQty.Value</Value>
-                                  <Format>#,0</Format>
                                   <Style>
                                     <FontSize>8.5pt</FontSize>
+                                    <Format>#,0</Format>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -646,9 +646,9 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!ReturnSheets.Value</Value>
-                                  <Format>#,0</Format>
                                   <Style>
                                     <FontSize>8.5pt</FontSize>
+                                    <Format>#,0</Format>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -676,9 +676,9 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!ReturnLoosePieces.Value</Value>
-                                  <Format>#,0</Format>
                                   <Style>
                                     <FontSize>8.5pt</FontSize>
+                                    <Format>#,0</Format>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -706,9 +706,9 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!ReturnTotalPieces.Value</Value>
-                                  <Format>#,0</Format>
                                   <Style>
                                     <FontSize>8.5pt</FontSize>
+                                    <Format>#,0</Format>
                                   </Style>
                                 </TextRun>
                               </TextRuns>

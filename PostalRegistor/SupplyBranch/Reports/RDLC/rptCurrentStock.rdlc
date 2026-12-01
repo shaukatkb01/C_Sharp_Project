@@ -1,673 +1,369 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
-  <Body>
-    <ReportItems>
-      <Textbox Name="OfficeName1">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs>
-          <Paragraph>
-            <TextRuns>
-              <TextRun>
-                <Value>Crrunt Stock Position</Value>
-                <Style>
-                  <FontFamily>Segoe UI Historic</FontFamily>
-                  <FontSize>20pt</FontSize>
-                  <FontWeight>Bold</FontWeight>
-                  <TextDecoration>Underline</TextDecoration>
-                </Style>
-              </TextRun>
-            </TextRuns>
-            <Style>
-              <TextAlign>Center</TextAlign>
-            </Style>
-          </Paragraph>
-        </Paragraphs>
-        <rd:DefaultName>OfficeName1</rd:DefaultName>
-        <Top>0.14583in</Top>
-        <Left>0.52573in</Left>
-        <Height>0.40278in</Height>
-        <Width>8in</Width>
-        <Style>
-          <Border>
-            <Style>None</Style>
-          </Border>
-          <PaddingLeft>2pt</PaddingLeft>
-          <PaddingRight>2pt</PaddingRight>
-          <PaddingTop>2pt</PaddingTop>
-          <PaddingBottom>2pt</PaddingBottom>
-        </Style>
-      </Textbox>
-      <Tablix Name="Tablix1">
-        <TablixBody>
-          <TablixColumns>
-            <TablixColumn>
-              <Width>1.78125in</Width>
-            </TablixColumn>
-            <TablixColumn>
-              <Width>1in</Width>
-            </TablixColumn>
-            <TablixColumn>
-              <Width>1in</Width>
-            </TablixColumn>
-            <TablixColumn>
-              <Width>1in</Width>
-            </TablixColumn>
-            <TablixColumn>
-              <Width>1in</Width>
-            </TablixColumn>
-            <TablixColumn>
-              <Width>1in</Width>
-            </TablixColumn>
-            <TablixColumn>
-              <Width>1in</Width>
-            </TablixColumn>
-          </TablixColumns>
-          <TablixRows>
-            <TablixRow>
-              <Height>0.42708in</Height>
-              <TablixCells>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="Textbox2">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>Category Name</Value>
-                              <Style>
-                                <FontFamily>Segoe UI Black</FontFamily>
-                                <FontWeight>Bold</FontWeight>
-                              </Style>
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>Textbox2</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="Textbox4">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>Denomination Value</Value>
-                              <Style>
-                                <FontFamily>Segoe UI Black</FontFamily>
-                                <FontWeight>Bold</FontWeight>
-                              </Style>
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>Textbox4</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="Textbox6">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>Balance Box Qty</Value>
-                              <Style>
-                                <FontFamily>Segoe UI Black</FontFamily>
-                                <FontWeight>Bold</FontWeight>
-                              </Style>
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>Textbox6</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="Textbox8">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>Balance Packet Qty</Value>
-                              <Style>
-                                <FontFamily>Segoe UI Black</FontFamily>
-                                <FontWeight>Bold</FontWeight>
-                              </Style>
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>Textbox8</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="Textbox10">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>Balance Sheet Qty</Value>
-                              <Style>
-                                <FontFamily>Segoe UI Black</FontFamily>
-                                <FontWeight>Bold</FontWeight>
-                              </Style>
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>Textbox10</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="Textbox12">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>Balance Stamp Qty</Value>
-                              <Style>
-                                <FontFamily>Segoe UI Black</FontFamily>
-                                <FontWeight>Bold</FontWeight>
-                              </Style>
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>Textbox12</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="Textbox14">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>Modified Date</Value>
-                              <Style>
-                                <FontFamily>Segoe UI Black</FontFamily>
-                                <FontWeight>Bold</FontWeight>
-                              </Style>
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>Textbox14</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-              </TablixCells>
-            </TablixRow>
-            <TablixRow>
-              <Height>0.30208in</Height>
-              <TablixCells>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="CategoryName">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>=Fields!CategoryName.Value</Value>
-                              <Style />
-                            </TextRun>
-                          </TextRuns>
-                          <Style />
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>CategoryName</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="DenominationValue">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>="Rs. " &amp; Format(Val(Fields!DenominationValue.Value), "#,##0") &amp; "/-"</Value>
-                              <Style />
-                            </TextRun>
-                          </TextRuns>
-                          <Style />
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>DenominationValue</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="BalanceBoxQty">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>=Fields!BalanceBoxQty.Value</Value>
-                              <Style />
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>BalanceBoxQty</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="BalancePacketQty">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>=Fields!BalancePacketQty.Value</Value>
-                              <Style />
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>BalancePacketQty</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="BalanceSheetQty">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>=Fields!BalanceSheetQty.Value</Value>
-                              <Style />
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>BalanceSheetQty</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="BalanceStampQty">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>=Fields!BalanceStampQty.Value</Value>
-                              <Style />
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>BalanceStampQty</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-                <TablixCell>
-                  <CellContents>
-                    <Textbox Name="ModifiedDate">
-                      <CanGrow>true</CanGrow>
-                      <KeepTogether>true</KeepTogether>
-                      <Paragraphs>
-                        <Paragraph>
-                          <TextRuns>
-                            <TextRun>
-                              <Value>=Format(Fields!ModifiedDate.Value,"dd-MMM-yy")</Value>
-                              <Style />
-                            </TextRun>
-                          </TextRuns>
-                          <Style>
-                            <TextAlign>Center</TextAlign>
-                          </Style>
-                        </Paragraph>
-                      </Paragraphs>
-                      <rd:DefaultName>ModifiedDate</rd:DefaultName>
-                      <Style>
-                        <Border>
-                          <Color>LightGrey</Color>
-                          <Style>Solid</Style>
-                        </Border>
-                        <VerticalAlign>Middle</VerticalAlign>
-                        <PaddingLeft>2pt</PaddingLeft>
-                        <PaddingRight>2pt</PaddingRight>
-                        <PaddingTop>2pt</PaddingTop>
-                        <PaddingBottom>2pt</PaddingBottom>
-                      </Style>
-                    </Textbox>
-                  </CellContents>
-                </TablixCell>
-              </TablixCells>
-            </TablixRow>
-          </TablixRows>
-        </TablixBody>
-        <TablixColumnHierarchy>
-          <TablixMembers>
-            <TablixMember />
-            <TablixMember />
-            <TablixMember />
-            <TablixMember />
-            <TablixMember />
-            <TablixMember />
-            <TablixMember />
-          </TablixMembers>
-        </TablixColumnHierarchy>
-        <TablixRowHierarchy>
-          <TablixMembers>
-            <TablixMember>
-              <KeepWithGroup>After</KeepWithGroup>
-            </TablixMember>
-            <TablixMember>
-              <Group Name="Details" />
-            </TablixMember>
-          </TablixMembers>
-        </TablixRowHierarchy>
-        <DataSetName>dsStock</DataSetName>
-        <Top>0.72917in</Top>
-        <Left>0.16667in</Left>
-        <Height>0.72917in</Height>
-        <Width>7.78125in</Width>
-        <ZIndex>1</ZIndex>
-        <Style>
-          <Border>
-            <Style>None</Style>
-          </Border>
-        </Style>
-      </Tablix>
-    </ReportItems>
-    <Height>2.0625in</Height>
-    <Style />
-  </Body>
-  <Width>9.05146in</Width>
-  <Page>
-    <LeftMargin>1in</LeftMargin>
-    <RightMargin>1in</RightMargin>
-    <TopMargin>1in</TopMargin>
-    <BottomMargin>1in</BottomMargin>
-    <Style />
-  </Page>
-  <AutoRefresh>0</AutoRefresh>
-  <DataSources>
-    <DataSource Name="dsReports">
-      <ConnectionProperties>
-        <DataProvider>System.Data.DataSet</DataProvider>
-        <ConnectString>/* Local Connection */</ConnectString>
-      </ConnectionProperties>
-      <rd:DataSourceID>4f45ff9c-fcd3-4c7b-adf1-ad45cf518c02</rd:DataSourceID>
-    </DataSource>
-  </DataSources>
-  <DataSets>
-    <DataSet Name="dsStock">
-      <Query>
-        <DataSourceName>dsReports</DataSourceName>
-        <CommandText>/* Local Query */</CommandText>
-      </Query>
-      <Fields>
-        <Field Name="StockID">
-          <DataField>StockID</DataField>
-          <rd:TypeName>System.Int32</rd:TypeName>
-        </Field>
-        <Field Name="CategoryID">
-          <DataField>CategoryID</DataField>
-          <rd:TypeName>System.Int32</rd:TypeName>
-        </Field>
-        <Field Name="CategoryName">
-          <DataField>CategoryName</DataField>
-          <rd:TypeName>System.String</rd:TypeName>
-        </Field>
-        <Field Name="DenominationID">
-          <DataField>DenominationID</DataField>
-          <rd:TypeName>System.Int32</rd:TypeName>
-        </Field>
-        <Field Name="DenominationValue">
-          <DataField>DenominationValue</DataField>
-          <rd:TypeName>System.Decimal</rd:TypeName>
-        </Field>
-        <Field Name="BalanceBoxQty">
-          <DataField>BalanceBoxQty</DataField>
-          <rd:TypeName>System.Int32</rd:TypeName>
-        </Field>
-        <Field Name="BalancePacketQty">
-          <DataField>BalancePacketQty</DataField>
-          <rd:TypeName>System.Int32</rd:TypeName>
-        </Field>
-        <Field Name="BalanceSheetQty">
-          <DataField>BalanceSheetQty</DataField>
-          <rd:TypeName>System.Int32</rd:TypeName>
-        </Field>
-        <Field Name="BalanceStampQty">
-          <DataField>BalanceStampQty</DataField>
-          <rd:TypeName>System.Int32</rd:TypeName>
-        </Field>
-        <Field Name="ModifiedDate">
-          <DataField>ModifiedDate</DataField>
-          <rd:TypeName>System.DateTime</rd:TypeName>
-        </Field>
-      </Fields>
-      <rd:DataSetInfo>
-        <rd:DataSetName>dsReports</rd:DataSetName>
-        <rd:SchemaPath>D:\C_Sharp_Project\PostalRegistor\SupplyBranch\Reports\DataSet\dsReports.xsd</rd:SchemaPath>
-        <rd:TableName>vw_CurrentStockPosition</rd:TableName>
-        <rd:TableAdapterFillMethod>Fillvw_CurrentStockPosition</rd:TableAdapterFillMethod>
-        <rd:TableAdapterGetDataMethod>Getvw_CurrentStockPosition</rd:TableAdapterGetDataMethod>
-        <rd:TableAdapterName>vw_CurrentStockPositionTableAdapter</rd:TableAdapterName>
-      </rd:DataSetInfo>
-    </DataSet>
-  </DataSets>
-  <rd:ReportUnitType>Inch</rd:ReportUnitType>
-  <rd:ReportID>4f0d00e5-d5d4-4506-970a-f56061f66903</rd:ReportID>
+<Body>
+<ReportItems>
+<Textbox Name="txtSummary">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs>
+<Paragraph><TextRuns><TextRun><Value>="Total items: " &amp; CountRows("dsStock") &amp; "      |      Grouped by stamp category      |      Quantities in stored units: Box / Packet / Sheets / Pieces"</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>8.5pt</FontSize><Color>#52677D</Color></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph>
+<Paragraph><TextRuns><TextRun><Value>"Packing = Pkt/Box x Sheets/Pkt x Pcs/Sheet      |      Total Stamps = stock converted into single stamps"</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7pt</FontSize><Color>#7B8B9E</Color></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph>
+</Paragraphs>
+<Top>0.04in</Top><Left>0.03in</Left><Height>0.36in</Height><Width>7.60in</Width>
+<Style><Border><Style>None</Style></Border><PaddingLeft>2pt</PaddingLeft><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom></Style>
+</Textbox>
+<Tablix Name="tblCurrentStock">
+<TablixBody>
+<TablixColumns>
+<TablixColumn><Width>1.30in</Width></TablixColumn>
+<TablixColumn><Width>1.50in</Width></TablixColumn>
+<TablixColumn><Width>0.56in</Width></TablixColumn>
+<TablixColumn><Width>0.56in</Width></TablixColumn>
+<TablixColumn><Width>0.80in</Width></TablixColumn>
+<TablixColumn><Width>0.80in</Width></TablixColumn>
+<TablixColumn><Width>1.10in</Width></TablixColumn>
+<TablixColumn><Width>0.98in</Width></TablixColumn>
+</TablixColumns>
+<TablixRows>
+<TablixRow><Height>0.44in</Height><TablixCells>
+<TablixCell><CellContents>
+<Textbox Name="hdr0">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Denomination</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#E8EEF5</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="hdr1">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Packing (Pkt x Sh x Pcs)</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#E8EEF5</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="hdr2">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Box</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#E8EEF5</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="hdr3">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Pkt</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#E8EEF5</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="hdr4">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Sheets</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#E8EEF5</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="hdr5">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Pieces</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#E8EEF5</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="hdr6">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Total Stamps</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#E8EEF5</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="hdr7">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Last Modified</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#E8EEF5</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell></TablixCells></TablixRow>
+<TablixRow><Height>0.26in</Height><TablixCells>
+<TablixCell><CellContents>
+<Textbox Name="grpHdr">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>=UCase(Fields!CategoryName.Value) &amp; "     (" &amp; CountRows() &amp; IIF(CountRows() = 1, " item)", " items)")</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>8pt</FontSize><FontWeight>Bold</FontWeight><Color>#1F3A5F</Color></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#9AA9B8</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>#DCE7F2</BackgroundColor>
+<PaddingLeft>4pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+<ColSpan>8</ColSpan></CellContents></TablixCell>
+<TablixCell />
+<TablixCell />
+<TablixCell />
+<TablixCell />
+<TablixCell />
+<TablixCell />
+<TablixCell /></TablixCells></TablixRow>
+<TablixRow><Height>0.23in</Height><TablixCells>
+<TablixCell><CellContents>
+<Textbox Name="txt0">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>="Rs. " &amp; Format(Fields!DenominationValue.Value, "#,##0") &amp; "/-"</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#1F3A5F</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#D5DCE4</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#FFFFFF", "#F7F9FC")</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="txt1">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>=IIF(IsNothing(Fields!PacketsPerBox.Value), "-", Format(Fields!PacketsPerBox.Value, "#,##0") &amp; " x " &amp; Format(Fields!SheetsPerPacket.Value, "#,##0") &amp; " x " &amp; Format(Fields!PiecesPerSheet.Value, "#,##0"))</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Normal</FontWeight><Color>#52677D</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#D5DCE4</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#FFFFFF", "#F7F9FC")</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="txt2">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!BalanceBoxQty.Value</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><FontWeight>Normal</FontWeight><Format>#,0;(#,0);"-"</Format><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#D5DCE4</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#FFFFFF", "#F7F9FC")</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="txt3">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!BalancePacketQty.Value</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><FontWeight>Normal</FontWeight><Format>#,0;(#,0);"-"</Format><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#D5DCE4</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#FFFFFF", "#F7F9FC")</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="txt4">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!BalanceSheetQty.Value</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><FontWeight>Normal</FontWeight><Format>#,0;(#,0);"-"</Format><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#D5DCE4</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#FFFFFF", "#F7F9FC")</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="txt5">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!BalanceStampQty.Value</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><FontWeight>Normal</FontWeight><Format>#,0;(#,0);"-"</Format><Color>#243B53</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#D5DCE4</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#FFFFFF", "#F7F9FC")</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="txt6">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>=IIF(IsNothing(Fields!TotalStamps.Value), "-", Format(Fields!TotalStamps.Value, "#,0"))</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#1F3A5F</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#D5DCE4</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#FFFFFF", "#F7F9FC")</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell><TablixCell><CellContents>
+<Textbox Name="txt7">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>=Format(Fields!ModifiedDate.Value, "dd-MMM-yy")</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>6.5pt</FontSize><FontWeight>Normal</FontWeight><Color>#52677D</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Style>
+<Border><Color>#D5DCE4</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+<BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#FFFFFF", "#F7F9FC")</BackgroundColor>
+<PaddingLeft>3pt</PaddingLeft><PaddingRight>3pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+<VerticalAlign>Middle</VerticalAlign>
+</Style>
+</Textbox>
+</CellContents></TablixCell></TablixCells></TablixRow>
+</TablixRows>
+</TablixBody>
+<TablixColumnHierarchy><TablixMembers>
+<TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember />
+</TablixMembers></TablixColumnHierarchy>
+<TablixRowHierarchy><TablixMembers>
+<TablixMember><KeepWithGroup>After</KeepWithGroup><RepeatOnNewPage>true</RepeatOnNewPage></TablixMember>
+<TablixMember>
+<Group Name="CategoryGroup"><GroupExpressions><GroupExpression>=Fields!CategoryName.Value</GroupExpression></GroupExpressions></Group>
+<SortExpressions><SortExpression><Value>=Fields!CategoryName.Value</Value></SortExpression></SortExpressions>
+<TablixMembers>
+<TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember>
+<TablixMember><Group Name="Details" /></TablixMember>
+</TablixMembers>
+</TablixMember>
+</TablixMembers></TablixRowHierarchy>
+<DataSetName>dsStock</DataSetName>
+<Top>0.60in</Top><Left>0.03in</Left><Height>1.00in</Height><Width>7.60in</Width><ZIndex>1</ZIndex>
+<Style><Border><Style>None</Style></Border></Style>
+</Tablix>
+</ReportItems>
+<Height>1.60in</Height>
+<Style />
+</Body>
+<Width>7.66in</Width>
+<Page>
+<PageHeader>
+<Height>0.72in</Height>
+<PrintOnFirstPage>true</PrintOnFirstPage>
+<PrintOnLastPage>true</PrintOnLastPage>
+<ReportItems>
+<Textbox Name="hdrTitle">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>CURRENT STOCK POSITION</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>17pt</FontSize><FontWeight>Bold</FontWeight><Color>#1F3A5F</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Top>0.02in</Top><Left>0.03in</Left><Height>0.34in</Height><Width>7.60in</Width>
+<Style><Border><Style>None</Style></Border><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop></Style>
+</Textbox>
+<Textbox Name="hdrSubtitle">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Live stock balance by stamp category and denomination</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>9pt</FontSize><Color>#52677D</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Top>0.36in</Top><Left>0.03in</Left><Height>0.24in</Height><Width>7.60in</Width>
+<Style>
+<Border><Style>None</Style></Border>
+<PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>1pt</PaddingTop><PaddingBottom>1pt</PaddingBottom>
+</Style>
+</Textbox>
+<Line Name="hdrRule">
+<Top>0.62in</Top><Left>0.03in</Left><Height>0.01in</Height><Width>7.60in</Width>
+<Style><Border><Style>Solid</Style><Color>#C7D3E0</Color><Width>0.75pt</Width></Border></Style>
+</Line>
+</ReportItems>
+<Style><Border><Style>None</Style></Border></Style>
+</PageHeader>
+<PageFooter>
+<Height>0.28in</Height>
+<PrintOnFirstPage>true</PrintOnFirstPage>
+<PrintOnLastPage>true</PrintOnLastPage>
+<ReportItems>
+<Textbox Name="ftrLeft">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>Current Stock Position</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><Color>#7B8B9E</Color></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs>
+<Top>0.05in</Top><Left>0.03in</Left><Height>0.20in</Height><Width>2.4in</Width>
+<Style><Border><Style>None</Style></Border></Style>
+</Textbox>
+<Textbox Name="ftrPage">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>="Page " &amp; Globals!PageNumber &amp; " of " &amp; Globals!TotalPages</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><Color>#52677D</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+<Top>0.05in</Top><Left>2.60in</Left><Height>0.20in</Height><Width>2.2in</Width>
+<Style><Border><Style>None</Style></Border></Style>
+</Textbox>
+<Textbox Name="ftrPrinted">
+<CanGrow>true</CanGrow>
+<KeepTogether>true</KeepTogether>
+<Paragraphs><Paragraph><TextRuns><TextRun><Value>="Printed: " &amp; Format(Globals!ExecutionTime, "dd-MMM-yyyy hh:mm tt")</Value><Style><FontFamily>Segoe UI</FontFamily><FontSize>7.5pt</FontSize><Color>#7B8B9E</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+<Top>0.05in</Top><Left>4.93in</Left><Height>0.20in</Height><Width>2.70in</Width>
+<Style><Border><Style>None</Style></Border></Style>
+</Textbox>
+</ReportItems>
+<Style><Border><Style>None</Style></Border></Style>
+</PageFooter>
+<PageHeight>11.69in</PageHeight>
+<PageWidth>8.27in</PageWidth>
+<InteractiveHeight>9.97in</InteractiveHeight>
+<InteractiveWidth>7.67in</InteractiveWidth>
+<LeftMargin>0.30in</LeftMargin>
+<RightMargin>0.30in</RightMargin>
+<TopMargin>0.36in</TopMargin>
+<BottomMargin>0.36in</BottomMargin>
+<Style />
+</Page>
+<AutoRefresh>0</AutoRefresh>
+<DataSources>
+<DataSource Name="dsReports">
+<ConnectionProperties><DataProvider>System.Data.DataSet</DataProvider><ConnectString>/* Local Connection */</ConnectString></ConnectionProperties>
+<rd:DataSourceID>4f45ff9c-fcd3-4c7b-adf1-ad45cf518c02</rd:DataSourceID>
+</DataSource>
+</DataSources>
+<DataSets>
+<DataSet Name="dsStock">
+<Query><DataSourceName>dsReports</DataSourceName><CommandText>/* Local Query */</CommandText></Query>
+<Fields>
+<Field Name="StockID"><DataField>StockID</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="CategoryID"><DataField>CategoryID</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="CategoryName"><DataField>CategoryName</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+<Field Name="DenominationID"><DataField>DenominationID</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="DenominationValue"><DataField>DenominationValue</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+<Field Name="BalanceBoxQty"><DataField>BalanceBoxQty</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="BalancePacketQty"><DataField>BalancePacketQty</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="BalanceSheetQty"><DataField>BalanceSheetQty</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="BalanceStampQty"><DataField>BalanceStampQty</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="PacketsPerBox"><DataField>PacketsPerBox</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="SheetsPerPacket"><DataField>SheetsPerPacket</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="PiecesPerSheet"><DataField>PiecesPerSheet</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+<Field Name="TotalStamps"><DataField>TotalStamps</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+<Field Name="ModifiedDate"><DataField>ModifiedDate</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+</Fields>
+</DataSet>
+</DataSets>
+<rd:ReportUnitType>Inch</rd:ReportUnitType>
+<rd:ReportID>4f0d00e5-d5d4-4506-970a-f56061f66903</rd:ReportID>
 </Report>

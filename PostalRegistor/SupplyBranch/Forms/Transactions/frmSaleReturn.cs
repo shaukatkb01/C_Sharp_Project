@@ -1142,17 +1142,16 @@ namespace SupplyBranch.Forms.Transactions
             if (_isListMode && dgvReturnDetail.CurrentRow != null)
                 targetReturnID = ParseInt(dgvReturnDetail.CurrentRow.Cells["ReturnID"].Value);
 
-            DataTable dtHeader = targetReturnID > 0
-                ? _returnDal.GetSaleReturnHeader(targetReturnID)
-                : new DataTable("SaleReturnHeader");
+            if (targetReturnID <= 0)
+            {
+                MessageBox.Show("Please select a sale return record to print.", "Sale Return",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
-            DataTable dtDetail = targetReturnID > 0
-                ? _returnDal.GetSaleReturnDetails(targetReturnID)
-                : (_entryDetailTable != null ? _entryDetailTable.Copy() : new DataTable("SaleReturnDetail"));
-
-            DataTable dtStock = targetReturnID > 0
-                ? _returnDal.GetSaleReturnStock(targetReturnID)
-                : (_stockTable != null ? _stockTable.Copy() : new DataTable("SaleReturnStock"));
+            DataTable dtHeader = _returnDal.GetSaleReturnHeader(targetReturnID);
+            DataTable dtDetail = _returnDal.GetSaleReturnDetails(targetReturnID);
+            DataTable dtStock = _returnDal.GetSaleReturnStock(targetReturnID);
 
             frmReportPreview preview = new frmReportPreview();
             preview.LoadReport(ReportFileName, dtHeader, dtDetail, dtStock, null, null);

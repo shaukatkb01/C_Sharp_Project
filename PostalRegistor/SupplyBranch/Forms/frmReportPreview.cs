@@ -173,7 +173,22 @@ namespace SupplyBranch.Forms
                             _reportData3));
                 }
                 //-------------------------------------------------
-                // 3. Other Supply Register Reports
+                // 4. Sale Return Note (Header + Detail)
+                //-------------------------------------------------
+                else if (_reportFile == "rptSaleRetun.rdlc")
+                {
+                    reportViewer1.LocalReport.DataSources.Add(
+                        new ReportDataSource(
+                            "SaleReturnHeader",
+                            _reportData));
+
+                    reportViewer1.LocalReport.DataSources.Add(
+                        new ReportDataSource(
+                            "SaleReturnDetail",
+                            _reportData1));
+                }
+                //-------------------------------------------------
+                // 5. Other Supply Register Reports
                 //-------------------------------------------------
                 else
                 {

@@ -1009,6 +1009,9 @@ namespace SupplyBranch.Controls
 
         public string IconGlyph { get; set; }
 
+        /// <summary>Name of a vector icon from <see cref="SidebarIcons"/>.</summary>
+        public string IconKey { get; set; }
+
         public bool IsActive { get; set; }
 
         public bool AdminOnly { get; set; }
@@ -1118,7 +1121,12 @@ namespace SupplyBranch.Controls
             }
 
             string glyph = IconGlyph ?? string.Empty;
-            if (!string.IsNullOrEmpty(glyph))
+            if (!string.IsNullOrEmpty(IconKey))
+            {
+                Rectangle iconBox = new Rectangle(16, (Height - 18) / 2, 18, 18);
+                SidebarIcons.Draw(e.Graphics, IconKey, iconBox, fore);
+            }
+            else if (!string.IsNullOrEmpty(glyph))
             {
                 Rectangle iconRect = new Rectangle(15, 0, 20, Height);
                 TextRenderer.DrawText(

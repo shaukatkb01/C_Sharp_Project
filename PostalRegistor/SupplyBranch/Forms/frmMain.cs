@@ -201,69 +201,69 @@ namespace SupplyBranch.Forms
             pnlSidebar.Controls.Add(layout);
 
             // Populate navigation
-            AddNavItem(navStack, "Dashboard", ThemeIcons.Dashboard, null, typeof(frmDashBoard),
+            AddNavItem(navStack, "Dashboard", SidebarIcons.Dashboard, null, typeof(frmDashBoard),
                 () => OpenForm(new frmDashBoard()));
 
             AddNavSection(navStack, "Masters");
-            AddNavItem(navStack, "Office Zone", ThemeIcons.Map, "Master", typeof(frmOfficeZone),
+            AddNavItem(navStack, "Office Zone", SidebarIcons.Zone, "Master", typeof(frmOfficeZone),
                 () => OpenForm(new frmOfficeZone()));
-            AddNavItem(navStack, "Office", ThemeIcons.Office, "Master", typeof(frmOffice),
+            AddNavItem(navStack, "Office", SidebarIcons.Office, "Master", typeof(frmOffice),
                 () => OpenForm(new frmOffice()));
-            AddNavItem(navStack, "Stamp Category", ThemeIcons.Document, "Master", typeof(frmStampCategory),
+            AddNavItem(navStack, "Stamp Category", SidebarIcons.Category, "Master", typeof(frmStampCategory),
                 () => OpenForm(new frmStampCategory()));
-            AddNavItem(navStack, "Denomination", ThemeIcons.Money, "Master", typeof(frmDenomination),
+            AddNavItem(navStack, "Denomination", SidebarIcons.Money, "Master", typeof(frmDenomination),
                 () => OpenForm(new frmDenomination()));
-            AddNavItem(navStack, "Unit Conversion", ThemeIcons.Switch, "Master", typeof(frmUnitConversionMaster),
+            AddNavItem(navStack, "Unit Conversion", SidebarIcons.Convert, "Master", typeof(frmUnitConversionMaster),
                 () => OpenForm(new frmUnitConversionMaster()));
-            AddNavItem(navStack, "User Management", ThemeIcons.People, "Master", typeof(frmUserManagement),
+            AddNavItem(navStack, "User Management", SidebarIcons.Users, "Master", typeof(frmUserManagement),
                 () => OpenForm(new frmUserManagement()), true);
 
             AddNavSection(navStack, "Stock");
-            AddNavItem(navStack, "Stock In", ThemeIcons.Package, "StockIn", typeof(frmStockIn),
+            AddNavItem(navStack, "Stock In", SidebarIcons.StockIn, "StockIn", typeof(frmStockIn),
                 () => OpenForm(new frmStockIn()));
-            AddNavItem(navStack, "Stock Balance", ThemeIcons.Document, "StockBalance", typeof(frmStockBalance),
+            AddNavItem(navStack, "Stock Balance", SidebarIcons.Balance, "StockBalance", typeof(frmStockBalance),
                 () => OpenForm(new frmStockBalance()));
-            AddNavItem(navStack, "Stock Adjustment", ThemeIcons.Edit, "StockAdjustment", typeof(frmStockAdjustment),
+            AddNavItem(navStack, "Stock Adjustment", SidebarIcons.Adjust, "StockAdjustment", typeof(frmStockAdjustment),
                 () => OpenForm(new frmStockAdjustment()));
 
             AddNavSection(navStack, "Supply Operations");
-            AddNavItem(navStack, "Indent Entry", ThemeIcons.Add, "IndentEntryer", typeof(frmIndent),
+            AddNavItem(navStack, "Indent Entry", SidebarIcons.Indent, "IndentEntryer", typeof(frmIndent),
                 () => OpenForm(new frmIndent()));
-            AddNavItem(navStack, "Indent Correction", ThemeIcons.Edit, "IndentCorrection", typeof(frmIndentSearch),
+            AddNavItem(navStack, "Indent Correction", SidebarIcons.Correction, "IndentCorrection", typeof(frmIndentSearch),
                 () => OpenForm(new frmIndentSearch()));
-            AddNavItem(navStack, "Supply Search", ThemeIcons.Search, "SupplySearch", typeof(frmSupplySearch),
+            AddNavItem(navStack, "Supply Search", SidebarIcons.Search, "SupplySearch", typeof(frmSupplySearch),
                 () => OpenForm(new frmSupplySearch()));
-            AddNavItem(navStack, "Draft Supply", ThemeIcons.Page, "DraftSearch", typeof(frmDraftSupply),
+            AddNavItem(navStack, "Draft Supply", SidebarIcons.Draft, "DraftSearch", typeof(frmDraftSupply),
                 () => OpenForm(new frmDraftSupply()));
 
-            AddNavItem(navStack, "Sale Return", ThemeIcons.Page, "SaleReturn", typeof(frmSaleReturn),
+            AddNavItem(navStack, "Sale Return", SidebarIcons.Return, "SaleReturn", typeof(frmSaleReturn),
               () => OpenForm(new frmSaleReturn()));
 
-            AddNavItem(navStack, "Postal Stationery", ThemeIcons.Library, "SUPPLY", null,
+            AddNavItem(navStack, "Postal Stationery", SidebarIcons.Stationery, "SUPPLY", null,
                 () => btnPostal_Click(null, EventArgs.Empty));
 
             AddNavSection(navStack, "Reports");
-            AddNavItem(navStack, "Indent & Supply Report", ThemeIcons.Chart, "GeneralReport", typeof(frmReport),
+            AddNavItem(navStack, "Indent & Supply Report", SidebarIcons.Report, "GeneralReport", typeof(frmReport),
                 () => OpenForm(new frmReport()));
-            AddNavItem(navStack, "Demand Print", ThemeIcons.Print, "DemandPrint", typeof(frmDemandPrint),
+            AddNavItem(navStack, "Demand Print", SidebarIcons.Print, "DemandPrint", typeof(frmDemandPrint),
                 () => OpenForm(new frmDemandPrint()));
 
             AddNavSection(navStack, "Administration");
-            AddNavItem(navStack, "Change Password", ThemeIcons.Lock, "ChangePassword", typeof(frmChangePassword),
+            AddNavItem(navStack, "Change Password", SidebarIcons.Lock, "ChangePassword", typeof(frmChangePassword),
                 () => OpenForm(new frmChangePassword()));
-            AddNavItem(navStack, "Backup Database", ThemeIcons.Save, "Backup", null,
+            AddNavItem(navStack, "Backup Database", SidebarIcons.Backup, "Backup", null,
                 () => DatabaseBackup.ChangeBackupLocation());
-            AddNavItem(navStack, "Restore Database", ThemeIcons.Download, "Restore", null,
+            AddNavItem(navStack, "Restore Database", SidebarIcons.Restore, "Restore", null,
                 () => RestoreDatabase(), true);
-            AddNavItem(navStack, "Restore Safety Backup", ThemeIcons.Refresh, "RestoreSafety", null,
+            AddNavItem(navStack, "Restore Safety Backup", SidebarIcons.Refresh, "RestoreSafety", null,
                 () => RestoreSafetyBackup(), true);
 
             AddNavSection(navStack, "Help");
-            AddNavItem(navStack, "User Guide", ThemeIcons.Help, "Help", null,
+            AddNavItem(navStack, "User Guide", SidebarIcons.Help, "Help", null,
                 () => ShowDialogForm(new frmUserGuide()));
-            AddNavItem(navStack, "Keyboard Shortcuts", ThemeIcons.Keyboard, "Help", null,
+            AddNavItem(navStack, "Keyboard Shortcuts", SidebarIcons.Keyboard, "Help", null,
                 () => ShowDialogForm(new frmKeyboardShortcuts()));
-            AddNavItem(navStack, "About", ThemeIcons.Info, "Help", null,
+            AddNavItem(navStack, "About", SidebarIcons.Info, "Help", null,
                 () => ShowDialogForm(new frmAbout()));
 
             pnlNavHost.Relayout();
@@ -586,7 +586,7 @@ namespace SupplyBranch.Forms
         private SidebarButton AddNavItem(
             ThemedTable stack,
             string text,
-            string glyph,
+            string icon,
             string moduleCode,
             Type formType,
             Action action,
@@ -595,7 +595,7 @@ namespace SupplyBranch.Forms
             SidebarButton button = new SidebarButton
             {
                 Text = text,
-                IconGlyph = glyph,
+                IconKey = icon,
                 Tag = moduleCode,
                 NavFormType = formType,
                 AdminOnly = adminOnly,
@@ -1326,3 +1326,4 @@ namespace SupplyBranch.Forms
         }
     }
 }
+
