@@ -15,6 +15,7 @@ namespace SupplyBranch.Forms.Reports
     {
         private readonly ReportDAL _dal = new ReportDAL();
         private readonly OfficeDAL _officeDal = new OfficeDAL();
+        private readonly OfficeZoneDAL _zoneDal = new OfficeZoneDAL();
         private readonly SupplyDAL _supplyDal = new SupplyDAL();
 
         private ToolTip _toolTip;
@@ -70,7 +71,8 @@ namespace SupplyBranch.Forms.Reports
                 Font labelFont = new Font("Segoe UI", 9F, FontStyle.Regular);
                 Font labelBold = new Font("Segoe UI", 9F, FontStyle.Bold);
                 Font controlFont = new Font("Segoe UI", 10F, FontStyle.Regular);
-                Color primary = Color.FromArgb(31, 78, 121);
+                ThemePalette palette = AppTheme.P;
+                Color primary = palette.Primary;
 
                 if (flowLayoutPanel1 != null)
                 {
@@ -86,15 +88,15 @@ namespace SupplyBranch.Forms.Reports
                         if (ctrl is Label lbl)
                         {
                             lbl.Font = labelFont;
-                            lbl.ForeColor = Color.FromArgb(45, 45, 45);
+                            lbl.ForeColor = palette.TextPrimary;
                             lbl.Margin = new Padding(3, 6, 3, 4);
                         }
                         else if (ctrl is ComboBox cb)
                         {
                             cb.Font = controlFont;
                             cb.FlatStyle = FlatStyle.Flat;
-                            cb.BackColor = Color.White;
-                            cb.ForeColor = Color.FromArgb(34, 34, 34);
+                            cb.BackColor = palette.Surface;
+                            cb.ForeColor = palette.TextPrimary;
                             cb.Margin = new Padding(3, 3, 3, 8);
                             cb.DropDownHeight = 220;
                             cb.IntegralHeight = false;
@@ -122,7 +124,7 @@ namespace SupplyBranch.Forms.Reports
                             btn.FlatStyle = FlatStyle.Flat;
                             btn.FlatAppearance.BorderSize = 0;
                             btn.BackColor = primary;
-                            btn.ForeColor = Color.White;
+                            btn.ForeColor = palette.OnPrimary;
                             btn.Padding = new Padding(12, 6, 12, 6);
                             btn.Height = 36;
                             btn.Width = 320;
@@ -178,13 +180,14 @@ namespace SupplyBranch.Forms.Reports
             {
                 var lookups = await Task.Run(() => new
                 {
-                    Offices = _officeDal.GetAllOffices(),
+                    Zones = _zoneDal.GetZones(),
                     FinancialYears = _officeDal.GetFinancialYear(),
                     Statuses = _supplyDal.GetDraftStatus(),
                     Categories = _dal.GetCategories()
                 });
 
-                BindComboSafe(cmbOffice, lookups.Offices, "OfficeName", "OfficeID");
+                LoadZoneCombo(lookups.Zones);
+                LoadOfficeCombo(0);
                 BindComboSafe(cmbFinancialYear, lookups.FinancialYears, "FinancialYearName", "FinancialYear");
                 BindComboSafe(cmbStatus, lookups.Statuses, "StatusName", "StatusID");
                 BindComboSafe(cmbCategory, lookups.Categories, "Name", "CategoryID");
@@ -219,6 +222,84 @@ namespace SupplyBranch.Forms.Reports
                 combo.SelectedIndex = 0;
         }
 
+        private static string CleanDisplayText(object value)
+        {
+            if (value == null || value == DBNull.Value)
+                return string.Empty;
+
+            return value.ToString().Replace("\r", " ").Replace("\n", " ").Trim();
+        }
+
+        /// <summary>
+        /// Fills the zone combo with "-- All Zones --" plus every office zone.
+        /// </summary>
+        private void LoadZoneCombo(DataTable zones)
+        {
+            if (cmbZone == null)
+                return;
+
+            DataTable dt = new DataTable();
+            dt.Columns.Add("ZoneID", typeof(int));
+            dt.Columns.Add("ZoneName", typeof(string));
+            dt.Rows.Add(0, "All Zones");
+
+            if (zones != null)
+            {
+                foreach (DataRow row in zones.Rows)
+                {
+                    int zoneID = Convert.ToInt32(row["ZoneID"]);
+                    if (zoneID == 0) continue;
+                    dt.Rows.Add(zoneID, CleanDisplayText(row["ZoneName"]));
+                }
+            }
+
+            cmbZone.DisplayMember = "ZoneName";
+            cmbZone.ValueMember = "ZoneID";
+            cmbZone.DataSource = dt;
+            cmbZone.SelectedIndex = 0;
+        }
+
+        /// <summary>
+        /// Fills the office combo. Zone 0 = all offices, otherwise only the
+        /// offices that belong to the selected zone.
+        /// </summary>
+        private void LoadOfficeCombo(int zoneID)
+        {
+            if (cmbOffice == null)
+                return;
+
+            DataTable offices = zoneID > 0
+                ? _officeDal.GetByZone(zoneID)
+                : _officeDal.GetAllOffices();
+
+            DataTable dt = new DataTable();
+            dt.Columns.Add("OfficeID", typeof(int));
+            dt.Columns.Add("OfficeName", typeof(string));
+            dt.Rows.Add(0, "All Offices");
+
+            if (offices != null)
+            {
+                foreach (DataRow row in offices.Rows)
+                {
+                    int officeID = Convert.ToInt32(row["OfficeID"]);
+                    if (officeID == 0) continue;
+                    dt.Rows.Add(officeID, CleanDisplayText(row["OfficeName"]));
+                }
+            }
+
+            cmbOffice.DisplayMember = "OfficeName";
+            cmbOffice.ValueMember = "OfficeID";
+            cmbOffice.DataSource = dt;
+            cmbOffice.SelectedIndex = 0;
+        }
+
+        private void cmbZone_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_isLoadingLookups) return;
+
+            LoadOfficeCombo(GetSelectedInt(cmbZone));
+        }
+
         private void InitializeTransactionTypes()
         {
             cmbTransactionType.Items.Clear();
@@ -245,6 +326,9 @@ namespace SupplyBranch.Forms.Reports
 
         private void SetStandardFilterVisibility(bool showOffice, bool showStatus, bool showFinancialYear, bool showDateRange)
         {
+            lblZone.Visible = showOffice;
+            cmbZone.Visible = showOffice;
+
             lblOffice.Visible = showOffice;
             cmbOffice.Visible = showOffice;
 
@@ -318,6 +402,10 @@ namespace SupplyBranch.Forms.Reports
             if (officeID != 0)
                 filter.OfficeID = officeID;
 
+            int zoneID = GetSelectedInt(cmbZone);
+            if (zoneID != 0)
+                filter.ZoneID = zoneID;
+
             int categoryID = GetSelectedInt(cmbCategory);
             if (categoryID != 0)
                 filter.CategoryID = categoryID;
@@ -329,7 +417,7 @@ namespace SupplyBranch.Forms.Reports
             if (cmbFinancialYear.SelectedValue != null)
             {
                 string financialYear = cmbFinancialYear.SelectedValue.ToString();
-                if (!string.IsNullOrWhiteSpace(financialYear))
+                if (!string.IsNullOrWhiteSpace(financialYear) && financialYear != "0")
                     filter.FinancialYear = financialYear;
             }
 

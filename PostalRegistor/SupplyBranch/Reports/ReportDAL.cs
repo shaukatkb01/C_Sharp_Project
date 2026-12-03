@@ -224,6 +224,12 @@ namespace SupplyBranch.DataAccess
                 parameters.Add(new SqlParameter("@OfficeID", filter.OfficeID.Value));
             }
 
+            if (filter.ZoneID.HasValue)
+            {
+                query.Append(" AND OfficeID IN (SELECT OfficeID FROM Office WHERE ZoneID = @ZoneID)");
+                parameters.Add(new SqlParameter("@ZoneID", filter.ZoneID.Value));
+            }
+
             // 3. Category Filtering
             if (filter.CategoryID.HasValue)
             {
@@ -427,6 +433,12 @@ WHERE 1=1");
                 parameters.Add(new SqlParameter("@OfficeID", filter.OfficeID.Value));
             }
 
+            if (filter.ZoneID.HasValue)
+            {
+                query.Append(" AND OfficeID IN (SELECT OfficeID FROM Office WHERE ZoneID = @ZoneID)");
+                parameters.Add(new SqlParameter("@ZoneID", filter.ZoneID.Value));
+            }
+
             //--------------------------------------------------
             // Category
             //--------------------------------------------------
@@ -558,6 +570,14 @@ WHERE 1=1");
 
                 parameters.Add(
                     new SqlParameter("@OfficeID", filter.OfficeID.Value));
+            }
+
+            if (filter.ZoneID.HasValue)
+            {
+                query.Append(" AND OfficeID IN (SELECT OfficeID FROM Office WHERE ZoneID=@ZoneID)");
+
+                parameters.Add(
+                    new SqlParameter("@ZoneID", filter.ZoneID.Value));
             }
 
             //--------------------------------------------------

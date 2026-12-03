@@ -31,6 +31,8 @@ namespace SupplyBranch.Forms.Reports
             this.flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
             this.label3 = new System.Windows.Forms.Label();
             this.cmbReportType = new SupplyBranch.Controls.ModernComboBox();
+            this.lblZone = new System.Windows.Forms.Label();
+            this.cmbZone = new SupplyBranch.Controls.ModernComboBox();
             this.lblOffice = new System.Windows.Forms.Label();
             this.cmbOffice = new SupplyBranch.Controls.ModernComboBox();
             this.lblStatus = new System.Windows.Forms.Label();
@@ -57,6 +59,8 @@ namespace SupplyBranch.Forms.Reports
             this.flowLayoutPanel1.BackColor = System.Drawing.Color.Transparent;
             this.flowLayoutPanel1.Controls.Add(this.label3);
             this.flowLayoutPanel1.Controls.Add(this.cmbReportType);
+            this.flowLayoutPanel1.Controls.Add(this.lblZone);
+            this.flowLayoutPanel1.Controls.Add(this.cmbZone);
             this.flowLayoutPanel1.Controls.Add(this.lblOffice);
             this.flowLayoutPanel1.Controls.Add(this.cmbOffice);
             this.flowLayoutPanel1.Controls.Add(this.lblStatus);
@@ -111,6 +115,27 @@ namespace SupplyBranch.Forms.Reports
             this.cmbReportType.Size = new System.Drawing.Size(320, 21);
             this.cmbReportType.TabIndex = 0;
             this.cmbReportType.SelectedIndexChanged += new System.EventHandler(this.cmbReportType_SelectedIndexChanged);
+            // 
+            // lblZone
+            // 
+            this.lblZone.AutoSize = true;
+            this.lblZone.Location = new System.Drawing.Point(3, 40);
+            this.lblZone.Name = "lblZone";
+            this.lblZone.Size = new System.Drawing.Size(32, 13);
+            this.lblZone.TabIndex = 35;
+            this.lblZone.Text = "Zone";
+            // 
+            // cmbZone
+            // 
+            this.cmbZone.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbZone.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbZone.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.cmbZone.FormattingEnabled = true;
+            this.cmbZone.Location = new System.Drawing.Point(3, 56);
+            this.cmbZone.Name = "cmbZone";
+            this.cmbZone.Size = new System.Drawing.Size(320, 21);
+            this.cmbZone.TabIndex = 36;
+            this.cmbZone.SelectedIndexChanged += new System.EventHandler(this.cmbZone_SelectedIndexChanged);
             // 
             // lblOffice
             // 
@@ -301,6 +326,7 @@ namespace SupplyBranch.Forms.Reports
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label lblOffice;
+        private System.Windows.Forms.Label lblZone;
         private System.Windows.Forms.Label lblStatus;
         private System.Windows.Forms.Label lblFincialYear;
         private System.Windows.Forms.Label label5;
@@ -312,6 +338,7 @@ namespace SupplyBranch.Forms.Reports
         private System.Windows.Forms.Button btnOfficeWise;
         private System.Windows.Forms.Label lblTransactionType;
         private Controls.ModernComboBox cmbReportType;
+        private Controls.ModernComboBox cmbZone;
         private Controls.ModernComboBox cmbOffice;
         private Controls.ModernComboBox cmbStatus;
         private Controls.ModernComboBox cmbFinancialYear;

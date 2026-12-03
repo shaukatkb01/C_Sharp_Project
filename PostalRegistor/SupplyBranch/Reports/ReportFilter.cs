@@ -10,6 +10,8 @@ namespace SupplyBranch.Models
 
         public int? OfficeID { get; set; }
 
+        public int? ZoneID { get; set; }
+
         public int? CategoryID { get; set; }
 
         public int? DenominationID { get; set; }
