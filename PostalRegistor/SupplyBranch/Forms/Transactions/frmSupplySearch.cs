@@ -100,6 +100,7 @@ namespace SupplyBranch.Forms.Transactions
         private void frmSupplySearch_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvSupply, "Supply Search");
             LoadZone();
 
             rbPending.Checked = true;

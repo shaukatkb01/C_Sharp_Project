@@ -200,6 +200,7 @@ namespace SupplyBranch.Forms.Masters
         private void frmUserManagement_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvUsers, "Users");
             LoadModulesChecklist();
             LoadUsers();
             LoadUserPermissionsInChecklist();

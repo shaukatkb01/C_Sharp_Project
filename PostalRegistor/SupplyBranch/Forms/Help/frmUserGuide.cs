@@ -73,6 +73,11 @@ Use Logout to safely exit the current user session.
 
 9. HELP
 Use the Help menu to access this User Guide, About information and check Application Updates.
+
+10. GRID EXPORT
+Any list can be exported to Excel/CSV.
+Right-click the list and choose ""Export to CSV..."", or press Ctrl+Shift+E.
+Only the visible columns and the current filtered data are exported.
 ";
         }
 

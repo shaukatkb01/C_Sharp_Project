@@ -436,6 +436,7 @@ namespace SupplyBranch.Forms.Reports
         private void frmDemandPrint_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvSupply, "Demand Print");
         }
     }
 }

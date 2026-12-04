@@ -19,6 +19,7 @@ namespace SupplyBranch.Forms.Masters
         private void frmModuleManagement_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvModules, "Modules");
             LoadModules();
             ClearInputs();
         }

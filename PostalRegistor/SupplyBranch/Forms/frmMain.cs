@@ -15,9 +15,11 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -45,12 +47,82 @@ namespace SupplyBranch.Forms
         private ModernButton btnThemeToggle;
         private Timer clockTimer;
 
+        // ---- Custom window chrome ------------------------------------------
+        private const int WM_NCLBUTTONDOWN = 0x00A1;
+        private const int WM_NCHITTEST = 0x0084;
+        private const int HTCLIENT = 1;
+        private const int HTCAPTION = 2;
+        private const int HTLEFT = 10;
+        private const int HTRIGHT = 11;
+        private const int HTTOP = 12;
+        private const int HTTOPLEFT = 13;
+        private const int HTTOPRIGHT = 14;
+        private const int HTBOTTOM = 15;
+        private const int HTBOTTOMLEFT = 16;
+        private const int HTBOTTOMRIGHT = 17;
+        private const int CS_DROPSHADOW = 0x00020000;
+        private const int ResizeGrip = 6;
+        private const int TitleBarHeight = 40;
+        private const int WindowCornerRadius = 14;
+
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern IntPtr SendMessage(
+            IntPtr hWnd,
+            int msg,
+            IntPtr wParam,
+            IntPtr lParam);
+
+        private TableLayoutPanel shellLayout;
+        private ThemedPanel pnlTitleBar;
+        private Panel pnlTitleDivider;
+        private WindowButton btnMinimize;
+        private WindowButton btnMaximize;
+        private WindowButton btnClose;
+        private ToolTip windowToolTip;
+        private bool _titleDragArmed;
+        private Point _titleDragStart;
+        private DateTime _lastTitleClick = DateTime.MinValue;
+        private Point _lastTitleClickPoint;
+
+        // ---- Modern window frame (DWM) -------------------------------------
+        private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+        private const int DWMWA_USE_IMMERSIVE_DARK_MODE_OLD = 19;
+        private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+        private const int DWMWA_BORDER_COLOR = 34;
+        private const int DWMWA_CAPTION_COLOR = 35;
+        private const int DWMWA_TEXT_COLOR = 36;
+        private const int DWMWCP_ROUND = 2;
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(
+            IntPtr hwnd,
+            int attribute,
+            ref int value,
+            int valueSize);
+
         public frmMain()
         {
             InitializeComponent();
             ClearMenuShortcuts(menuStrip1.Items);
 
+            // Custom window frame: borderless, but resizing / snapping / maximise
+            // keep working through WM_NCHITTEST and MaximizedBounds.
+            FormBorderStyle = FormBorderStyle.None;
+            SetStyle(
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.ResizeRedraw,
+                true);
+
+            MaximizedBounds = Screen.PrimaryScreen.WorkingArea;
+
             BuildShell();
+
+            Resize += FrmMain_Resize;
+            LocationChanged += FrmMain_LocationChanged;
 
             this.KeyPreview = true;
             this.KeyDown += frmMain_KeyDown;
@@ -65,6 +137,12 @@ namespace SupplyBranch.Forms
             {
                 clockTimer.Stop();
                 clockTimer.Dispose();
+            }
+
+            if (windowToolTip != null)
+            {
+                windowToolTip.Dispose();
+                windowToolTip = null;
             }
 
             AppTheme.ThemeChanged -= HandleThemeChanged;
@@ -89,7 +167,7 @@ namespace SupplyBranch.Forms
             statusStrip1.Visible = false;
             lblMain.Visible = false;
 
-            BackColor = AppTheme.P.Background;
+            BackColor = AppTheme.P.Header;
             ForeColor = AppTheme.P.TextPrimary;
             Font = ThemeFonts.Body;
 
@@ -142,9 +220,409 @@ namespace SupplyBranch.Forms
             rightLayout.Controls.Add(pnlContentHost, 0, 1);
 
             rootLayout.Controls.Add(rightLayout, 1, 0);
-            Controls.Add(rootLayout);
+
+            // Custom window chrome sits above the existing shell. The title bar
+            // is a normal row, so no control inside the shell is repositioned.
+            shellLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = AppTheme.P.Background,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            shellLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            shellLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, (float)TitleBarHeight));
+            shellLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            shellLayout.Controls.Add(BuildTitleBar(), 0, 0);
+            shellLayout.Controls.Add(rootLayout, 0, 1);
+
+            Controls.Add(shellLayout);
 
             ResumeLayout(true);
+        }
+
+        // =============================================================
+        //  CUSTOM TITLE BAR
+        // =============================================================
+
+        private Control BuildTitleBar()
+        {
+            pnlTitleBar = new ThemedPanel
+            {
+                Dock = DockStyle.Fill,
+                Role = PanelRole.Header,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+
+            TableLayoutPanel titleLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            titleLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            titleLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            titleLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
+
+            TableLayoutPanel bar = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 3,
+                RowCount = 1,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190F));
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 138F));
+            bar.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            HookTitleDrag(bar);
+
+            // ----- Left: app logo + name -----
+            Panel left = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            HookTitleDrag(left);
+
+            IconBadge logo = new IconBadge
+            {
+                Glyph = ThemeIcons.Package,
+                Accent = AppTheme.P.Primary,
+                Size = new Size(26, 26),
+                Radius = 7,
+                Location = new Point(14, 7)
+            };
+            HookTitleDrag(logo);
+
+            ThemedLabel name = new ThemedLabel
+            {
+                Text = "Supply Branch",
+                Role = LabelRole.Primary,
+                Font = ThemeFonts.BodyBold,
+                AutoSize = true,
+                Location = new Point(49, 2)
+            };
+            HookTitleDrag(name);
+
+            ThemedLabel version = new ThemedLabel
+            {
+                Text = "Version " + AppVersion.CurrentVersion,
+                Role = LabelRole.Muted,
+                Font = ThemeFonts.Tiny,
+                AutoSize = true,
+                Location = new Point(50, 19)
+            };
+            HookTitleDrag(version);
+
+            left.Controls.Add(logo);
+            left.Controls.Add(name);
+            left.Controls.Add(version);
+
+            // ----- Middle: empty drag area -----
+            Panel dragArea = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            HookTitleDrag(dragArea);
+
+            // ----- Right: minimise / maximise / close -----
+            TableLayoutPanel buttons = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 3,
+                RowCount = 1,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            for (int i = 0; i < 3; i++)
+                buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 46F));
+            buttons.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            btnMinimize = new WindowButton
+            {
+                Glyph = ThemeIcons.WindowMinimize,
+                AccessibleName = "Minimize",
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty
+            };
+            btnMinimize.Click += (s, e) => WindowState = FormWindowState.Minimized;
+
+            btnMaximize = new WindowButton
+            {
+                Glyph = ThemeIcons.WindowMaximize,
+                AccessibleName = "Maximize",
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty
+            };
+            btnMaximize.Click += (s, e) => ToggleMaximize();
+
+            btnClose = new WindowButton
+            {
+                Glyph = ThemeIcons.WindowClose,
+                AccessibleName = "Close",
+                IsCloseButton = true,
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty
+            };
+            btnClose.Click += (s, e) => Close();
+
+            buttons.Controls.Add(btnMinimize, 0, 0);
+            buttons.Controls.Add(btnMaximize, 1, 0);
+            buttons.Controls.Add(btnClose, 2, 0);
+
+            bar.Controls.Add(left, 0, 0);
+            bar.Controls.Add(dragArea, 1, 0);
+            bar.Controls.Add(buttons, 2, 0);
+
+            pnlTitleDivider = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = ColorUtil.Blend(AppTheme.P.Header, AppTheme.P.TextPrimary, 0.10F),
+                Margin = Padding.Empty
+            };
+
+            titleLayout.Controls.Add(bar, 0, 0);
+            titleLayout.Controls.Add(pnlTitleDivider, 0, 1);
+            pnlTitleBar.Controls.Add(titleLayout);
+
+            windowToolTip = new ToolTip();
+            windowToolTip.SetToolTip(btnMinimize, "Minimize");
+            windowToolTip.SetToolTip(btnMaximize, "Maximize");
+
+            return pnlTitleBar;
+        }
+
+        private void HookTitleDrag(Control control)
+        {
+            if (control == null)
+                return;
+
+            control.MouseDown += TitleBar_MouseDown;
+            control.MouseMove += TitleBar_MouseMove;
+            control.MouseUp += TitleBar_MouseUp;
+        }
+
+        private void TitleBar_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            DateTime now = DateTime.UtcNow;
+            Point position = Cursor.Position;
+
+            bool isDoubleClick = e.Clicks >= 2 ||
+                ((now - _lastTitleClick).TotalMilliseconds <= SystemInformation.DoubleClickTime &&
+                 Math.Abs(position.X - _lastTitleClickPoint.X) <= SystemInformation.DoubleClickSize.Width / 2 &&
+                 Math.Abs(position.Y - _lastTitleClickPoint.Y) <= SystemInformation.DoubleClickSize.Height / 2);
+
+            _lastTitleClick = now;
+            _lastTitleClickPoint = position;
+
+            if (isDoubleClick)
+            {
+                _lastTitleClick = DateTime.MinValue;
+                _titleDragArmed = false;
+                ToggleMaximize();
+                return;
+            }
+
+            _titleDragArmed = true;
+            _titleDragStart = position;
+        }
+
+        private void TitleBar_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!_titleDragArmed || e.Button != MouseButtons.Left)
+                return;
+
+            Point current = Cursor.Position;
+
+            if (Math.Abs(current.X - _titleDragStart.X) < 4 &&
+                Math.Abs(current.Y - _titleDragStart.Y) < 4)
+                return;
+
+            _titleDragArmed = false;
+
+            // Hand the drag to Windows so snapping and restore-from-maximised
+            // keep working exactly like a normal caption.
+            ReleaseCapture();
+            SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+        }
+
+        private void TitleBar_MouseUp(object sender, MouseEventArgs e)
+        {
+            _titleDragArmed = false;
+        }
+
+        private void ToggleMaximize()
+        {
+            if (WindowState == FormWindowState.Maximized)
+            {
+                WindowState = FormWindowState.Normal;
+            }
+            else
+            {
+                UpdateMaximizedBounds();
+                WindowState = FormWindowState.Maximized;
+            }
+        }
+
+        // =============================================================
+        //  WINDOW FRAME (rounded shape, resize grips, accent edge)
+        // =============================================================
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_NCHITTEST && WindowState == FormWindowState.Normal)
+            {
+                base.WndProc(ref m);
+
+                if ((int)m.Result == HTCLIENT)
+                {
+                    int lParam = m.LParam.ToInt32();
+                    Point screenPoint = new Point(
+                        (short)(lParam & 0xFFFF),
+                        (short)((lParam >> 16) & 0xFFFF));
+                    Point point = PointToClient(screenPoint);
+
+                    bool left = point.X <= ResizeGrip;
+                    bool right = point.X >= ClientSize.Width - ResizeGrip;
+                    bool top = point.Y <= ResizeGrip;
+                    bool bottom = point.Y >= ClientSize.Height - ResizeGrip;
+
+                    if (top && left)
+                        m.Result = (IntPtr)HTTOPLEFT;
+                    else if (top && right)
+                        m.Result = (IntPtr)HTTOPRIGHT;
+                    else if (bottom && left)
+                        m.Result = (IntPtr)HTBOTTOMLEFT;
+                    else if (bottom && right)
+                        m.Result = (IntPtr)HTBOTTOMRIGHT;
+                    else if (left)
+                        m.Result = (IntPtr)HTLEFT;
+                    else if (right)
+                        m.Result = (IntPtr)HTRIGHT;
+                    else if (top)
+                        m.Result = (IntPtr)HTTOP;
+                    else if (bottom)
+                        m.Result = (IntPtr)HTBOTTOM;
+                }
+
+                return;
+            }
+
+            base.WndProc(ref m);
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ClassStyle |= CS_DROPSHADOW;
+                return cp;
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+
+            if (WindowState != FormWindowState.Normal || Width < 40 || Height < 40)
+                return;
+
+            ThemePalette p = AppTheme.P;
+            Rectangle bounds = new Rectangle(1, 1, Width - 3, Height - 3);
+
+            using (GraphicsPath path = DrawUtil.RoundedRect(bounds, WindowCornerRadius - 1))
+            using (Pen pen = new Pen(ColorUtil.Blend(p.Header, p.Primary, 0.42F), 1F))
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.DrawPath(pen, path);
+            }
+        }
+
+        private void FrmMain_Resize(object sender, EventArgs e)
+        {
+            ApplyWindowShape();
+        }
+
+        private void FrmMain_LocationChanged(object sender, EventArgs e)
+        {
+            if (WindowState == FormWindowState.Normal)
+                UpdateMaximizedBounds();
+        }
+
+        private void UpdateMaximizedBounds()
+        {
+            Screen screen = Screen.FromControl(this);
+            MaximizedBounds = screen.WorkingArea;
+        }
+
+        private void ApplyWindowShape()
+        {
+            bool maximized = WindowState == FormWindowState.Maximized;
+            Padding target = maximized ? Padding.Empty : new Padding(ResizeGrip);
+
+            if (Padding != target)
+                Padding = target;
+
+            if (maximized)
+            {
+                if (Region != null)
+                {
+                    Region old = Region;
+                    Region = null;
+                    old.Dispose();
+                }
+            }
+            else if (Width > 0 && Height > 0)
+            {
+                using (GraphicsPath path = DrawUtil.RoundedRect(
+                    new Rectangle(0, 0, Width, Height), WindowCornerRadius))
+                {
+                    Region old = Region;
+                    Region = new Region(path);
+
+                    if (old != null)
+                        old.Dispose();
+                }
+            }
+
+            UpdateMaximizeButton();
+            Invalidate();
+        }
+
+        private void UpdateMaximizeButton()
+        {
+            if (btnMaximize == null)
+                return;
+
+            bool maximized = WindowState == FormWindowState.Maximized;
+            btnMaximize.Glyph = maximized
+                ? ThemeIcons.WindowRestore
+                : ThemeIcons.WindowMaximize;
+
+            if (windowToolTip != null)
+            {
+                windowToolTip.SetToolTip(
+                    btnMaximize,
+                    maximized ? "Restore Down" : "Maximize");
+            }
         }
 
         private Control BuildSidebar()
@@ -652,6 +1130,8 @@ namespace SupplyBranch.Forms
 
         private void HandleThemeChanged(object sender, EventArgs e)
         {
+            BackColor = AppTheme.P.Header;
+
             if (rootLayout != null)
                 rootLayout.BackColor = AppTheme.P.Background;
 
@@ -667,13 +1147,71 @@ namespace SupplyBranch.Forms
                 pnlSidebarDivider.BackColor =
                     ColorUtil.Blend(AppTheme.P.Sidebar, AppTheme.P.SidebarText, 0.18F);
 
+            if (pnlTitleDivider != null)
+                pnlTitleDivider.BackColor =
+                    ColorUtil.Blend(AppTheme.P.Header, AppTheme.P.TextPrimary, 0.10F);
+
             if (btnThemeToggle != null)
             {
                 btnThemeToggle.IconGlyph = AppTheme.IsDark ? ThemeIcons.Sun : ThemeIcons.Moon;
                 btnThemeToggle.Invalidate();
             }
 
+            ApplyWindowChrome();
             Invalidate(true);
+        }
+
+        // =============================================================
+        //  WINDOW FRAME (title bar + border)
+        // =============================================================
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            ApplyWindowChrome();
+        }
+
+        /// <summary>
+        /// Paints the OS title bar and window border with the active theme so the
+        /// frame matches the app instead of the Windows accent colour. DWM
+        /// attributes are best-effort: unsupported Windows versions simply keep
+        /// the standard frame, so resizing and maximise behaviour never change.
+        /// </summary>
+        private void ApplyWindowChrome()
+        {
+            if (!IsHandleCreated)
+                return;
+
+            try
+            {
+                ThemePalette p = AppTheme.P;
+
+                int dark = AppTheme.IsDark ? 1 : 0;
+                DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
+                DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, ref dark, sizeof(int));
+
+                int corners = DWMWCP_ROUND;
+                DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref corners, sizeof(int));
+
+                int caption = ToColorRef(p.Header);
+                DwmSetWindowAttribute(Handle, DWMWA_CAPTION_COLOR, ref caption, sizeof(int));
+
+                int text = ToColorRef(p.TextPrimary);
+                DwmSetWindowAttribute(Handle, DWMWA_TEXT_COLOR, ref text, sizeof(int));
+
+                // Muted accent edge: theme border blended with the primary colour.
+                int border = ToColorRef(ColorUtil.Blend(p.Border, p.Primary, 0.35F));
+                DwmSetWindowAttribute(Handle, DWMWA_BORDER_COLOR, ref border, sizeof(int));
+            }
+            catch
+            {
+                // DWM is optional; the standard frame still works without it.
+            }
+        }
+
+        private static int ToColorRef(Color color)
+        {
+            return color.R | (color.G << 8) | (color.B << 16);
         }
 
         // =============================================================
@@ -1010,6 +1548,9 @@ namespace SupplyBranch.Forms
             lblSidebarUser.Text = displayName;
 
             UpdateHeaderResponsive();
+            ApplyWindowChrome();
+            UpdateMaximizedBounds();
+            ApplyWindowShape();
             AppTheme.ApplyScrollbarTheme(pnlMain);
             UpdateClock();
 

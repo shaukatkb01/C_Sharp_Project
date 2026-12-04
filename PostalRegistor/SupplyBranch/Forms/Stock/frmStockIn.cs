@@ -165,6 +165,7 @@ namespace SupplyBranch.Forms.Stock
         private void frmStockIn_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvStockIn, "Stock In History");
 
             LoadCategories();
 

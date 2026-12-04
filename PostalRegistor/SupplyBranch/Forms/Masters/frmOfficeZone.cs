@@ -38,6 +38,7 @@ namespace SupplyBranch.Forms.Masters
         private void frmOfficeZone_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvZone, "Office Zones");
             LoadData();
         }
 

@@ -21,6 +21,7 @@ namespace StampStoreApp
         private void frmStockAdjustment_Load(object sender, EventArgs e)
         {
            UITheme.Apply(this);
+            GridExporter.Attach(dgvHistory, "Stock Adjustment History");
             LoadCategories();
             LoadAdjustmentTypes();
             ClearFields();

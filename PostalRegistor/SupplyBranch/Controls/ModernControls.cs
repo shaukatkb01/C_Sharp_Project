@@ -2369,4 +2369,120 @@ namespace SupplyBranch.Controls
             }
         }
     }
+
+    /// <summary>
+    /// Flat caption button (minimise / maximise / close) for the custom window frame.
+    /// </summary>
+    public class WindowButton : Control
+    {
+        private bool _hover;
+        private bool _pressed;
+
+        public string Glyph { get; set; }
+
+        public bool IsCloseButton { get; set; }
+
+        public WindowButton()
+        {
+            SetStyle(
+                ControlStyles.UserPaint |
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw |
+                ControlStyles.SupportsTransparentBackColor,
+                true);
+
+            SetStyle(ControlStyles.Selectable, false);
+
+            Size = new Size(46, 40);
+            Font = ThemeFonts.Icon;
+            Cursor = Cursors.Hand;
+            TabStop = false;
+            AccessibleRole = AccessibleRole.PushButton;
+
+            AppTheme.ThemeChanged += HandleThemeChanged;
+        }
+
+        private void HandleThemeChanged(object sender, EventArgs e)
+        {
+            Invalidate();
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _hover = false;
+            _pressed = false;
+            Invalidate();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            _pressed = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            _pressed = false;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            ThemePalette p = AppTheme.P;
+            e.Graphics.Clear(DrawUtil.ParentBackColor(this, p));
+
+            Color back = Color.Transparent;
+            Color fore = p.TextPrimary;
+
+            if (IsCloseButton)
+            {
+                if (_hover || _pressed)
+                {
+                    back = _pressed ? ColorUtil.Darken(p.Danger, 0.12F) : p.Danger;
+                    fore = Color.White;
+                }
+            }
+            else if (_pressed)
+            {
+                back = ColorUtil.Blend(p.Header, p.TextPrimary, 0.16F);
+            }
+            else if (_hover)
+            {
+                back = ColorUtil.Blend(p.Header, p.TextPrimary, 0.08F);
+            }
+
+            if (back.A > 0)
+            {
+                using (SolidBrush brush = new SolidBrush(back))
+                    e.Graphics.FillRectangle(brush, ClientRectangle);
+            }
+
+            TextRenderer.DrawText(
+                e.Graphics,
+                Glyph,
+                Font,
+                ClientRectangle,
+                fore,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                AppTheme.ThemeChanged -= HandleThemeChanged;
+
+            base.Dispose(disposing);
+        }
+    }
 }

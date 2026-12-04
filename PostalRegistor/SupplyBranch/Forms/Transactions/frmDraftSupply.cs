@@ -120,6 +120,7 @@ namespace SupplyBranch.Forms.Transactions
         private void dgvDraft_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvDraft, "Draft Supply");
             //WinFormsModernizer.Apply(this);
 
             _isFormLoading = false;

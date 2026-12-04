@@ -114,6 +114,7 @@ namespace SupplyBranch.Forms.Masters
         private void frmStampCategory_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvCategory, "Stamp Categories");
             LoadData();
         }
 

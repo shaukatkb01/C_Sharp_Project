@@ -250,6 +250,7 @@ namespace SupplyBranch.Forms.Transactions
             UITheme.Apply(this);
             RefreshGridTheme();
             ConfigureEntryGridColumns();
+            GridExporter.Attach(dgvReturnDetail, "Sale Return");
 
             _isLoadingData = true;
             try

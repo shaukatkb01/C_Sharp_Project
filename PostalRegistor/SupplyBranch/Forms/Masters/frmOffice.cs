@@ -56,6 +56,7 @@ namespace SupplyBranch.Forms.Masters
         private void frmOffice_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvOffice, "Offices");
 
             LoadZones();
             LoadData();

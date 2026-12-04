@@ -79,6 +79,7 @@ namespace SupplyBranch.Forms.Masters
         private void UnitConversionMaster_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvConversion, "Unit Conversions");
             btnUpdate.Enabled = false;
 
             LoadCategory();

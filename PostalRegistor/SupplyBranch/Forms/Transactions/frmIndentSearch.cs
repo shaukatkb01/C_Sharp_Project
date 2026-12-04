@@ -51,6 +51,7 @@ namespace SupplyBranch.Forms.Transactions
         private void frmIndentSearch_Load(object sender, EventArgs e)
         {
             UITheme.Apply(this);
+            GridExporter.Attach(dgvIndent, "Indent Search");
 
             cmbZone.DataSource = dal.GetZones();
 

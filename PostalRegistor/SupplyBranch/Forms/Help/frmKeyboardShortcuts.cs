@@ -30,7 +30,8 @@ NAVIGATION
 ────────────────────────────────
 
 Esc             Close current window
-F5              Refresh current data";
+F5              Refresh current data
+Ctrl+Shift+E    Export current grid to CSV";
         }
     }
 }
