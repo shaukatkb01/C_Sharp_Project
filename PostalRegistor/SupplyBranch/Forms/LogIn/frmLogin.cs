@@ -55,6 +55,7 @@ namespace SupplyBranch.Forms
             // Skip custom styling inside the Visual Studio designer
             if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
             {
+                WindowChrome.Attach(this);
                 ApplyLoginStyle();
                 LoadUsernameSuggestions();
                 AppTheme.ThemeChanged += HandleThemeChanged;

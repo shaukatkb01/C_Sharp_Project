@@ -51,7 +51,7 @@
             this.ClientSize = new System.Drawing.Size(800, 450);
             this.Controls.Add(this.rtbShortcuts);
             this.Name = "frmKeyboardShortcuts";
-            this.Text = "frmKeyboardShortcuts";
+            this.Text = "Keyboard Shortcuts";
             this.ResumeLayout(false);
 
         }

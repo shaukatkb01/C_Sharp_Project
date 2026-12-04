@@ -36,7 +36,8 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>favicon %28111%29.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Accessibility" />
@@ -71,6 +72,7 @@
       <HintPath>C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\System.dll</HintPath>
     </Reference>
     <Reference Include="System.Core" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Security" />
     <Reference Include="System.Xml.Linq" />
@@ -295,6 +297,9 @@
     </Compile>
     <Compile Include="Controls\ModernControls.cs" />
     <Compile Include="Helpers\AppTheme.cs" />
+    <Compile Include="Helpers\AppIcon.cs" />
+    <Compile Include="Helpers\ShortcutIcon.cs" />
+    <Compile Include="Helpers\WindowChrome.cs" />
     <Compile Include="Helpers\CurrentUser.cs" />
     <Compile Include="Helpers\DatabaseBackup.cs" />
     <Compile Include="Helpers\DBHelper.cs" />
@@ -488,6 +493,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <None Include="packages.config" />
+    <None Include="app.manifest" />
     <None Include="Properties\DataSources\SupplyBranch.Reports.DataSet.dsReports+ReportIndentDataTable.datasource" />
     <None Include="Properties\DataSources\SupplyBranch.Reports.DataSet.dsReports+ReportSupplyDataTable.datasource" />
     <None Include="Properties\DataSources\SupplyBranch.Reports.DataSet.dsReports+ReportSupplyRow.datasource" />
@@ -530,6 +536,11 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Forms\Transactions\Masters\" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\AppIcon.ico">
+      <LogicalName>SupplyBranch.AppIcon.ico</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <Content Include="favicon %281%29.ico" />

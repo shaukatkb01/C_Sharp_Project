@@ -19,6 +19,7 @@ namespace SupplyBranch.Forms.Help
         public frmAbout()
         {
             InitializeComponent();
+            WindowChrome.Attach(this);
         }
 
         private void btnClose_Click(object sender, EventArgs e)

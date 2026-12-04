@@ -202,7 +202,31 @@ namespace SupplyBranch.DataAccess
 
 
                 // =====================================================
-                // 7. Create updater BAT
+                // 7. Create shortcut icon refresh script
+                // =====================================================
+
+                string iconScript =
+                    Path.Combine(
+                        tempRoot,
+                        "RefreshShortcutIcons.ps1");
+
+
+                try
+                {
+                    File.WriteAllText(
+                        iconScript,
+                        BuildShortcutIconScript(
+                            Path.Combine(appDir, "SupplyBranch.exe")),
+                        new UTF8Encoding(true));
+                }
+                catch
+                {
+                    // Shortcut refresh is optional; never block the update.
+                }
+
+
+                // =====================================================
+                // 8. Create updater BAT
                 // =====================================================
 
                 string batContent = $@"@echo off
@@ -284,6 +308,23 @@ if not exist ""{appDir}\SupplyBranch.exe"" (
 
 
 REM ========================================================
+REM Refresh desktop and Start Menu shortcut icons
+REM ========================================================
+
+echo.
+echo Refreshing shortcut icons...
+echo.
+
+set ""PS_EXE=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe""
+
+if exist ""%PS_EXE%"" (
+    if exist ""{iconScript}"" (
+        ""%PS_EXE%"" -NoProfile -ExecutionPolicy Bypass -File ""{iconScript}""
+    )
+)
+
+
+REM ========================================================
 REM Delete ZIP
 REM ========================================================
 
@@ -328,7 +369,7 @@ exit /b 0
 
 
                 // =====================================================
-                // 8. Start BAT as Administrator
+                // 9. Start BAT as Administrator
                 // =====================================================
 
                 ProcessStartInfo psi =
@@ -346,7 +387,7 @@ exit /b 0
 
 
                 // =====================================================
-                // 9. Close current application
+                // 10. Close current application
                 // =====================================================
 
                 Application.Exit();
@@ -382,6 +423,88 @@ exit /b 0
 
 
 
+
+        private static string BuildShortcutIconScript(string exePath)
+        {
+            string safePath = (exePath ?? string.Empty)
+                .Replace("'", "''");
+
+            return ShortcutIconScript.Replace("__EXE_PATH__", safePath);
+        }
+
+        private const string ShortcutIconScript = @"param(
+    [string]$ShortcutFolder = ''
+)
+
+$exe = '__EXE_PATH__'
+
+if (-not (Test-Path -LiteralPath $exe)) {
+    exit 0
+}
+
+$shell = New-Object -ComObject WScript.Shell
+$expectedIcon = $exe + ',0'
+$changed = $false
+
+$dirs = @(
+    [Environment]::GetFolderPath('Desktop'),
+    [Environment]::GetFolderPath('CommonDesktopDirectory'),
+    [Environment]::GetFolderPath('Programs'),
+    [Environment]::GetFolderPath('CommonPrograms')
+)
+
+if (-not [string]::IsNullOrWhiteSpace($ShortcutFolder)) {
+    $dirs = @($ShortcutFolder)
+}
+
+foreach ($dir in $dirs) {
+    if ([string]::IsNullOrWhiteSpace($dir)) { continue }
+    if (-not (Test-Path -LiteralPath $dir)) { continue }
+
+    Get-ChildItem -LiteralPath $dir -Filter '*.lnk' -ErrorAction SilentlyContinue | ForEach-Object {
+        try {
+            $shortcut = $shell.CreateShortcut($_.FullName)
+            $target = [string]$shortcut.TargetPath
+            $description = [string]$shortcut.Description
+            $name = ($_.BaseName -replace '\s', '')
+
+            $named = ($name -like '*SupplyBranch*') -or
+                     ($description -like '*SupplyBranch*') -or
+                     ($target -like '*SupplyBranch*')
+
+            $isOurs = ($target -eq $exe)
+
+            if (-not $isOurs -and $named) {
+                if ([string]::IsNullOrEmpty($target)) {
+                    $isOurs = $true
+                }
+                else {
+                    $isOurs = (-not (Test-Path -LiteralPath $target)) -or
+                              ($target -like '*\Microsoft\Installer\*') -or
+                              ($target -like '*\Windows\Installer\*')
+                }
+            }
+
+            if ($isOurs -and ([string]$shortcut.IconLocation -ne $expectedIcon)) {
+                $shortcut.IconLocation = $expectedIcon
+                $shortcut.Save()
+                $changed = $true
+            }
+        }
+        catch { }
+    }
+}
+
+if ($changed) {
+    $ie4uinit = Join-Path $env:SystemRoot 'System32\ie4uinit.exe'
+
+    if (Test-Path -LiteralPath $ie4uinit) {
+        & $ie4uinit -show
+    }
+}
+
+exit 0
+";
 
         private void OnDownloadCompleted()
         {

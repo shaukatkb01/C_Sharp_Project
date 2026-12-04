@@ -106,6 +106,7 @@ namespace SupplyBranch.Forms
         public frmMain()
         {
             InitializeComponent();
+            AppIcon.Apply(this);
             ClearMenuShortcuts(menuStrip1.Items);
 
             // Custom window frame: borderless, but resizing / snapping / maximise

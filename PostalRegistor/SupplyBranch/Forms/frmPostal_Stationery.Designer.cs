@@ -87,7 +87,7 @@
             this.Controls.Add(this.panel2);
             this.Controls.Add(this.panel1);
             this.Name = "frmPostal_Stationery";
-            this.Text = "frmPostal_Stationery";
+            this.Text = "Pakistan Post - Stamps Inventory";
             this.Load += new System.EventHandler(this.frmPostal_Stationery_Load);
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();

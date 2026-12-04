@@ -56,7 +56,7 @@
             this.Controls.Add(this.lblStatus);
             this.Controls.Add(this.progressBar1);
             this.Name = "frmUpdateDownload";
-            this.Text = "frmUpdateDownload";
+            this.Text = "Supply Branch - Update";
             this.Load += new System.EventHandler(this.frmUpdateDownload_Load);
             this.ResumeLayout(false);
             this.PerformLayout();

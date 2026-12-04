@@ -1,4 +1,5 @@
 ﻿using SupplyBranch.Forms;
+using SupplyBranch.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,6 +39,10 @@ namespace SupplyBranch
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.AddMessageFilter(new ModifierShortcutFilter());
+
+            // Keep desktop / Start Menu icons in sync after a ZIP update.
+            ShortcutIcon.RefreshInBackground();
+
             Application.Run(new frmLogin());
         }
     }

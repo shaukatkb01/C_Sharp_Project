@@ -16,6 +16,7 @@ namespace SupplyBranch.Forms
         public frmPostal_Stationery()
         {
             InitializeComponent();
+            WindowChrome.Attach(this);
         }
 
         private void btnIndent_Click(object sender, EventArgs e)

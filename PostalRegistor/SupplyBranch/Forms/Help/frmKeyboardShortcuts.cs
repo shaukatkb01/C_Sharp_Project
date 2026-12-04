@@ -22,8 +22,8 @@ namespace SupplyBranch.Forms.Help
         @"SUPPLY BRANCH MANAGEMENT SYSTEM
 KEYBOARD SHORTCUTS
 
-Ctrl and Alt keyboard shortcuts are disabled.
-Use the on-screen menus and buttons instead.
+Global Ctrl and Alt shortcuts are disabled.
+The shortcuts below work while a list has focus.
 
 
 NAVIGATION
@@ -31,7 +31,11 @@ NAVIGATION
 
 Esc             Close current window
 F5              Refresh current data
-Ctrl+Shift+E    Export current grid to CSV";
+Ctrl+Shift+X    Export current grid to Excel
+Ctrl+Shift+E    Export current grid to CSV
+Ctrl+Shift+P    Print preview of current grid";
+
+            WindowChrome.Attach(this);
         }
     }
 }

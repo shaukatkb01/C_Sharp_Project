@@ -17,6 +17,7 @@ namespace SupplyBranch.Forms
             InitializeComponent();
             _downloadUrl = downloadUrl;
             _destinationPath = destinationPath;
+            WindowChrome.Attach(this);
         }
 
         private async void frmUpdateDownload_Load(object sender, EventArgs e)
