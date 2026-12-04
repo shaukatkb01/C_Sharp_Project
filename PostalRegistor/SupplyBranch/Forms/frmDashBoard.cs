@@ -35,6 +35,10 @@ namespace SupplyBranch.Forms
         private DataTable chartComparisonData;
         private string currentUserName = "User";
         private ThemedLabel welcomeLabel;
+        private ToolTip dashboardToolTip;
+        private readonly List<StatCard> statCards = new List<StatCard>();
+        private bool isAdminUser;
+        private HashSet<string> allowedModuleCodes;
 
         public event Action<Form> NavigationRequested;
 
@@ -43,7 +47,17 @@ namespace SupplyBranch.Forms
             InitializeComponent();
 
             this.DoubleBuffered = true;
-            this.Disposed += (s, e) => AppTheme.ThemeChanged -= HandleThemeChanged;
+            dashboardToolTip = new ToolTip();
+            this.Disposed += (s, e) =>
+            {
+                AppTheme.ThemeChanged -= HandleThemeChanged;
+
+                if (dashboardToolTip != null)
+                {
+                    dashboardToolTip.Dispose();
+                    dashboardToolTip = null;
+                }
+            };
 
             BuildDashboardLayout();
             AppTheme.ThemeChanged += HandleThemeChanged;
@@ -221,15 +235,79 @@ namespace SupplyBranch.Forms
                 new StatCard("Approved supplies", "Ready to dispatch", ThemeIcons.Check, AppTheme.P.Success)
             };
 
+            string[] hints =
+            {
+                "Focus my pending tasks",
+                "Focus my critical tasks",
+                "Open Draft Supply",
+                "Open Supply Search"
+            };
+
             for (int i = 0; i < stats.Length; i++)
             {
-                stats[i].Dock = DockStyle.Fill;
-                stats[i].Margin = new Padding(0, 0, i == stats.Length - 1 ? 0 : 12, 0);
-                statValues[i] = stats[i].ValueLabel;
-                cards.Controls.Add(stats[i], i, 0);
+                StatCard card = stats[i];
+                card.Dock = DockStyle.Fill;
+                card.Margin = new Padding(0, 0, i == stats.Length - 1 ? 0 : 12, 0);
+                statValues[i] = card.ValueLabel;
+                cards.Controls.Add(card, i, 0);
+                statCards.Add(card);
+
+                if (i == 2)
+                {
+                    HookCardClick(card, delegate
+                    {
+                        TryNavigate("DraftSearch", () => new frmDraftSupply());
+                    });
+                }
+                else if (i == 3)
+                {
+                    HookCardClick(card, delegate
+                    {
+                        TryNavigate("SupplySearch", () => new frmSupplySearch());
+                    });
+                }
+                else
+                {
+                    HookCardClick(card, delegate { FocusTasks(); });
+                }
+
+                if (dashboardToolTip != null)
+                    dashboardToolTip.SetToolTip(card, hints[i]);
             }
 
             return cards;
+        }
+
+        private static void HookCardClick(Control root, EventHandler handler)
+        {
+            if (root == null)
+                return;
+
+            root.Click += handler;
+            root.Cursor = Cursors.Hand;
+
+            foreach (Control child in root.Controls)
+            {
+                child.Cursor = Cursors.Hand;
+                HookCardClick(child, handler);
+            }
+        }
+
+        private void FocusTasks()
+        {
+            if (dgvTasks == null || dgvTasks.IsDisposed)
+                return;
+
+            dgvTasks.Focus();
+
+            if (dgvTasks.Rows.Count == 0)
+                return;
+
+            dgvTasks.ClearSelection();
+            dgvTasks.Rows[0].Selected = true;
+
+            if (dgvTasks.Rows[0].Cells.Count > 0)
+                dgvTasks.CurrentCell = dgvTasks.Rows[0].Cells[0];
         }
 
         private Control CreateWorkArea()
@@ -305,6 +383,7 @@ namespace SupplyBranch.Forms
             dgvTasks.Dock = DockStyle.Fill;
             dgvTasks.Margin = new Padding(0);
             GridStyler.Apply(dgvTasks);
+            GridQoL.Attach(dgvTasks, "No tasks to show.");
 
             taskEmptyState = new ThemedLabel
             {
@@ -482,7 +561,7 @@ namespace SupplyBranch.Forms
 
             lblTaskComboHint = new ThemedLabel
             {
-                Text = "No completed tasks",
+                Text = "No completed tasks yet",
                 Role = LabelRole.Muted,
                 Font = ThemeFonts.Small,
                 Dock = DockStyle.Fill,
@@ -545,32 +624,44 @@ namespace SupplyBranch.Forms
 
             quickActionButtons.Add(button);
 
-            button.Click += (s, e) =>
-            {
-                if (formFactory == null)
-                    return;
-
-                Form target = formFactory();
-                Action<Form> navigate = NavigationRequested;
-
-                if (navigate == null)
-                {
-                    if (target != null)
-                        target.Dispose();
-
-                    MessageBox.Show(
-                        "Navigation is unavailable.",
-                        "Dashboard",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                navigate(target);
-            };
+            button.Click += (s, e) => TryNavigate(moduleCode, formFactory);
 
             return button;
+        }
+
+        private bool IsModuleAllowed(string moduleCode)
+        {
+            if (string.IsNullOrWhiteSpace(moduleCode))
+                return true;
+
+            return isAdminUser ||
+                (allowedModuleCodes != null && allowedModuleCodes.Contains(moduleCode));
+        }
+
+        private void TryNavigate(string moduleCode, Func<Form> formFactory)
+        {
+            if (formFactory == null)
+                return;
+
+            if (!IsModuleAllowed(moduleCode))
+            {
+                Toast.Warning(this, "You do not have permission to open this screen.");
+                return;
+            }
+
+            Form target = formFactory();
+            Action<Form> navigate = NavigationRequested;
+
+            if (navigate == null)
+            {
+                if (target != null)
+                    target.Dispose();
+
+                Toast.Warning(this, "Navigation is unavailable.");
+                return;
+            }
+
+            navigate(target);
         }
 
         /// <summary>
@@ -590,12 +681,12 @@ namespace SupplyBranch.Forms
                 // Seeding fail ho to dashboard load block na ho.
             }
 
-            bool isAdmin = string.Equals(
+            isAdminUser = string.Equals(
                 (CurrentUser.UserName ?? string.Empty).Trim(),
                 "admin",
                 StringComparison.OrdinalIgnoreCase);
 
-            HashSet<string> allowedCodes = isAdmin
+            allowedModuleCodes = isAdminUser
                 ? null
                 : moduleDAL.GetAllowedModuleCodes(CurrentUser.UserID);
 
@@ -605,8 +696,8 @@ namespace SupplyBranch.Forms
                 if (string.IsNullOrWhiteSpace(code))
                     continue;
 
-                button.Enabled = isAdmin ||
-                    (allowedCodes != null && allowedCodes.Contains(code));
+                button.Enabled = isAdminUser ||
+                    (allowedModuleCodes != null && allowedModuleCodes.Contains(code));
             }
         }
 
@@ -710,7 +801,10 @@ namespace SupplyBranch.Forms
         }
 
         private void frmDashBoard_Load(object sender, EventArgs e)
-        {            try
+        {
+            UseWaitCursor = true;
+
+            try
             {
                 if (!string.IsNullOrEmpty(CurrentUser.UserName))
                     currentUserName = CurrentUser.UserName;
@@ -734,6 +828,10 @@ namespace SupplyBranch.Forms
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+            finally
+            {
+                UseWaitCursor = false;
+            }
         }
 
         // =============================================================
@@ -745,6 +843,8 @@ namespace SupplyBranch.Forms
             try
             {
                 GridStyler.Apply(dgvTasks);
+                dgvTasks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                dgvTasks.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
 
                 if (dgvTasks.Columns.Contains("TaskID"))
                     dgvTasks.Columns["TaskID"].Visible = false;
@@ -754,7 +854,8 @@ namespace SupplyBranch.Forms
                     dgvTasks.Columns["TaskDescription"].HeaderText = "Task";
                     dgvTasks.Columns["TaskDescription"].AutoSizeMode =
                         DataGridViewAutoSizeColumnMode.Fill;
-                    dgvTasks.Columns["TaskDescription"].MinimumWidth = 200;
+                    dgvTasks.Columns["TaskDescription"].FillWeight = 58F;
+                    dgvTasks.Columns["TaskDescription"].MinimumWidth = 120;
                 }
 
                 if (dgvTasks.Columns.Contains("IsCompleted"))
@@ -766,7 +867,8 @@ namespace SupplyBranch.Forms
                 if (dgvTasks.Columns.Contains("PriorityText"))
                 {
                     dgvTasks.Columns["PriorityText"].HeaderText = "Priority";
-                    dgvTasks.Columns["PriorityText"].Width = 100;
+                    dgvTasks.Columns["PriorityText"].FillWeight = 14F;
+                    dgvTasks.Columns["PriorityText"].MinimumWidth = 60;
                     dgvTasks.Columns["PriorityText"].DefaultCellStyle.Alignment =
                         DataGridViewContentAlignment.MiddleCenter;
                 }
@@ -774,14 +876,16 @@ namespace SupplyBranch.Forms
                 if (dgvTasks.Columns.Contains("CreatedDate"))
                 {
                     dgvTasks.Columns["CreatedDate"].HeaderText = "Created";
-                    dgvTasks.Columns["CreatedDate"].Width = 100;
+                    dgvTasks.Columns["CreatedDate"].FillWeight = 14F;
+                    dgvTasks.Columns["CreatedDate"].MinimumWidth = 70;
                     dgvTasks.Columns["CreatedDate"].DefaultCellStyle.Format = "dd-MMM-yyyy";
                 }
 
                 if (dgvTasks.Columns.Contains("DueDate"))
                 {
                     dgvTasks.Columns["DueDate"].HeaderText = "Due Date";
-                    dgvTasks.Columns["DueDate"].Width = 100;
+                    dgvTasks.Columns["DueDate"].FillWeight = 14F;
+                    dgvTasks.Columns["DueDate"].MinimumWidth = 75;
                     dgvTasks.Columns["DueDate"].DefaultCellStyle.Format = "dd-MMM-yyyy";
                 }
 
@@ -816,12 +920,21 @@ namespace SupplyBranch.Forms
 
         private void RefreshData()
         {
-            LoadTasks(showCompleted: true);
-            FillCompletedTasksCombo();
-            UpdateStatistics();
-            LoadSupplyCounts();
-            LoadCategorySupplyChart();
-            UpdateEmptyStates();
+            UseWaitCursor = true;
+
+            try
+            {
+                LoadTasks(showCompleted: true);
+                FillCompletedTasksCombo();
+                UpdateStatistics();
+                LoadSupplyCounts();
+                LoadCategorySupplyChart();
+                UpdateEmptyStates();
+            }
+            finally
+            {
+                UseWaitCursor = false;
+            }
         }
 
         private void FillCompletedTasksCombo()
@@ -872,12 +985,7 @@ namespace SupplyBranch.Forms
                 {
                     if (form.ShowDialog() == DialogResult.OK)
                     {
-                        MessageBox.Show(
-                            "Task added successfully!",
-                            "Success",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
-
+                        Toast.Success(this, "Task added successfully.");
                         RefreshData();
                     }
                 }
@@ -920,7 +1028,10 @@ namespace SupplyBranch.Forms
                     return;
 
                 if (TaskHelper.DeleteTask(taskId))
+                {
+                    Toast.Success(this, "Task deleted.");
                     RefreshData();
+                }
             }
             catch (Exception ex)
             {

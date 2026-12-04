@@ -43,6 +43,9 @@ namespace SupplyBranch
             // Keep desktop / Start Menu icons in sync after a ZIP update.
             ShortcutIcon.RefreshInBackground();
 
+            // Apply shared keyboard / tab-order polish to every dialog as it appears.
+            Application.Idle += (s, e) => AccessibilityHelper.ApplyToOpenForms();
+
             Application.Run(new frmLogin());
         }
     }

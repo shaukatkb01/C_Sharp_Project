@@ -36,6 +36,8 @@ namespace SupplyBranch.Helpers
             if (grid == null)
                 return;
 
+            GridQoL.Attach(grid, "No records found.");
+
             ContextMenuStrip menu = grid.ContextMenuStrip;
             bool ownsMenu = false;
 
@@ -145,12 +147,7 @@ namespace SupplyBranch.Helpers
             List<DataGridViewRow> rows = GetRows(grid, selectedOnly);
             if (rows.Count == 0)
             {
-                MessageBox.Show(
-                    owner ?? grid.FindForm(),
-                    "There is no data to export.",
-                    "Export",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                Toast.Warning(owner ?? grid.FindForm(), "There is no data to export.");
                 return;
             }
 
@@ -185,32 +182,12 @@ namespace SupplyBranch.Helpers
                         Cursor.Current = previous;
                     }
 
-                    string message = string.Format(
-                        "{0} row(s) exported successfully.\n\n{1}\n\nOpen the file now?",
-                        rows.Count,
-                        dialog.FileName);
+                    string fileName = dialog.FileName;
 
-                    DialogResult open = MessageBox.Show(
+                    Toast.Success(
                         target,
-                        message,
-                        "Export Complete",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Information);
-
-                    if (open == DialogResult.Yes)
-                    {
-                        try
-                        {
-                            Process.Start(new ProcessStartInfo(dialog.FileName)
-                            {
-                                UseShellExecute = true
-                            });
-                        }
-                        catch
-                        {
-                            // The file is already saved; failing to open it is not an export failure.
-                        }
-                    }
+                        string.Format("{0} row(s) exported to CSV. Click to open.", rows.Count),
+                        delegate { OpenFile(fileName); });
                 }
                 catch (Exception ex)
                 {
@@ -275,12 +252,7 @@ namespace SupplyBranch.Helpers
             List<DataGridViewRow> rows = GetRows(grid, selectedOnly);
             if (rows.Count == 0)
             {
-                MessageBox.Show(
-                    owner ?? grid.FindForm(),
-                    "There is no data to export.",
-                    "Export",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                Toast.Warning(owner ?? grid.FindForm(), "There is no data to export.");
                 return;
             }
 
@@ -315,32 +287,12 @@ namespace SupplyBranch.Helpers
                         Cursor.Current = previous;
                     }
 
-                    string message = string.Format(
-                        "{0} row(s) exported successfully.\n\n{1}\n\nOpen the file now?",
-                        rows.Count,
-                        dialog.FileName);
+                    string fileName = dialog.FileName;
 
-                    DialogResult open = MessageBox.Show(
+                    Toast.Success(
                         target,
-                        message,
-                        "Export Complete",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Information);
-
-                    if (open == DialogResult.Yes)
-                    {
-                        try
-                        {
-                            Process.Start(new ProcessStartInfo(dialog.FileName)
-                            {
-                                UseShellExecute = true
-                            });
-                        }
-                        catch
-                        {
-                            // The file is already saved.
-                        }
-                    }
+                        string.Format("{0} row(s) exported to Excel. Click to open.", rows.Count),
+                        delegate { OpenFile(fileName); });
                 }
                 catch (Exception ex)
                 {
@@ -1148,6 +1100,24 @@ namespace SupplyBranch.Helpers
                 NumberStyles.Any,
                 CultureInfo.CurrentCulture,
                 out number);
+        }
+
+        private static void OpenFile(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                return;
+
+            try
+            {
+                Process.Start(new ProcessStartInfo(path)
+                {
+                    UseShellExecute = true
+                });
+            }
+            catch
+            {
+                // The file is already saved; failing to open it is not an export failure.
+            }
         }
 
         private static string BuildFileName(string defaultFileName, string extension)

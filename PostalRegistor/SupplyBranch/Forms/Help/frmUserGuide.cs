@@ -80,6 +80,13 @@ Right-click the list and choose an export or print option.
 Ctrl+Shift+X exports to Excel, Ctrl+Shift+E exports to CSV.
 Ctrl+Shift+P opens the print preview.
 Only the visible columns and the current filtered data are included.
+
+11. FASTER NAVIGATION
+Press Ctrl+K to search the sidebar menu, then type part of a screen name.
+Press Ctrl+B to collapse the sidebar into a compact icon rail.
+Click the Supply Branch logo or name to return to the Dashboard.
+The Dashboard stat cards open the related screen when clicked.
+Short success messages appear as a small notification at the bottom right.
 ";
 
             WindowChrome.Attach(this);

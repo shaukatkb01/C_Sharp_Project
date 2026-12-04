@@ -305,6 +305,10 @@
     <Compile Include="Helpers\DBHelper.cs" />
     <Compile Include="Helpers\FormStyleHelper.cs" />
     <Compile Include="Helpers\GridExporter.cs" />
+    <Compile Include="Helpers\GridQoL.cs" />
+    <Compile Include="Helpers\UiSettings.cs" />
+    <Compile Include="Helpers\Toast.cs" />
+    <Compile Include="Helpers\AccessibilityHelper.cs" />
     <Compile Include="Helpers\SupplyNumberGenerator.cs" />
     <Compile Include="Helpers\SupplyNumberInfo.cs" />
     <Compile Include="Helpers\SidebarIcons.cs" />

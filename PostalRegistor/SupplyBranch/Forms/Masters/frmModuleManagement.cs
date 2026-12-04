@@ -205,13 +205,11 @@ namespace SupplyBranch.Forms.Masters
 
                 if (success)
                 {
-                    MessageBox.Show(
+                    Toast.Success(
+                        this,
                         selectedModuleID == 0
                             ? "Module added successfully."
-                            : "Module updated successfully.",
-                        "Module Management",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                            : "Module updated successfully.");
 
                     LoadModules();
                     ClearInputs();
@@ -263,13 +261,11 @@ namespace SupplyBranch.Forms.Masters
             {
                 if (moduleDAL.ToggleModuleStatus(selectedModuleID, newActive))
                 {
-                    MessageBox.Show(
+                    Toast.Success(
+                        this,
                         newActive
                             ? "Module enabled successfully."
-                            : "Module disabled successfully.",
-                        "Module Management",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                            : "Module disabled successfully.");
 
                     LoadModules();
                     ClearInputs();

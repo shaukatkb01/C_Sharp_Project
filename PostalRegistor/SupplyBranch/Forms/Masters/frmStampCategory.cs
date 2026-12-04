@@ -140,7 +140,7 @@ namespace SupplyBranch.Forms.Masters
 
             if (dal.Insert(model))
             {
-                MessageBox.Show("Category saved successfully.");
+                Toast.Success(this, "Category saved successfully.");
 
                 LoadData();
 
@@ -172,7 +172,7 @@ namespace SupplyBranch.Forms.Masters
 
             if (dal.Update(model))
             {
-                MessageBox.Show("Category updated successfully.");
+                Toast.Success(this, "Category updated successfully.");
 
                 LoadData();
 
@@ -209,7 +209,7 @@ namespace SupplyBranch.Forms.Masters
             {
                 if (dal.Delete(CurrentCategoryID))
                 {
-                    MessageBox.Show("Category deleted successfully.");
+                    Toast.Success(this, "Category deleted successfully.");
 
                     LoadData();
 

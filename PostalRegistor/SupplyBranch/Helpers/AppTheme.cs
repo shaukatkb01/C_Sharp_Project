@@ -386,6 +386,7 @@ namespace SupplyBranch.Helpers
         public const string Chart = "\uE9D2";
         public const string Money = "\uE8EF";
         public const string Switch = "\uE8AB";
+        public const string Menu = "\uE700";
 
         // Window chrome (Segoe MDL2 Assets)
         public const string WindowMinimize = "\uE921";

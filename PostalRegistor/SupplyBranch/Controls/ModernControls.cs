@@ -1006,8 +1006,23 @@ namespace SupplyBranch.Controls
     public class SidebarButton : Button
     {
         private bool _hover;
+        private bool _collapsed;
 
         public string IconGlyph { get; set; }
+
+        /// <summary>When true only the icon is drawn (collapsed sidebar rail).</summary>
+        public bool Collapsed
+        {
+            get { return _collapsed; }
+            set
+            {
+                if (_collapsed == value)
+                    return;
+
+                _collapsed = value;
+                Invalidate();
+            }
+        }
 
         /// <summary>Name of a vector icon from <see cref="SidebarIcons"/>.</summary>
         public string IconKey { get; set; }
@@ -1118,6 +1133,26 @@ namespace SupplyBranch.Controls
                     using (Pen focusPen = new Pen(p.Primary, 1.5F))
                         e.Graphics.DrawPath(focusPen, path);
                 }
+            }
+
+            if (_collapsed)
+            {
+                Rectangle compactBox = new Rectangle((Width - 18) / 2, (Height - 18) / 2, 18, 18);
+
+                if (!string.IsNullOrEmpty(IconKey))
+                {
+                    SidebarIcons.Draw(e.Graphics, IconKey, compactBox, fore);
+                }
+                else if (!string.IsNullOrEmpty(IconGlyph))
+                {
+                    TextRenderer.DrawText(
+                        e.Graphics, IconGlyph, ThemeFonts.Icon, compactBox, fore,
+                        TextFormatFlags.HorizontalCenter |
+                        TextFormatFlags.VerticalCenter |
+                        TextFormatFlags.NoPrefix);
+                }
+
+                return;
             }
 
             string glyph = IconGlyph ?? string.Empty;
@@ -1635,6 +1670,287 @@ namespace SupplyBranch.Controls
             if (disposing)
             {
                 AppTheme.ThemeChanged -= HandleThemeChanged;
+                if (Region != null)
+                {
+                    Region.Dispose();
+                    Region = null;
+                }
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+
+    /// <summary>Compact search field used in the sidebar (Ctrl+K).</summary>
+    public class SidebarSearchBox : Control
+    {
+        private readonly TextBox _textBox;
+        private readonly Label _glyphLabel;
+        private readonly Label _placeholderLabel;
+        private readonly Label _clearLabel;
+
+        private bool _focused;
+        private string _placeholder = "Search menu";
+
+        public event EventHandler SearchTextChanged;
+        public event EventHandler SearchAccepted;
+        public event EventHandler SearchCancelled;
+
+        public string Value
+        {
+            get { return _textBox.Text; }
+            set { _textBox.Text = value ?? string.Empty; }
+        }
+
+        public TextBox InnerTextBox
+        {
+            get { return _textBox; }
+        }
+
+        public string Placeholder
+        {
+            get { return _placeholder; }
+            set
+            {
+                _placeholder = value ?? string.Empty;
+                _placeholderLabel.Text = _placeholder;
+                UpdatePlaceholder();
+            }
+        }
+
+        public SidebarSearchBox()
+        {
+            SetStyle(
+                ControlStyles.UserPaint |
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw |
+                ControlStyles.SupportsTransparentBackColor,
+                true);
+
+            Height = 34;
+            BackColor = Color.Transparent;
+
+            _glyphLabel = new Label
+            {
+                AutoSize = false,
+                Size = new Size(18, 18),
+                Text = ThemeIcons.Search,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = ThemeFonts.IconSmall,
+                BackColor = Color.Transparent,
+                ForeColor = AppTheme.P.SidebarMuted
+            };
+
+            _textBox = new TextBox
+            {
+                BorderStyle = BorderStyle.None,
+                Font = ThemeFonts.Small,
+                BackColor = AppTheme.P.SidebarHover,
+                ForeColor = AppTheme.P.SidebarText
+            };
+
+            _textBox.TextChanged += delegate
+            {
+                UpdatePlaceholder();
+                UpdateClearButton();
+                LayoutChildren();
+                Invalidate();
+
+                EventHandler handler = SearchTextChanged;
+                if (handler != null)
+                    handler(this, EventArgs.Empty);
+            };
+
+            _textBox.Enter += delegate
+            {
+                _focused = true;
+                UpdatePlaceholder();
+                Invalidate();
+            };
+
+            _textBox.Leave += delegate
+            {
+                _focused = false;
+                UpdatePlaceholder();
+                Invalidate();
+            };
+
+            _textBox.KeyDown += TextBox_KeyDown;
+
+            _placeholderLabel = new Label
+            {
+                AutoSize = false,
+                UseMnemonic = false,
+                Text = _placeholder,
+                Font = ThemeFonts.Small,
+                TextAlign = ContentAlignment.MiddleLeft,
+                BackColor = Color.Transparent,
+                ForeColor = AppTheme.P.SidebarMuted,
+                Cursor = Cursors.IBeam
+            };
+            _placeholderLabel.Click += delegate { _textBox.Focus(); };
+
+            _clearLabel = new Label
+            {
+                AutoSize = false,
+                Size = new Size(18, 18),
+                Text = ThemeIcons.Cancel,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = ThemeFonts.IconSmall,
+                BackColor = Color.Transparent,
+                ForeColor = AppTheme.P.SidebarMuted,
+                Cursor = Cursors.Hand,
+                Visible = false
+            };
+            _clearLabel.Click += delegate
+            {
+                _textBox.Clear();
+                _textBox.Focus();
+            };
+
+            Controls.Add(_glyphLabel);
+            Controls.Add(_textBox);
+            Controls.Add(_clearLabel);
+            Controls.Add(_placeholderLabel);
+            _placeholderLabel.BringToFront();
+
+            AppTheme.ThemeChanged += HandleThemeChanged;
+        }
+
+        private void TextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                if (_textBox.TextLength > 0)
+                {
+                    _textBox.Clear();
+                }
+                else
+                {
+                    EventHandler cancelled = SearchCancelled;
+                    if (cancelled != null)
+                        cancelled(this, EventArgs.Empty);
+                }
+
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
+            else if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Down)
+            {
+                EventHandler accepted = SearchAccepted;
+                if (accepted != null)
+                    accepted(this, EventArgs.Empty);
+
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
+        }
+
+        private void HandleThemeChanged(object sender, EventArgs e)
+        {
+            SyncColors();
+            Invalidate();
+        }
+
+        private void SyncColors()
+        {
+            ThemePalette p = AppTheme.P;
+            _textBox.BackColor = p.SidebarHover;
+            _textBox.ForeColor = p.SidebarText;
+            _glyphLabel.ForeColor = _focused ? p.Primary : p.SidebarMuted;
+            _placeholderLabel.ForeColor = p.SidebarMuted;
+            _clearLabel.ForeColor = p.SidebarMuted;
+        }
+
+        private void UpdatePlaceholder()
+        {
+            if (_placeholderLabel == null || _textBox == null)
+                return;
+
+            _placeholderLabel.Visible =
+                !_focused && _textBox.TextLength == 0 && !string.IsNullOrEmpty(_placeholder);
+        }
+
+        private void UpdateClearButton()
+        {
+            if (_clearLabel != null)
+                _clearLabel.Visible = _textBox.TextLength > 0;
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            LayoutChildren();
+        }
+
+        private void LayoutChildren()
+        {
+            if (_textBox == null || _glyphLabel == null || _clearLabel == null || _placeholderLabel == null)
+                return;
+
+            const int padding = 10;
+            int textLeft = padding + 22;
+            int right = Width - 8;
+
+            _glyphLabel.Location = new Point(padding, (Height - _glyphLabel.Height) / 2);
+
+            if (_clearLabel.Visible)
+            {
+                _clearLabel.Location = new Point(right - _clearLabel.Width, (Height - _clearLabel.Height) / 2);
+                right = _clearLabel.Left - 4;
+            }
+
+            int textWidth = Math.Max(20, right - textLeft);
+
+            _textBox.Location = new Point(textLeft, (Height - _textBox.Height) / 2);
+            _textBox.Width = textWidth;
+
+            _placeholderLabel.Location = _textBox.Location;
+            _placeholderLabel.Size = new Size(textWidth, _textBox.Height);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+
+            ThemePalette p = AppTheme.P;
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Rectangle bounds = new Rectangle(0, 0, Width - 1, Height - 1);
+
+            using (GraphicsPath path = DrawUtil.RoundedRect(bounds, 8))
+            using (SolidBrush fill = new SolidBrush(p.SidebarHover))
+            {
+                e.Graphics.FillPath(fill, path);
+
+                using (Pen border = new Pen(
+                    _focused ? p.Primary : ColorUtil.Blend(p.Sidebar, p.SidebarText, 0.18F),
+                    _focused ? 1.6F : 1F))
+                {
+                    e.Graphics.DrawPath(border, path);
+                }
+            }
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            _textBox.Focus();
+        }
+
+        public void FocusInput()
+        {
+            _textBox.Focus();
+            _textBox.SelectAll();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                AppTheme.ThemeChanged -= HandleThemeChanged;
+
                 if (Region != null)
                 {
                     Region.Dispose();

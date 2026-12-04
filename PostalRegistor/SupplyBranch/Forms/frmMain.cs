@@ -47,6 +47,38 @@ namespace SupplyBranch.Forms
         private ModernButton btnThemeToggle;
         private Timer clockTimer;
 
+        // ---- Sidebar search / collapse / layout persistence ----------------
+        private const string LastModuleKey = "LastModule";
+        private const string SidebarCollapsedKey = "SidebarCollapsed";
+        private const string WindowBoundsKey = "MainWindowBounds";
+        private const string WindowMaximizedKey = "MainWindowMaximized";
+
+        private sealed class NavEntry
+        {
+            public Control Control;
+            public bool IsSection;
+            public string Section;
+            public float Height;
+        }
+
+        private readonly List<NavEntry> navEntries = new List<NavEntry>();
+        private ThemedTable navStack;
+        private SidebarSearchBox navSearch;
+        private ThemedPanel pnlNavSearchHost;
+        private WindowButton btnSidebarToggle;
+        private ModernButton logoutButton;
+        private Panel sidebarUserRow;
+        private ThemedLabel sidebarUserCaption;
+        private IconBadge sidebarAvatar;
+        private ThemedPanel brandPanel;
+        private IconBadge brandLogoBadge;
+        private ThemedLabel brandNameLabel;
+        private ThemedLabel brandSubtitleLabel;
+        private ToolTip uiToolTip;
+        private bool _sidebarCollapsed;
+        private string _currentNavSection = string.Empty;
+        private Rectangle _lastNormalBounds = Rectangle.Empty;
+
         // ---- Custom window chrome ------------------------------------------
         private const int WM_NCLBUTTONDOWN = 0x00A1;
         private const int WM_NCHITTEST = 0x0084;
@@ -120,10 +152,12 @@ namespace SupplyBranch.Forms
 
             MaximizedBounds = Screen.PrimaryScreen.WorkingArea;
 
+            uiToolTip = new ToolTip();
             BuildShell();
 
             Resize += FrmMain_Resize;
             LocationChanged += FrmMain_LocationChanged;
+            FormClosing += FrmMain_FormClosing;
 
             this.KeyPreview = true;
             this.KeyDown += frmMain_KeyDown;
@@ -144,6 +178,12 @@ namespace SupplyBranch.Forms
             {
                 windowToolTip.Dispose();
                 windowToolTip = null;
+            }
+
+            if (uiToolTip != null)
+            {
+                uiToolTip.Dispose();
+                uiToolTip = null;
             }
 
             AppTheme.ThemeChanged -= HandleThemeChanged;
@@ -330,6 +370,20 @@ namespace SupplyBranch.Forms
             left.Controls.Add(name);
             left.Controls.Add(version);
 
+            btnSidebarToggle = new WindowButton
+            {
+                Glyph = ThemeIcons.Menu,
+                AccessibleName = "Toggle sidebar",
+                Size = new Size(30, 28),
+                Location = new Point(150, 6),
+                TabStop = false
+            };
+            btnSidebarToggle.Click += (s, e) => ToggleSidebar();
+            left.Controls.Add(btnSidebarToggle);
+
+            if (uiToolTip != null)
+                uiToolTip.SetToolTip(btnSidebarToggle, "Collapse sidebar (Ctrl+B)");
+
             // ----- Middle: empty drag area -----
             Panel dragArea = new Panel
             {
@@ -403,6 +457,7 @@ namespace SupplyBranch.Forms
             windowToolTip = new ToolTip();
             windowToolTip.SetToolTip(btnMinimize, "Minimize");
             windowToolTip.SetToolTip(btnMaximize, "Maximize");
+            windowToolTip.SetToolTip(btnClose, "Close");
 
             return pnlTitleBar;
         }
@@ -559,6 +614,9 @@ namespace SupplyBranch.Forms
 
         private void FrmMain_Resize(object sender, EventArgs e)
         {
+            if (WindowState == FormWindowState.Normal && Width > 0 && Height > 0)
+                _lastNormalBounds = Bounds;
+
             ApplyWindowShape();
         }
 
@@ -640,16 +698,18 @@ namespace SupplyBranch.Forms
                 Dock = DockStyle.Fill,
                 Role = PanelRole.Sidebar,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 4,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 138F));
 
             layout.Controls.Add(BuildBrand(), 0, 0);
+            layout.Controls.Add(BuildNavSearch(), 0, 1);
 
             // Scrollable navigation area
             pnlNavHost = new ScrollHostPanel
@@ -659,7 +719,7 @@ namespace SupplyBranch.Forms
                 Margin = Padding.Empty
             };
 
-            ThemedTable navStack = new ThemedTable
+            navStack = new ThemedTable
             {
                 Dock = DockStyle.None,
                 AutoSize = false,
@@ -674,8 +734,8 @@ namespace SupplyBranch.Forms
             pnlNavHost.SetContent(navStack);
             navStack.Tag = "NAV_STACK";
 
-            layout.Controls.Add(pnlNavHost, 0, 1);
-            layout.Controls.Add(BuildSidebarFooter(), 0, 2);
+            layout.Controls.Add(pnlNavHost, 0, 2);
+            layout.Controls.Add(BuildSidebarFooter(), 0, 3);
 
             pnlSidebar.Controls.Add(layout);
 
@@ -750,41 +810,105 @@ namespace SupplyBranch.Forms
             return pnlSidebar;
         }
 
+        private Control BuildNavSearch()
+        {
+            pnlNavSearchHost = new ThemedPanel
+            {
+                Dock = DockStyle.Fill,
+                Role = PanelRole.Sidebar,
+                Padding = new Padding(10, 4, 10, 2),
+                Margin = Padding.Empty
+            };
+
+            navSearch = new SidebarSearchBox
+            {
+                Dock = DockStyle.Fill,
+                Placeholder = "Search menu (Ctrl+K)"
+            };
+
+            navSearch.SearchTextChanged += delegate { ApplyNavFilter(); };
+            navSearch.SearchAccepted += delegate { FocusFirstNavResult(); };
+            navSearch.SearchCancelled += delegate
+            {
+                navSearch.Value = string.Empty;
+                ApplyNavFilter();
+                pnlMain.Focus();
+            };
+
+            pnlNavSearchHost.Controls.Add(navSearch);
+            return pnlNavSearchHost;
+        }
+
         private Control BuildBrand()
         {
             ThemedPanel brand = new ThemedPanel
             {
+                Name = "pnlBrand",
                 Dock = DockStyle.Fill,
                 Role = PanelRole.Sidebar,
-                Margin = Padding.Empty
+                Margin = Padding.Empty,
+                Cursor = Cursors.Hand
             };
+
+            brandPanel = brand;
 
             IconBadge logo = new IconBadge
             {
+                Name = "brandLogo",
                 Glyph = ThemeIcons.Package,
                 Accent = AppTheme.P.Primary,
                 Size = new Size(42, 42),
                 Radius = 12,
-                Location = new Point(20, 26)
+                Location = new Point(20, 26),
+                Cursor = Cursors.Hand
             };
+
+            brandLogoBadge = logo;
 
             ThemedLabel name = new ThemedLabel
             {
+                Name = "brandName",
                 Text = "Supply Branch",
                 Role = LabelRole.SidebarText,
                 Font = ThemeFonts.H3,
                 AutoSize = true,
-                Location = new Point(72, 24)
+                Location = new Point(72, 24),
+                Cursor = Cursors.Hand
             };
+
+            brandNameLabel = name;
 
             ThemedLabel sub = new ThemedLabel
             {
+                Name = "brandSubtitle",
                 Text = "Management System",
                 Role = LabelRole.SidebarMuted,
                 Font = ThemeFonts.Tiny,
                 AutoSize = true,
-                Location = new Point(73, 46)
+                Location = new Point(73, 46),
+                Cursor = Cursors.Hand
             };
+
+            brandSubtitleLabel = sub;
+
+            // Brand logo / name acts as a shortcut back to the dashboard.
+            EventHandler openDashboard = delegate
+            {
+                OpenForm(new frmDashBoard());
+            };
+
+            brand.Click += openDashboard;
+            logo.Click += openDashboard;
+            name.Click += openDashboard;
+            sub.Click += openDashboard;
+
+            if (uiToolTip != null)
+            {
+                uiToolTip.SetToolTip(brand, "Go to Dashboard");
+                uiToolTip.SetToolTip(logo, "Go to Dashboard");
+                uiToolTip.SetToolTip(name, "Go to Dashboard");
+                uiToolTip.SetToolTip(sub, "Go to Dashboard");
+            }
 
             brand.Controls.Add(logo);
             brand.Controls.Add(name);
@@ -823,6 +947,8 @@ namespace SupplyBranch.Forms
                 Margin = Padding.Empty
             };
 
+            sidebarUserRow = userRow;
+
             IconBadge avatar = new IconBadge
             {
                 Glyph = ThemeIcons.User,
@@ -832,6 +958,8 @@ namespace SupplyBranch.Forms
                 Location = new Point(0, 6)
             };
 
+            sidebarAvatar = avatar;
+
             ThemedLabel caption = new ThemedLabel
             {
                 Text = "Signed in as",
@@ -840,6 +968,8 @@ namespace SupplyBranch.Forms
                 AutoSize = true,
                 Location = new Point(46, 6)
             };
+
+            sidebarUserCaption = caption;
 
             lblSidebarUser = new ThemedLabel
             {
@@ -867,6 +997,11 @@ namespace SupplyBranch.Forms
                 CornerRadius = 8
             };
             logout.Click += (s, e) => Logout();
+
+            logoutButton = logout;
+
+            if (uiToolTip != null)
+                uiToolTip.SetToolTip(logout, "Sign out");
 
             footer.Controls.Add(pnlSidebarDivider, 0, 0);
             footer.Controls.Add(userRow, 0, 1);
@@ -964,6 +1099,13 @@ namespace SupplyBranch.Forms
             };
             btnThemeToggle.Click += (s, e) => AppTheme.Toggle();
 
+            if (uiToolTip != null)
+            {
+                uiToolTip.SetToolTip(
+                    btnThemeToggle,
+                    AppTheme.IsDark ? "Switch to light theme" : "Switch to dark theme");
+            }
+
             pnlHeaderUser = new Panel
             {
                 Size = new Size(180, 42),
@@ -1059,7 +1201,16 @@ namespace SupplyBranch.Forms
                 Margin = new Padding(0, 8, 0, 0)
             };
 
+            _currentNavSection = title;
             AddNavControl(stack, label, 40F);
+
+            navEntries.Add(new NavEntry
+            {
+                Control = label,
+                IsSection = true,
+                Section = title,
+                Height = 40F
+            });
         }
 
         private SidebarButton AddNavItem(
@@ -1093,6 +1244,20 @@ namespace SupplyBranch.Forms
 
             navButtons.Add(button);
             AddNavControl(stack, button, 40F);
+
+            navEntries.Add(new NavEntry
+            {
+                Control = button,
+                IsSection = false,
+                Section = _currentNavSection,
+                Height = 40F
+            });
+
+            if (uiToolTip != null)
+                uiToolTip.SetToolTip(button, text);
+
+            button.AccessibleName = text;
+
             return button;
         }
 
@@ -1129,6 +1294,226 @@ namespace SupplyBranch.Forms
             }
         }
 
+        private void ApplyNavFilter()
+        {
+            if (navStack == null)
+                return;
+
+            string query = navSearch != null ? (navSearch.Value ?? string.Empty).Trim() : string.Empty;
+            bool filtering = query.Length > 0;
+
+            Dictionary<string, bool> sectionHasMatch =
+                new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (NavEntry entry in navEntries)
+            {
+                if (entry.IsSection)
+                    continue;
+
+                string section = entry.Section ?? string.Empty;
+                string text = entry.Control != null ? entry.Control.Text ?? string.Empty : string.Empty;
+
+                bool match = !filtering ||
+                    text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    section.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (match)
+                    sectionHasMatch[section] = true;
+            }
+
+            foreach (NavEntry entry in navEntries)
+            {
+                if (entry.Control == null)
+                    continue;
+
+                bool visible;
+
+                if (entry.IsSection)
+                {
+                    bool hasMatch;
+                    sectionHasMatch.TryGetValue(entry.Section ?? string.Empty, out hasMatch);
+                    visible = !_sidebarCollapsed && (!filtering || hasMatch);
+                }
+                else
+                {
+                    string section = entry.Section ?? string.Empty;
+                    string text = entry.Control.Text ?? string.Empty;
+
+                    visible = !filtering ||
+                        text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        section.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+                }
+
+                entry.Control.Visible = visible;
+
+                int row = navStack.GetRow(entry.Control);
+                if (row >= 0 && row < navStack.RowStyles.Count)
+                    navStack.RowStyles[row].Height = visible ? entry.Height : 0F;
+            }
+
+            pnlNavHost.Relayout();
+            pnlNavHost.ScrollToTop();
+        }
+
+        private void FocusFirstNavResult()
+        {
+            foreach (SidebarButton button in navButtons)
+            {
+                if (button.Visible && button.Enabled)
+                {
+                    button.Focus();
+                    return;
+                }
+            }
+        }
+
+        private void ToggleSidebar()
+        {
+            _sidebarCollapsed = !_sidebarCollapsed;
+            ApplySidebarState(true);
+        }
+
+        private void ApplySidebarState(bool persist)
+        {
+            if (rootLayout != null && rootLayout.ColumnStyles.Count > 0)
+                rootLayout.ColumnStyles[0].Width = _sidebarCollapsed ? 76F : 252F;
+
+            if (pnlNavSearchHost != null)
+            {
+                pnlNavSearchHost.Visible = !_sidebarCollapsed;
+
+                TableLayoutPanel sidebarLayout = pnlNavSearchHost.Parent as TableLayoutPanel;
+                if (sidebarLayout != null)
+                {
+                    int row = sidebarLayout.GetRow(pnlNavSearchHost);
+                    if (row >= 0 && row < sidebarLayout.RowStyles.Count)
+                        sidebarLayout.RowStyles[row].Height = _sidebarCollapsed ? 0F : 44F;
+                }
+            }
+
+            if (brandNameLabel != null)
+                brandNameLabel.Visible = !_sidebarCollapsed;
+
+            if (brandSubtitleLabel != null)
+                brandSubtitleLabel.Visible = !_sidebarCollapsed;
+
+            if (brandLogoBadge != null)
+                brandLogoBadge.Location = new Point(_sidebarCollapsed ? 17 : 20, 26);
+
+            if (sidebarUserRow != null)
+            {
+                if (sidebarUserCaption != null)
+                    sidebarUserCaption.Visible = !_sidebarCollapsed;
+
+                if (lblSidebarUser != null)
+                    lblSidebarUser.Visible = !_sidebarCollapsed;
+
+                if (sidebarAvatar != null)
+                    sidebarAvatar.Location = new Point(_sidebarCollapsed ? 20 : 0, 6);
+            }
+
+            if (logoutButton != null)
+                logoutButton.Text = _sidebarCollapsed ? string.Empty : "Logout";
+
+            if (navStack != null)
+            {
+                navStack.Padding = _sidebarCollapsed
+                    ? new Padding(8, 4, 8, 10)
+                    : new Padding(10, 4, 6, 10);
+            }
+
+            foreach (SidebarButton button in navButtons)
+                button.Collapsed = _sidebarCollapsed;
+
+            if (uiToolTip != null && btnSidebarToggle != null)
+            {
+                uiToolTip.SetToolTip(
+                    btnSidebarToggle,
+                    _sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)");
+            }
+
+            ApplyNavFilter();
+
+            if (persist)
+                UiSettings.SetBool(SidebarCollapsedKey, _sidebarCollapsed);
+        }
+
+        private void RestoreWindowState()
+        {
+            Rectangle? saved = UiSettings.GetBounds(WindowBoundsKey);
+            bool maximized = UiSettings.GetBool(WindowMaximizedKey, false);
+
+            StartPosition = FormStartPosition.Manual;
+
+            if (saved.HasValue && IsVisibleOnAnyScreen(saved.Value))
+            {
+                Bounds = saved.Value;
+            }
+            else
+            {
+                StartPosition = FormStartPosition.CenterScreen;
+            }
+
+            if (maximized)
+            {
+                UpdateMaximizedBounds();
+                WindowState = FormWindowState.Maximized;
+            }
+        }
+
+        private static bool IsVisibleOnAnyScreen(Rectangle bounds)
+        {
+            foreach (Screen screen in Screen.AllScreens)
+            {
+                Rectangle intersection = Rectangle.Intersect(screen.WorkingArea, bounds);
+
+                if (intersection.Width >= 200 && intersection.Height >= 150)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void FrmMain_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            // Remember whether the window was maximized even if it is currently
+            // minimized, so the next launch opens the same way.
+            if (WindowState != FormWindowState.Minimized)
+                UiSettings.SetBool(WindowMaximizedKey, WindowState == FormWindowState.Maximized);
+
+            Rectangle bounds = WindowState == FormWindowState.Normal
+                ? Bounds
+                : _lastNormalBounds;
+
+            // First run in maximized state: fall back to the working area so a
+            // restored window is not tiny.
+            if (bounds.Width < 640 || bounds.Height < 480)
+                bounds = Screen.FromHandle(Handle).WorkingArea;
+
+            if (IsVisibleOnAnyScreen(bounds))
+                UiSettings.SetBounds(WindowBoundsKey, bounds);
+        }
+
+        private void OpenInitialModule()
+        {
+            string savedType = UiSettings.GetString(LastModuleKey, string.Empty);
+
+            if (!string.IsNullOrWhiteSpace(savedType))
+            {
+                SidebarButton saved = navButtons.FirstOrDefault(button =>
+                    button.NavFormType != null &&
+                    string.Equals(button.NavFormType.Name, savedType, StringComparison.OrdinalIgnoreCase));
+
+                if (saved != null && saved.Visible && saved.Enabled && saved.NavFormType != null)
+                {
+                    saved.PerformClick();
+                    return;
+                }
+            }
+
+            OpenForm(new frmDashBoard());
+        }
+
         private void HandleThemeChanged(object sender, EventArgs e)
         {
             BackColor = AppTheme.P.Header;
@@ -1156,6 +1541,13 @@ namespace SupplyBranch.Forms
             {
                 btnThemeToggle.IconGlyph = AppTheme.IsDark ? ThemeIcons.Sun : ThemeIcons.Moon;
                 btnThemeToggle.Invalidate();
+
+                if (uiToolTip != null)
+                {
+                    uiToolTip.SetToolTip(
+                        btnThemeToggle,
+                        AppTheme.IsDark ? "Switch to light theme" : "Switch to dark theme");
+                }
             }
 
             ApplyWindowChrome();
@@ -1224,46 +1616,78 @@ namespace SupplyBranch.Forms
             if (childForm == null)
                 return;
 
-            // Close any currently open child forms in pnlMain
-            foreach (Form openForm in pnlMain.Controls.OfType<Form>().ToList())
+            Cursor previousCursor = Cursor;
+            UseWaitCursor = true;
+
+            try
             {
-                openForm.Close();
-                openForm.Dispose();
-                pnlMain.Controls.Remove(openForm);
+                // Close any currently open child forms in pnlMain
+                foreach (Form openForm in pnlMain.Controls.OfType<Form>().ToList())
+                {
+                    openForm.Close();
+                    openForm.Dispose();
+                    pnlMain.Controls.Remove(openForm);
+                }
+
+                if (childForm is frmDashBoard dashboard)
+                    dashboard.NavigationRequested += Dashboard_NavigationRequested;
+
+                // Route shell shortcuts (Ctrl+K / Ctrl+B / F5 / Esc) even when
+                // keyboard focus is inside the hosted module.
+                childForm.KeyPreview = true;
+                childForm.KeyDown += frmMain_KeyDown;
+
+                childForm.TopLevel = false;
+                childForm.FormBorderStyle = FormBorderStyle.None;
+                childForm.Dock = DockStyle.Fill;
+                childForm.Margin = new Padding(0);
+                childForm.BackColor = AppTheme.P.Background;
+
+                pnlMain.Controls.Add(childForm);
+                childForm.BringToFront();
+                childForm.Show();
+
+                string title = childForm.Text;
+
+                Control[] foundControls = childForm.Controls.Find("lblSubTitle", true);
+                if (foundControls.Length > 0 && foundControls[0] is Label lblSub &&
+                    !string.IsNullOrWhiteSpace(lblSub.Text))
+                {
+                    title = lblSub.Text;
+                }
+
+                if (childForm is frmDashBoard)
+                    title = "Dashboard";
+
+                lblPageTitle.Text = string.IsNullOrWhiteSpace(title)
+                    ? "Supply Branch"
+                    : title;
+
+                lblPageSubtitle.Text = "Supply Branch Management System";
+
+                SetActiveNavByType(childForm.GetType());
+
+                // Remember the last module so the next login can resume there.
+                // Use the form type name because several sidebar entries share
+                // the same module code (for example every Master screen).
+                if (childForm is frmDashBoard)
+                {
+                    UiSettings.SetString(LastModuleKey, string.Empty);
+                }
+                else
+                {
+                    SidebarButton match = navButtons.FirstOrDefault(button =>
+                        button.NavFormType == childForm.GetType());
+
+                    if (match != null && match.NavFormType != null)
+                        UiSettings.SetString(LastModuleKey, match.NavFormType.Name);
+                }
             }
-
-            if (childForm is frmDashBoard dashboard)
-                dashboard.NavigationRequested += Dashboard_NavigationRequested;
-
-            childForm.TopLevel = false;
-            childForm.FormBorderStyle = FormBorderStyle.None;
-            childForm.Dock = DockStyle.Fill;
-            childForm.Margin = new Padding(0);
-            childForm.BackColor = AppTheme.P.Background;
-
-            pnlMain.Controls.Add(childForm);
-            childForm.BringToFront();
-            childForm.Show();
-
-            string title = childForm.Text;
-
-            Control[] foundControls = childForm.Controls.Find("lblSubTitle", true);
-            if (foundControls.Length > 0 && foundControls[0] is Label lblSub &&
-                !string.IsNullOrWhiteSpace(lblSub.Text))
+            finally
             {
-                title = lblSub.Text;
+                UseWaitCursor = false;
+                Cursor = previousCursor;
             }
-
-            if (childForm is frmDashBoard)
-                title = "Dashboard";
-
-            lblPageTitle.Text = string.IsNullOrWhiteSpace(title)
-                ? "Supply Branch"
-                : title;
-
-            lblPageSubtitle.Text = "Supply Branch Management System";
-
-            SetActiveNavByType(childForm.GetType());
         }
 
         private void ShowDialogForm(Form form)
@@ -1356,6 +1780,32 @@ namespace SupplyBranch.Forms
 
         private void frmMain_KeyDown(object sender, KeyEventArgs e)
         {
+            // Ctrl+K = focus the sidebar search
+            if (e.Control && e.KeyCode == Keys.K)
+            {
+                if (_sidebarCollapsed)
+                {
+                    _sidebarCollapsed = false;
+                    ApplySidebarState(true);
+                }
+
+                if (navSearch != null)
+                    navSearch.FocusInput();
+
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                return;
+            }
+
+            // Ctrl+B = collapse / expand the sidebar
+            if (e.Control && e.KeyCode == Keys.B)
+            {
+                ToggleSidebar();
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                return;
+            }
+
             // F5 = Refresh active form
             if (e.KeyCode == Keys.F5)
             {
@@ -1555,6 +2005,10 @@ namespace SupplyBranch.Forms
             AppTheme.ApplyScrollbarTheme(pnlMain);
             UpdateClock();
 
+            _sidebarCollapsed = UiSettings.GetBool(SidebarCollapsedKey, false);
+            ApplySidebarState(false);
+            RestoreWindowState();
+
             clockTimer = new Timer { Interval = 1000 };
             clockTimer.Tick += (s, a) => UpdateClock();
             clockTimer.Start();
@@ -1568,7 +2022,7 @@ namespace SupplyBranch.Forms
             mnuRestoreSafetyBackup.Visible = isAdmin;
             mnuUserManagement.Visible = isAdmin;
 
-            OpenForm(new frmDashBoard());
+            OpenInitialModule();
         }
 
         private void UpdateClock()

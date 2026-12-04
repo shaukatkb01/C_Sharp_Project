@@ -147,11 +147,7 @@ namespace SupplyBranch.Forms.Transactions
 
                     if (dal.DeleteIndent(indentID))
                     {
-                        MessageBox.Show(
-                            "Indent deleted successfully.",
-                            "Success",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
+                        Toast.Success(this, "Indent deleted successfully.");
 
                         btnSearch.PerformClick();   // Refresh Grid
                     }

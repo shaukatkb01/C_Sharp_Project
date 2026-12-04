@@ -310,13 +310,11 @@ namespace SupplyBranch.Forms.Masters
 
             if (userDAL.ToggleUserStatus(userID, newStatus))
             {
-                MessageBox.Show(
+                Toast.Success(
+                    this,
                     newStatus
                         ? "User has been enabled successfully."
-                        : "User has been disabled successfully.",
-                    "User Management",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                        : "User has been disabled successfully.");
 
                 LoadUsers();
                 LoadUserPermissionsInChecklist();
@@ -354,11 +352,7 @@ namespace SupplyBranch.Forms.Masters
                 moduleDAL.SaveUserModulePermissions(userID, selectedModuleIDs);
                 LoadUserPermissionsInChecklist();
 
-                MessageBox.Show(
-                    "Module permissions saved successfully.",
-                    "User Management",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                Toast.Success(this, "Module permissions saved successfully.");
             }
             catch (Exception ex)
             {

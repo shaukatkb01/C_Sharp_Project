@@ -202,7 +202,7 @@ namespace SupplyBranch.Forms.Masters
 
             if (dal.Insert(model))
             {
-                MessageBox.Show("Denomination saved successfully.");
+                Toast.Success(this, "Denomination saved successfully.");
 
                 LoadData();
 
@@ -249,7 +249,7 @@ namespace SupplyBranch.Forms.Masters
 
             if (dal.Update(model))
             {
-                MessageBox.Show("Record updated successfully.");
+                Toast.Success(this, "Record updated successfully.");
 
                 LoadData();
 
@@ -281,7 +281,7 @@ namespace SupplyBranch.Forms.Masters
 
             if (dal.Delete(CurrentDenominationID))
             {
-                MessageBox.Show("Record deleted successfully.");
+                Toast.Success(this, "Record deleted successfully.");
 
                 LoadData();
 

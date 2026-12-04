@@ -206,11 +206,7 @@ namespace SupplyBranch.Forms.Stock
                     stampQty,
                     remarks))
                 {
-                    MessageBox.Show(
-                        "Stock received successfully.",
-                        "Stock In",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    Toast.Success(this, "Stock received successfully.");
 
                     ClearForm();
                     LoadStockInGrid();

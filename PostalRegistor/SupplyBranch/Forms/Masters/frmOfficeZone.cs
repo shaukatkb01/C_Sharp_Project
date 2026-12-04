@@ -80,7 +80,7 @@ namespace SupplyBranch.Forms.Masters
 
             if (result)
             {
-                MessageBox.Show("Record saved successfully.");
+                Toast.Success(this, "Record saved successfully.");
 
                 LoadData();
 
@@ -153,7 +153,7 @@ namespace SupplyBranch.Forms.Masters
 
                 if (dal.Delete(CurrentZoneID))
                 {
-                    MessageBox.Show("Record deleted successfully.");
+                    Toast.Success(this, "Record deleted successfully.");
 
                     LoadData();
 

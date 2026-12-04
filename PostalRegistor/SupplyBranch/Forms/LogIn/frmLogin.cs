@@ -47,6 +47,8 @@ namespace SupplyBranch.Forms
         private ModernButton btnExit;
         private ModernButton btnTheme;
         private IconBadge badgeLogo;
+        private ThemedLabel lblRecentUsers;
+        private List<string> savedUsers = new List<string>();
 
         public frmLogin()
         {
@@ -58,6 +60,7 @@ namespace SupplyBranch.Forms
                 WindowChrome.Attach(this);
                 ApplyLoginStyle();
                 LoadUsernameSuggestions();
+                AccessibilityHelper.Apply(this, true, false);
                 AppTheme.ThemeChanged += HandleThemeChanged;
 
                 this.ActiveControl = txtUserName;
@@ -229,6 +232,18 @@ namespace SupplyBranch.Forms
                 Location = new Point(32, 140)
             };
 
+            this.lblRecentUsers = new ThemedLabel
+            {
+                Text = "Recent users",
+                Role = LabelRole.Accent,
+                Font = ThemeFonts.Tiny,
+                AutoSize = true,
+                Location = new Point(300, 141),
+                Cursor = Cursors.Hand,
+                Visible = false
+            };
+            this.lblRecentUsers.Click += lblRecentUsers_Click;
+
             this.txtUserName = new InputBox
             {
                 Location = new Point(32, 162),
@@ -256,6 +271,8 @@ namespace SupplyBranch.Forms
                 UseSystemPasswordChar = true
             };
             this.txtPassword.InnerTextBox.KeyUp += txtPassword_KeyUp;
+            this.txtUserName.InnerTextBox.KeyDown += txtUserName_KeyDown;
+            this.txtPassword.InnerTextBox.KeyDown += txtPassword_KeyDown;
 
             this.lblError = new ThemedLabel
             {
@@ -315,6 +332,7 @@ namespace SupplyBranch.Forms
             this.card.Controls.Add(this.lblWelcome);
             this.card.Controls.Add(this.lblSub);
             this.card.Controls.Add(this.lblUser);
+            this.card.Controls.Add(this.lblRecentUsers);
             this.card.Controls.Add(this.txtUserName);
             this.card.Controls.Add(this.lblPass);
             this.card.Controls.Add(this.txtPassword);
@@ -470,20 +488,25 @@ namespace SupplyBranch.Forms
                 string filePath = GetUserHistoryFilePath();
                 AutoCompleteStringCollection collection = new AutoCompleteStringCollection();
 
+                savedUsers = new List<string>();
+
                 if (File.Exists(filePath))
                 {
-                    string[] savedUsers = File.ReadAllLines(filePath)
+                    savedUsers = File.ReadAllLines(filePath)
                         .Select(u => u.Trim())
                         .Where(u => !string.IsNullOrWhiteSpace(u))
                         .Distinct(StringComparer.OrdinalIgnoreCase)
-                        .ToArray();
+                        .ToList();
 
-                    collection.AddRange(savedUsers);
+                    collection.AddRange(savedUsers.ToArray());
                 }
 
                 txtUserName.InnerTextBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
                 txtUserName.InnerTextBox.AutoCompleteSource = AutoCompleteSource.CustomSource;
                 txtUserName.InnerTextBox.AutoCompleteCustomSource = collection;
+
+                if (lblRecentUsers != null)
+                    lblRecentUsers.Visible = savedUsers.Count > 0;
             }
             catch
             {
@@ -518,11 +541,68 @@ namespace SupplyBranch.Forms
                     usernames.Add(cleanName);
                     File.WriteAllLines(filePath, usernames);
                 }
+
+                LoadUsernameSuggestions();
             }
             catch
             {
                 // Silent ignore taake login flow disturb na ho
             }
+        }
+
+        private void lblRecentUsers_Click(object sender, EventArgs e)
+        {
+            if (savedUsers == null || savedUsers.Count == 0)
+                return;
+
+            ContextMenuStrip menu = new ContextMenuStrip
+            {
+                ShowImageMargin = false,
+                Font = ThemeFonts.Small,
+                BackColor = AppTheme.P.Surface,
+                ForeColor = AppTheme.P.TextPrimary,
+                RenderMode = ToolStripRenderMode.System
+            };
+
+            foreach (string user in savedUsers)
+            {
+                string captured = user;
+
+                ToolStripMenuItem item = new ToolStripMenuItem(captured)
+                {
+                    ForeColor = AppTheme.P.TextPrimary
+                };
+
+                item.Click += delegate
+                {
+                    txtUserName.Value = captured;
+                    txtPassword.FocusInput();
+                };
+
+                menu.Items.Add(item);
+            }
+
+            menu.Show(lblRecentUsers, new Point(0, lblRecentUsers.Height));
+        }
+
+        private void txtUserName_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter)
+                return;
+
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            txtPassword.FocusInput();
+        }
+
+        private void txtPassword_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter)
+                return;
+
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            btnLogin.PerformClick();
         }
 
         private void txtPassword_KeyUp(object sender, KeyEventArgs e)

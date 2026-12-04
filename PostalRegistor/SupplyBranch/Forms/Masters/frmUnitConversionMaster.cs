@@ -214,7 +214,7 @@ namespace SupplyBranch.Forms.Masters
 
             if (dal.Save(model))
             {
-                MessageBox.Show("Record saved successfully.");
+                Toast.Success(this, "Record saved successfully.");
 
                 LoadGrid();
                 ClearForm();
@@ -303,7 +303,7 @@ namespace SupplyBranch.Forms.Masters
                 {
                     if (dal.Delete(id))
                     {
-                        MessageBox.Show("Record deleted successfully.");
+                        Toast.Success(this, "Record deleted successfully.");
 
                         LoadGrid();
 
@@ -347,7 +347,7 @@ namespace SupplyBranch.Forms.Masters
             }
             if (dal.Update(model))
             {
-                MessageBox.Show("Record updated successfully.");
+                Toast.Success(this, "Record updated successfully.");
 
                 LoadGrid();
 

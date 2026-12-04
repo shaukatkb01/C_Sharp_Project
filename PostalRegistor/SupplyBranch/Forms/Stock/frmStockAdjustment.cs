@@ -147,7 +147,7 @@ namespace StampStoreApp
 
                 if (success)
                 {
-                    MessageBox.Show("Stock Adjustment kamyabi se save ho gayi hai.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Toast.Success(this, "Stock Adjustment kamyabi se save ho gayi hai.");
                     ClearFields();
                     LoadAdjustmentHistory();
                 }

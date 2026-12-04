@@ -41,11 +41,7 @@ namespace SupplyBranch.Forms.Transactions
 
             if (result)
             {
-                MessageBox.Show(
-                    "Draft Supply deleted successfully.",
-                    "Success",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                Toast.Success(this, "Draft Supply deleted successfully.");
 
                 SearchDraft();
             }

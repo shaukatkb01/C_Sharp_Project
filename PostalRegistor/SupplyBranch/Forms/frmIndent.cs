@@ -740,11 +740,7 @@ namespace SupplyBranch.Forms
                     }
                     if (dal.UpdateIndent(master, dtItems))
                     {
-                        MessageBox.Show(
-                            "Indent updated successfully.",
-                            "Success",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
+                        Toast.Success(this, "Indent updated successfully.");
 
                         this.DialogResult = DialogResult.OK;
                         this.Close();
@@ -800,11 +796,7 @@ namespace SupplyBranch.Forms
 
                     if (dal.SaveIndent(master, dtItems))
                     {
-                        MessageBox.Show(
-                            "Indent saved successfully.",
-                            "Success",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
+                        Toast.Success(this, "Indent saved successfully.");
 
                         ResetForm();
                     }
