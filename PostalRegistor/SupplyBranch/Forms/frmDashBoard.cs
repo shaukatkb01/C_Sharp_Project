@@ -33,6 +33,8 @@ namespace SupplyBranch.Forms
         private bool showValueMetric;
         private DataTable suppliesData;
         private DataTable chartComparisonData;
+        private int pendingIndentCount;
+        private int stockItemCount;
         private string currentUserName = "User";
         private ThemedLabel welcomeLabel;
         private ToolTip dashboardToolTip;
@@ -133,7 +135,7 @@ namespace SupplyBranch.Forms
                 Padding = new Padding(0)
             };
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 184F));
             header.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             FlowLayoutPanel titlePanel = new FlowLayoutPanel
@@ -175,7 +177,7 @@ namespace SupplyBranch.Forms
                 Text = "Refresh",
                 IconGlyph = ThemeIcons.Refresh,
                 Variant = ButtonVariant.Secondary,
-                Size = new Size(112, 38),
+                Size = new Size(176, 40),
                 Margin = new Padding(8, 8, 0, 0),
                 Anchor = AnchorStyles.Right | AnchorStyles.Top,
                 CornerRadius = 9
@@ -229,16 +231,16 @@ namespace SupplyBranch.Forms
 
             StatCard[] stats =
             {
-                new StatCard("Pending tasks", "Open items", ThemeIcons.Clock, AppTheme.P.Primary),
-                new StatCard("Critical tasks", "Needs attention", ThemeIcons.Warning, AppTheme.P.Danger),
+                new StatCard("Pending indents", "Awaiting supply", ThemeIcons.Clock, AppTheme.P.Primary),
+                new StatCard("Stock items", "Available in balance", ThemeIcons.Package, AppTheme.P.Success),
                 new StatCard("Draft supplies", "In progress", ThemeIcons.Page, AppTheme.P.Warning),
                 new StatCard("Approved supplies", "Ready to dispatch", ThemeIcons.Check, AppTheme.P.Success)
             };
 
             string[] hints =
             {
-                "Focus my pending tasks",
-                "Focus my critical tasks",
+                "Open pending indents",
+                "Open stock balance",
                 "Open Draft Supply",
                 "Open Supply Search"
             };
@@ -252,23 +254,33 @@ namespace SupplyBranch.Forms
                 cards.Controls.Add(card, i, 0);
                 statCards.Add(card);
 
-                if (i == 2)
-                {
-                    HookCardClick(card, delegate
-                    {
-                        TryNavigate("DraftSearch", () => new frmDraftSupply());
-                    });
-                }
-                else if (i == 3)
+                if (i == 0)
                 {
                     HookCardClick(card, delegate
                     {
                         TryNavigate("SupplySearch", () => new frmSupplySearch());
                     });
                 }
+                else if (i == 1)
+                {
+                    HookCardClick(card, delegate
+                    {
+                        TryNavigate("StockBalance", () => new frmStockBalance());
+                    });
+                }
+                else if (i == 2)
+                {
+                    HookCardClick(card, delegate
+                    {
+                        TryNavigate("DraftSearch", () => new frmDraftSupply());
+                    });
+                }
                 else
                 {
-                    HookCardClick(card, delegate { FocusTasks(); });
+                    HookCardClick(card, delegate
+                    {
+                        TryNavigate("SupplySearch", () => new frmSupplySearch());
+                    });
                 }
 
                 if (dashboardToolTip != null)
@@ -291,23 +303,6 @@ namespace SupplyBranch.Forms
                 child.Cursor = Cursors.Hand;
                 HookCardClick(child, handler);
             }
-        }
-
-        private void FocusTasks()
-        {
-            if (dgvTasks == null || dgvTasks.IsDisposed)
-                return;
-
-            dgvTasks.Focus();
-
-            if (dgvTasks.Rows.Count == 0)
-                return;
-
-            dgvTasks.ClearSelection();
-            dgvTasks.Rows[0].Selected = true;
-
-            if (dgvTasks.Rows[0].Cells.Count > 0)
-                dgvTasks.CurrentCell = dgvTasks.Rows[0].Cells[0];
         }
 
         private Control CreateWorkArea()
@@ -617,7 +612,7 @@ namespace SupplyBranch.Forms
                 IconGlyph = icon,
                 Tag = moduleCode,
                 Variant = isPrimary ? ButtonVariant.Primary : ButtonVariant.Secondary,
-                Size = new Size(148, 38),
+                Size = new Size(176, 40),
                 Margin = new Padding(0, 0, 8, 4),
                 CornerRadius = 9
             };
@@ -705,11 +700,47 @@ namespace SupplyBranch.Forms
         //  Supply counts + FY comparison chart
         // =============================================================
 
+        private void LoadDashboardSummary()
+        {
+            try
+            {
+                const string query = @"
+SELECT
+    (SELECT COUNT(DISTINCT IndentID)
+       FROM vwIndentBalance
+      WHERE RemainingTotalPieces > 0) AS PendingIndents,
+    (SELECT COUNT(*)
+       FROM vw_CurrentStockPosition
+      WHERE ISNULL(BalanceSheetQty, 0) > 0
+         OR ISNULL(BalanceStampQty, 0) > 0) AS StockItems";
+
+                DataTable summary = db.ExecuteQuery(query, null);
+
+                if (summary != null && summary.Rows.Count > 0)
+                {
+                    DataRow row = summary.Rows[0];
+
+                    pendingIndentCount = row["PendingIndents"] == DBNull.Value
+                        ? 0
+                        : Convert.ToInt32(row["PendingIndents"]);
+
+                    stockItemCount = row["StockItems"] == DBNull.Value
+                        ? 0
+                        : Convert.ToInt32(row["StockItems"]);
+                }
+            }
+            catch
+            {
+                pendingIndentCount = 0;
+                stockItemCount = 0;
+            }
+        }
+
         private void LoadSupplyCounts()
         {
             try
             {
-                string[] statuses = new string[] { "Draft", "Approve" };
+                string[] statuses = new string[] { "Draft", "Approved" };
                 suppliesData = supplyDal.GetSuppliesByStatusNames(statuses);
                 UpdateSupplyStatistics();
             }
@@ -815,6 +846,7 @@ namespace SupplyBranch.Forms
                 LoadTasks();
                 FillCompletedTasksCombo();
                 ConfigureDataGridView();
+                LoadDashboardSummary();
                 UpdateStatistics();
                 LoadSupplyCounts();
                 LoadCategorySupplyChart();
@@ -926,6 +958,7 @@ namespace SupplyBranch.Forms
             {
                 LoadTasks(showCompleted: true);
                 FillCompletedTasksCombo();
+                LoadDashboardSummary();
                 UpdateStatistics();
                 LoadSupplyCounts();
                 LoadCategorySupplyChart();
@@ -1079,13 +1112,11 @@ namespace SupplyBranch.Forms
 
         private void UpdateStatistics()
         {
-            TaskStats stats = TaskHelper.GetTaskStatistics(currentUserName);
-
             if (statValues[0] != null)
-                statValues[0].Text = stats.PendingTasks.ToString();
+                statValues[0].Text = pendingIndentCount.ToString();
 
             if (statValues[1] != null)
-                statValues[1].Text = stats.CriticalPending.ToString();
+                statValues[1].Text = stockItemCount.ToString();
         }
 
         private void UpdateSupplyStatistics()
@@ -1101,7 +1132,7 @@ namespace SupplyBranch.Forms
 
                     if (string.Equals(status, "Draft", StringComparison.OrdinalIgnoreCase))
                         draftCount++;
-                    else if (string.Equals(status, "Approve", StringComparison.OrdinalIgnoreCase))
+                    else if (string.Equals(status, "Approved", StringComparison.OrdinalIgnoreCase))
                         approvedCount++;
                 }
             }

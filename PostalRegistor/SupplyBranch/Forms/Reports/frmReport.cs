@@ -100,8 +100,10 @@ namespace SupplyBranch.Forms.Reports
                             cb.Margin = new Padding(3, 3, 3, 8);
                             cb.DropDownHeight = 220;
                             cb.IntegralHeight = false;
-                            cb.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+                            // AutoCompleteSource pehle set karna zaroori hai, warna
+                            // DropDownList par AutoCompleteMode NotSupportedException deta hai.
                             cb.AutoCompleteSource = AutoCompleteSource.ListItems;
+                            cb.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
                             cb.Width = 320;
 
                             string targetName = cb.Tag != null
@@ -160,8 +162,8 @@ namespace SupplyBranch.Forms.Reports
 
         private async void frmReport_Load(object sender, EventArgs e)
         {
-            UITheme.Apply(this);
             ApplyModernReportUI();
+            UITheme.Apply(this);
 
             // Transaction Type (IN / OUT) stays hidden unless "Stock Register" is chosen
             SetTransactionTypeVisible(false);
@@ -501,7 +503,7 @@ namespace SupplyBranch.Forms.Reports
 
                 case "Index Register":
                     reportFile = "rptIndex.rdlc";
-                    dt = _dal.GetSupplyRegister(filter);
+                    dt = _dal.GetSupplyRegister(filter, onlySuppliedLines: true);
                     break;
 
                 case "Current Stock":

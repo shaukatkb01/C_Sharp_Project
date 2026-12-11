@@ -182,6 +182,9 @@ namespace SupplyBranch.Helpers
 
             ApplyToControls(form, palette);
             ApplyScrollbars(form);
+
+            // Keep every action button the same size and font across modules.
+            ButtonStandardizer.Apply(form);
         }
 
         private static void ApplyScrollbars(Control parent)

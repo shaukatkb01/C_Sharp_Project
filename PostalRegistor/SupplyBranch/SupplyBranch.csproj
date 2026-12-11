@@ -298,6 +298,7 @@
     <Compile Include="Controls\ModernControls.cs" />
     <Compile Include="Helpers\AppTheme.cs" />
     <Compile Include="Helpers\AppIcon.cs" />
+    <Compile Include="Helpers\ButtonStandardizer.cs" />
     <Compile Include="Helpers\ShortcutIcon.cs" />
     <Compile Include="Helpers\WindowChrome.cs" />
     <Compile Include="Helpers\CurrentUser.cs" />

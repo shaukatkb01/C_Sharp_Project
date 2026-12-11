@@ -397,7 +397,7 @@ WHERE 1=1");
             return db.ExecuteQuery(query.ToString(), parameters.ToArray());
         }
 
-        public DataTable GetSupplyRegister(ReportFilter filter)
+        public DataTable GetSupplyRegister(ReportFilter filter, bool onlySuppliedLines = false)
         {
             StringBuilder query = new StringBuilder();
 
@@ -529,6 +529,12 @@ WHERE 1=1");
                 DateTime nextDay = filter.ToDate.Value.Date.AddDays(1);
                 query.Append(" AND SupplyDate < @ToDate");
                 parameters.Add(new SqlParameter("@ToDate", nextDay));
+            }
+
+            // Index Register: sirf wo lines jinke pieces 0 se ziyada hain
+            if (onlySuppliedLines)
+            {
+                query.Append(" AND SupplyTotalPieces > 0");
             }
 
             // Sorting (Space added before ORDER BY)
