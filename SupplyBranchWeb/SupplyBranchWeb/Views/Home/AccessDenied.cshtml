@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Access denied";
+    ViewData["Subtitle"] = "You do not have permission for this screen";
+}
+
+<div class="card" style="max-width:640px;margin:40px auto;text-align:center;">
+    <h2 style="margin-top:0;">Access denied</h2>
+    <p class="muted">
+        Your account does not have permission to open this module.
+        Please contact the administrator if you need access.
+    </p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to dashboard</a>
+</div>

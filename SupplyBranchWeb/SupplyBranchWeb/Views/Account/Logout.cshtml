@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Set Up Automatic Backup";
+    ViewData["Subtitle"] = "One-time setup before logout";
+
+    string backupFolder = Convert.ToString(ViewBag.BackupFolder) ?? string.Empty;
+}
+
+<div class="logout-confirm-wrap">
+    <div class="card logout-confirm-card">
+        <div class="card-head">
+            <div>
+                <h2>Choose backup location once</h2>
+                <p>Only admin can set this shared folder. After setup, every user's logout replaces the previous <strong>SupplyDB.bak</strong> without asking again.</p>
+            </div>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(value => value.Errors))
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form method="post" asp-action="Logout">
+            @Html.AntiForgeryToken()
+
+            <div class="field" style="margin-top:14px;">
+                <label for="backupFolder">Server backup folder</label>
+                <div class="folder-input-row">
+                    <input type="text" id="backupFolder" name="backupFolder" value="@backupFolder" maxlength="500" autocomplete="off" required />
+                    <button type="button" class="btn btn-secondary" data-folder-picker data-folder-target="backupFolder" data-folder-url="@Url.Action("BrowseBackupFolders", "Administration")">Browse</button>
+                </div>
+                <span class="help">Choose a server folder writable by SQL Server. The first-time choice is remembered; Browse starts from the permitted backup folder.</span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save location, back up &amp; logout</button>
+                <a class="btn btn-secondary" asp-controller="Home" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@await Html.PartialAsync("_BackupFolderPicker")

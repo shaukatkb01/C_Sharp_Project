@@ -1,0 +1,74 @@
+@model SupplyBranchWeb.Models.LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Sign in";
+    var recentUsers = ViewBag.RecentUsers as List<string> ?? new List<string>();
+}
+<div class="auth-card">
+    <div class="auth-brand">
+        <span class="brand-logo">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><path d="M3.3 7l8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+        </span>
+        <div>
+            <h1>Supply Branch</h1>
+            <p>Management System</p>
+        </div>
+    </div>
+
+    <form method="post" asp-action="Login" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(true, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        <div class="field" style="margin-bottom:14px;">
+            <label asp-for="UserName">Username</label>
+            <input asp-for="UserName" autofocus autocomplete="username" placeholder="Enter username" />
+            <span asp-validation-for="UserName" style="color:var(--danger);font-size:12px;"></span>
+        </div>
+
+        <div class="field" style="margin-bottom:18px;">
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" type="password" autocomplete="current-password" placeholder="Enter password" />
+            <span asp-validation-for="Password" style="color:var(--danger);font-size:12px;"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
+
+        @if (recentUsers.Count > 0)
+        {
+            <div style="margin-top:16px;">
+                <div class="muted" style="font-size:11.5px;margin-bottom:6px;">Recent users</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    @foreach (string recent in recentUsers)
+                    {
+                        <button type="button" class="btn btn-secondary btn-sm" data-recent-user="@recent">@recent</button>
+                    }
+                </div>
+            </div>
+        }
+    </form>
+
+    <div class="auth-foot">Pakistan Post &middot; Supply Branch Management System</div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-recent-user]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var input = document.querySelector('input[name="UserName"]');
+                if (input) {
+                    input.value = button.getAttribute('data-recent-user');
+                    input.focus();
+                    var password = document.querySelector('input[name="Password"]');
+                    if (password) password.focus();
+                }
+            });
+        });
+    </script>
+}

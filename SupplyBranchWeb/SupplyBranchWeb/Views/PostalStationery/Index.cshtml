@@ -1,0 +1,60 @@
+@inject SupplyBranchWeb.Services.PermissionService Permissions
+@{
+    ViewData["Title"] = "Postal Stationery";
+    ViewData["Subtitle"] = "Supply Operations";
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>Pakistan Post — Stamps Inventory</h2>
+            <p>Quick launcher for stationery stock operations.</p>
+        </div>
+    </div>
+    <p class="muted" style="line-height:1.7;">
+        Use the shortcuts below to enter an indent or jump straight to supply operations and reports.
+    </p>
+</div>
+
+<div class="stat-grid">
+    @if (Permissions.Can("IndentEntryer"))
+    {
+        <a class="stat-card" asp-controller="Indent" asp-action="Create">
+            <div class="label">Indent</div>
+            <div class="value" style="font-size:20px;">Enter Indent</div>
+            <div class="hint">Create a new stamp indent for an office</div>
+        </a>
+    }
+    @if (Permissions.Can("SupplySearch"))
+    {
+        <a class="stat-card" asp-controller="Supply" asp-action="Index">
+            <div class="label">Supply</div>
+            <div class="value" style="font-size:20px;">Make Supply</div>
+            <div class="hint">Find a pending indent and create a supply</div>
+        </a>
+    }
+    @if (Permissions.Can("DraftSearch"))
+    {
+        <a class="stat-card" asp-controller="Supply" asp-action="Drafts">
+            <div class="label">Draft</div>
+            <div class="value" style="font-size:20px;">Draft Supplies</div>
+            <div class="hint">Approve and issue pending drafts</div>
+        </a>
+    }
+    @if (Permissions.Can("SaleReturn"))
+    {
+        <a class="stat-card" asp-controller="SaleReturn" asp-action="Index">
+            <div class="label">Return</div>
+            <div class="value" style="font-size:20px;">Sale Return</div>
+            <div class="hint">Return issued stock to inventory</div>
+        </a>
+    }
+    @if (Permissions.Can("GeneralReport"))
+    {
+        <a class="stat-card" asp-controller="Reports" asp-action="Index">
+            <div class="label">Report</div>
+            <div class="value" style="font-size:20px;">Reports</div>
+            <div class="hint">Supply, indent and stock registers</div>
+        </a>
+    }
+</div>

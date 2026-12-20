@@ -1,0 +1,358 @@
+@inject SupplyBranchWeb.Services.PermissionService Permissions
+@using SupplyBranchWeb.Helpers
+@{
+    bool isEdit = ViewBag.IsEdit is bool b && b;
+    System.Data.DataRow? header = ViewBag.Header as System.Data.DataRow;
+    System.Data.DataTable details = ViewBag.Details as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable zones = ViewBag.Zones as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable offices = ViewBag.Offices as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable categories = ViewBag.Categories as System.Data.DataTable ?? new System.Data.DataTable();
+
+    // Service Postage must be indented on its own - it cannot be mixed with other categories.
+    int serviceCategoryId = 0;
+    foreach (System.Data.DataRow category in categories.Rows)
+    {
+        string categoryName = (Convert.ToString(category["Name"]) ?? string.Empty).Trim();
+        if (string.Equals(categoryName, "Service Postage", StringComparison.OrdinalIgnoreCase))
+        {
+            serviceCategoryId = Convert.ToInt32(category["CategoryID"]);
+            break;
+        }
+    }
+
+    int headerOfficeId = header != null ? Convert.ToInt32(header["OfficeID"]) : 0;
+    int headerZoneId = header != null && header.Table.Columns.Contains("ZoneID") && header["ZoneID"] != DBNull.Value
+        ? Convert.ToInt32(header["ZoneID"]) : 0;
+    string indentNo = header != null ? Convert.ToString(header["IndentNo"]) ?? string.Empty : string.Empty;
+    string remarks = header != null ? Convert.ToString(header["Remarks"]) ?? string.Empty : string.Empty;
+    string indentDate = header != null
+        ? Convert.ToDateTime(header["IndentDate"]).ToString("yyyy-MM-dd")
+        : DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>@(isEdit ? "Edit indent" : "New indent")</h2>
+            <p>@(isEdit ? "Update indent header and items." : "Create an indent with one or more stamp items.")</p>
+        </div>
+        <a class="btn btn-secondary" asp-action="Index">Back to list</a>
+    </div>
+
+    <form method="post" asp-action="@(isEdit ? "Edit" : "Create")" id="indentForm">
+        @Html.AntiForgeryToken()
+        @if (isEdit && header != null)
+        {
+            <input type="hidden" name="indentId" value="@header["IndentID"]" />
+        }
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="indentNo">Indent No <span class="req">*</span></label>
+                <input type="text" name="indentNo" id="indentNo" value="@indentNo" maxlength="50" required autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="indentDate">Indent date <span class="req">*</span></label>
+                <input type="date" name="indentDate" id="indentDate" value="@indentDate" required />
+            </div>
+            <div class="field">
+                <label for="zoneId">Zone</label>
+                <select id="zoneId">
+                    <option value="">All zones</option>
+                    @foreach (System.Data.DataRow zone in zones.Rows)
+                    {
+                        <option value="@zone["ZoneID"]" selected="@(headerZoneId > 0 && Convert.ToInt32(zone["ZoneID"]) == headerZoneId)">@zone["ZoneName"]</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="officeId">Office <span class="req">*</span></label>
+                <select name="officeId" id="officeId" required>
+                    <option value="">Select office</option>
+                    @foreach (System.Data.DataRow office in offices.Rows)
+                    {
+                        <option value="@office["OfficeID"]" selected="@(headerOfficeId > 0 && Convert.ToInt32(office["OfficeID"]) == headerOfficeId)">@office["OfficeName"]</option>
+                    }
+                </select>
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+                <label for="remarks">Remarks</label>
+                <input type="text" name="remarks" id="remarks" value="@remarks" maxlength="250" />
+            </div>
+        </div>
+
+        <div class="card-head" style="padding-left:0;padding-right:0;margin-top:6px;">
+            <div>
+                <h2 style="font-size:15px;">Indent items</h2>
+                <p>All quantities are in sheets and loose pieces. Service Postage can only be indented on its own.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="addRow">+ Add item</button>
+        </div>
+
+        <div id="categoryRuleMsg" class="alert alert-warning" style="display:none;">
+            Service Postage cannot be mixed with other categories in the same indent. Either keep only Service Postage, or remove it before adding another category.
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:16px;">
+            <table class="data" id="itemsTable" style="min-width:900px;">
+                <thead>
+                    <tr>
+                        <th style="min-width:180px;">Category</th>
+                        <th style="min-width:190px;">Denomination</th>
+                        <th class="num" style="min-width:110px;">Sheets</th>
+                        <th class="num" style="min-width:110px;">Loose pieces</th>
+                        <th class="num" style="min-width:110px;">Pieces / Sheet</th>
+                        <th class="num" style="min-width:120px;">Total pieces</th>
+                        <th style="width:50px;"></th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody" data-service-category="@serviceCategoryId">
+                    @if (isEdit && details.Rows.Count > 0)
+                    {
+                        foreach (System.Data.DataRow detail in details.Rows)
+                        {
+                            int catId = Convert.ToInt32(detail["CategoryID"]);
+                            int denId = Convert.ToInt32(detail["DenominationID"]);
+                            <tr class="item-row">
+                                <td>
+                                    <select name="categoryId" class="cat">
+                                        <option value="">Select category</option>
+                                        @foreach (System.Data.DataRow category in categories.Rows)
+                                        {
+                                            <option value="@category["CategoryID"]" selected="@(Convert.ToInt32(category["CategoryID"]) == catId)">@category["Name"]</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <select name="denominationId" class="den">
+                                        <option value="@denId" selected>@DocumentPrintFormat.Denomination(detail["Denomination"])</option>
+                                    </select>
+                                </td>
+                                <td><input type="number" name="sheetQty" class="sheets" min="0" step="1" value="@detail["SheetQty"]" /></td>
+                                <td><input type="number" name="pieceQty" class="pieces" min="0" step="1" value="@detail["PieceQty"]" /></td>
+                                <td><input type="number" name="piecesPerSheet" class="pps" min="0" step="1" value="@detail["PiecesPerSheet"]" readonly /></td>
+                                <td class="num total-cell">@detail["TotalPieces"]</td>
+                                <td><button type="button" class="btn btn-danger btn-sm remove-row">×</button></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@(isEdit ? "Update indent" : "Save indent")</button>
+            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<template id="rowTemplate">
+    <tr class="item-row">
+        <td>
+            <select name="categoryId" class="cat">
+                <option value="">Select category</option>
+                @foreach (System.Data.DataRow category in categories.Rows)
+                {
+                    <option value="@category["CategoryID"]">@category["Name"]</option>
+                }
+            </select>
+        </td>
+        <td>
+            <select name="denominationId" class="den"><option value="">Select category first</option></select>
+        </td>
+        <td><input type="number" name="sheetQty" class="sheets" min="0" step="1" value="0" /></td>
+        <td><input type="number" name="pieceQty" class="pieces" min="0" step="1" value="0" /></td>
+        <td><input type="number" name="piecesPerSheet" class="pps" min="0" step="1" value="0" readonly /></td>
+        <td class="num total-cell">0</td>
+        <td><button type="button" class="btn btn-danger btn-sm remove-row">×</button></td>
+    </tr>
+</template>
+
+<script>
+    (function () {
+            var body = document.getElementById('itemsBody');
+            var template = document.getElementById('rowTemplate');
+            var zone = document.getElementById('zoneId');
+            var office = document.getElementById('officeId');
+            var ruleMsg = document.getElementById('categoryRuleMsg');
+            var serviceCat = body ? (body.getAttribute('data-service-category') || '0') : '0';
+
+            function selectedCategories(except) {
+                var values = [];
+                Array.prototype.forEach.call(body.querySelectorAll('.cat'), function (select) {
+                    if (select !== except && select.value) values.push(String(select.value));
+                });
+                return values;
+            }
+
+            function hasCategoryConflict(select) {
+                var value = String(select.value || '');
+                if (!value || serviceCat === '0') return false;
+
+                var others = selectedCategories(select);
+                if (value === serviceCat) {
+                    return others.some(function (v) { return v !== serviceCat; });
+                }
+                return others.indexOf(serviceCat) >= 0;
+            }
+
+            function showRuleMsg() { if (ruleMsg) ruleMsg.style.display = ''; }
+            function hideRuleMsg() { if (ruleMsg) ruleMsg.style.display = 'none'; }
+
+            // Service Postage cannot be combined with any other category:
+            // - once Service is selected, all other categories are disabled
+            // - once any other category is selected, Service is disabled
+            function refreshCategoryLocks() {
+                if (serviceCat === '0') return;
+
+                Array.prototype.forEach.call(body.querySelectorAll('.cat'), function (select) {
+                    // Lock based on what the OTHER rows already have, so a single
+                    // row can always switch between Service and another category.
+                    var others = selectedCategories(select);
+                    var hasService = others.indexOf(serviceCat) >= 0;
+                    var hasOther = others.some(function (v) { return v !== serviceCat; });
+
+                    Array.prototype.forEach.call(select.options, function (opt) {
+                        if (!opt.value) return;
+                        var isService = String(opt.value) === serviceCat;
+                        opt.disabled = (isService && hasOther) || (!isService && hasService);
+                    });
+                });
+
+                var allValues = selectedCategories(null);
+                var mixed = allValues.indexOf(serviceCat) >= 0 &&
+                            allValues.some(function (v) { return v !== serviceCat; });
+                if (mixed) showRuleMsg(); else hideRuleMsg();
+            }
+
+            function updateTotal(row) {
+                var sheets = parseInt(row.querySelector('.sheets').value || '0', 10) || 0;
+                var pieces = parseInt(row.querySelector('.pieces').value || '0', 10) || 0;
+                var pps = parseInt(row.querySelector('.pps').value || '0', 10) || 0;
+                row.querySelector('.total-cell').textContent = (sheets * pps) + pieces;
+            }
+
+            function loadDenominations(row, selectedId, selectedText) {
+                var cat = row.querySelector('.cat');
+                var den = row.querySelector('.den');
+
+                if (!cat.value) {
+                    den.innerHTML = '<option value="">Select category first</option>';
+                    return;
+                }
+
+                fetch('@Url.Action("Denominations", "Indent")?categoryId=' + encodeURIComponent(cat.value))
+                    .then(function (r) { return r.json(); })
+                    .then(function (items) {
+                        den.innerHTML = '<option value="">Select denomination</option>';
+                        var found = false;
+                        items.forEach(function (item) {
+                            var opt = document.createElement('option');
+                            opt.value = item.id;
+                            opt.textContent = item.text;
+                            opt.setAttribute('data-pps', item.piecesPerSheet);
+                            if (selectedId && String(item.id) === String(selectedId)) { opt.selected = true; found = true; }
+                            den.appendChild(opt);
+                        });
+                        if (selectedId && !found && selectedText) {
+                            var opt = document.createElement('option');
+                            opt.value = selectedId;
+                            opt.textContent = selectedText;
+                            opt.selected = true;
+                            den.appendChild(opt);
+                        }
+                        applyPps(row);
+                        updateTotal(row);
+                    });
+            }
+
+            function applyPps(row) {
+                var den = row.querySelector('.den');
+                var opt = den.options[den.selectedIndex];
+                if (opt && opt.getAttribute('data-pps')) {
+                    row.querySelector('.pps').value = opt.getAttribute('data-pps');
+                }
+            }
+
+            function bindRow(row) {
+                row.dataset.lastCat = row.querySelector('.cat').value || '';
+
+                row.querySelector('.cat').addEventListener('change', function () {
+                    if (hasCategoryConflict(this)) {
+                        this.value = row.dataset.lastCat || '';
+                        refreshCategoryLocks();
+                        showRuleMsg();
+                        return;
+                    }
+
+                    row.dataset.lastCat = this.value;
+                    row.querySelector('.pps').value = '0';
+                    loadDenominations(row, null, null);
+                    refreshCategoryLocks();
+                });
+                row.querySelector('.den').addEventListener('change', function () {
+                    applyPps(row);
+                    updateTotal(row);
+                });
+                row.querySelector('.sheets').addEventListener('input', function () { updateTotal(row); });
+                row.querySelector('.pieces').addEventListener('input', function () { updateTotal(row); });
+                row.querySelector('.remove-row').addEventListener('click', function () {
+                    if (body.querySelectorAll('.item-row').length > 1) {
+                        row.remove();
+                    } else {
+                        row.querySelector('.cat').value = '';
+                        row.querySelector('.den').innerHTML = '<option value="">Select category first</option>';
+                        row.querySelector('.sheets').value = '0';
+                        row.querySelector('.pieces').value = '0';
+                        row.querySelector('.pps').value = '0';
+                        updateTotal(row);
+                    }
+                    row.dataset.lastCat = row.querySelector('.cat').value || '';
+                    refreshCategoryLocks();
+                });
+            }
+
+            function addRow() {
+                var node = template.content.firstElementChild.cloneNode(true);
+                body.appendChild(node);
+                bindRow(node);
+                refreshCategoryLocks();
+                return node;
+            }
+
+            document.getElementById('addRow').addEventListener('click', function () {
+                var row = addRow();
+                row.querySelector('.cat').focus();
+            });
+
+            // Bind existing rows
+            Array.prototype.forEach.call(body.querySelectorAll('.item-row'), function (row) {
+                bindRow(row);
+                updateTotal(row);
+            });
+
+            // Ensure at least one row for a fresh indent
+            if (body.querySelectorAll('.item-row').length === 0) {
+                addRow();
+            }
+
+            refreshCategoryLocks();
+
+            // Zone -> office filter
+            zone.addEventListener('change', function () {
+                office.innerHTML = '<option value="">Loading…</option>';
+                fetch('@Url.Action("Offices", "Indent")?zoneId=' + encodeURIComponent(this.value || '0'))
+                    .then(function (r) { return r.json(); })
+                    .then(function (items) {
+                        office.innerHTML = '<option value="">Select office</option>';
+                        items.forEach(function (item) {
+                            var opt = document.createElement('option');
+                            opt.value = item.id;
+                            opt.textContent = item.text;
+                            office.appendChild(opt);
+                        });
+                    });
+            });
+    })();
+</script>

@@ -1,0 +1,327 @@
+@model SupplyBranchWeb.Models.ReportPageModel
+@using System.Globalization
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Indent & Supply Report";
+    ViewData["Subtitle"] = "Reports";
+
+    string reportType = ViewBag.ReportType as string ?? "indent-register";
+    int? categoryId = ViewBag.CategoryId as int?;
+    int? denominationId = ViewBag.DenominationId as int?;
+    int? officeId = ViewBag.OfficeId as int?;
+    int? statusId = ViewBag.StatusId as int?;
+    DateTime fromDate = ViewBag.FromDate is DateTime f ? f : new DateTime(DateTime.Today.Year, 1, 1);
+    DateTime toDate = ViewBag.ToDate is DateTime t ? t : DateTime.Today;
+    string transactionType = ViewBag.TransactionType as string ?? "All";
+    string financialYear = ViewBag.FinancialYear as string ?? string.Empty;
+
+    bool showOffice = ViewBag.ShowOffice is bool so && so;
+    bool showDates = ViewBag.ShowDates is bool sd && sd;
+    bool showStatus = ViewBag.ShowStatus is bool ss && ss;
+    bool showFinancialYear = ViewBag.ShowFinancialYear is bool sf && sf;
+    bool showDenomination = ViewBag.ShowDenomination is bool sdn && sdn;
+    bool showTransactionType = ViewBag.ShowTransactionType is bool st && st;
+
+    System.Data.DataTable categories = ViewBag.Categories as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable offices = ViewBag.Offices as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable denominations = ViewBag.Denominations as System.Data.DataTable ?? new System.Data.DataTable();
+
+    var definition = Model.Definition;
+    bool landscape = definition.Landscape;
+
+    var supplyReports = new[]
+    {
+        "office-wise-supply", "category-wise-supply", "supply-register",
+        "dispatch-register", "invoice-register", "index-register"
+    };
+
+    var indentReports = new[] { "indent-register", "pending-supplies", "office-wise-indent", "category-wise-indent" };
+    var stockReports = new[] { "current-stock", "stock-register" };
+    var returnReports = new[] { "sale-return-register" };
+
+    string Text(object? value) => value == null || value == DBNull.Value
+        ? string.Empty
+        : (Convert.ToString(value) ?? string.Empty).Trim();
+
+    string AlignClass(string align) => align switch
+    {
+        "right" => "num",
+        "center" => "ctr",
+        _ => ""
+    };
+
+    string Width(double value) => value.ToString("0.#####", CultureInfo.InvariantCulture) + "in";
+}
+
+<div class="card report-filter-card no-print">
+    <form method="get" asp-action="Index">
+        <div class="report-filters report-filters-top">
+            <div class="field report-type-field">
+                <label for="reportType">Report</label>
+                <select name="reportType" id="reportType">
+                    <optgroup label="Supply reports">
+                        @foreach (string type in supplyReports)
+                        {
+                            <option value="@type" selected="@(reportType == type)">@ReportBuilder.DisplayName(type)</option>
+                        }
+                    </optgroup>
+                    <optgroup label="Indent reports">
+                        @foreach (string type in indentReports)
+                        {
+                            <option value="@type" selected="@(reportType == type)">@ReportBuilder.DisplayName(type)</option>
+                        }
+                    </optgroup>
+                    <optgroup label="Stock reports">
+                        @foreach (string type in stockReports)
+                        {
+                            <option value="@type" selected="@(reportType == type)">@ReportBuilder.DisplayName(type)</option>
+                        }
+                    </optgroup>
+                    <optgroup label="Sale return reports">
+                        @foreach (string type in returnReports)
+                        {
+                            <option value="@type" selected="@(reportType == type)">@ReportBuilder.DisplayName(type)</option>
+                        }
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="categoryId">Category</label>
+                <select name="categoryId" id="categoryId">
+                    <option value="">All categories</option>
+                    @foreach (System.Data.DataRow c in categories.Rows)
+                    {
+                        <option value="@c["CategoryID"]" selected="@(categoryId.HasValue && Convert.ToInt32(c["CategoryID"]) == categoryId.Value)">@Text(c["Name"])</option>
+                    }
+                </select>
+            </div>
+
+            @if (showDenomination)
+            {
+                <div class="field">
+                    <label for="denominationId">Denomination</label>
+                    <select name="denominationId" id="denominationId">
+                        <option value="">All</option>
+                        @foreach (System.Data.DataRow d in denominations.Rows)
+                        {
+                            <option value="@d["DenominationID"]" selected="@(denominationId.HasValue && Convert.ToInt32(d["DenominationID"]) == denominationId.Value)">@Text(d["DisplayDenomination"])</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (showOffice)
+            {
+                <div class="field">
+                    <label for="officeId">Office</label>
+                    <select name="officeId" id="officeId">
+                        <option value="">All offices</option>
+                        @foreach (System.Data.DataRow o in offices.Rows)
+                        {
+                            <option value="@o["OfficeID"]" selected="@(officeId.HasValue && Convert.ToInt32(o["OfficeID"]) == officeId.Value)">@Text(o["OfficeName"])</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (showStatus)
+            {
+                <div class="field">
+                    <label for="statusId">Status</label>
+                    <select name="statusId" id="statusId">
+                        <option value="">All statuses</option>
+                        <option value="1" selected="@(statusId == 1)">Draft</option>
+                        <option value="2" selected="@(statusId == 2)">Approved</option>
+                        <option value="3" selected="@(statusId == 3)">Issued</option>
+                        <option value="4" selected="@(statusId == 4)">Cancelled</option>
+                    </select>
+                </div>
+            }
+
+            @if (showDates)
+            {
+                <div class="field">
+                    <label for="fromDate">From</label>
+                    <input type="date" name="fromDate" id="fromDate" value="@fromDate.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="field">
+                    <label for="toDate">To</label>
+                    <input type="date" name="toDate" id="toDate" value="@toDate.ToString("yyyy-MM-dd")" />
+                </div>
+            }
+
+            @if (showFinancialYear)
+            {
+                <div class="field">
+                    <label for="financialYear">Financial year</label>
+                    <input type="text" name="financialYear" id="financialYear" value="@financialYear" placeholder="e.g. 2025-2026" />
+                </div>
+            }
+
+            @if (showTransactionType)
+            {
+                <div class="field">
+                    <label for="transactionType">Stock type</label>
+                    <select name="transactionType" id="transactionType">
+                        <option value="All" selected="@(transactionType == "All")">All movements</option>
+                        <option value="IN" selected="@(transactionType == "IN")">Stock In</option>
+                        <option value="OUT" selected="@(transactionType == "OUT")">Stock Out</option>
+                    </select>
+                </div>
+            }
+
+            <div class="field" style="flex:0 0 auto;">
+                <button type="submit" class="btn btn-primary">Run report</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="report-toolbar no-print">
+    <div>
+        <strong>@ReportBuilder.DisplayName(reportType)</strong>
+        <span class="muted">@Model.TotalRecords.ToString("#,##0") row(s)</span>
+    </div>
+    <div class="page-actions">
+        <button type="button" class="btn btn-secondary" onclick="window.print()">Print</button>
+    </div>
+</div>
+
+<div class="report-doc-wrap">
+    <div class="report-doc @(landscape ? "landscape" : "")">
+        <div class="report-doc-head">
+            <h1>@definition.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(definition.Subtitle))
+            {
+                <div class="report-doc-sub">@definition.Subtitle</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(definition.Summary))
+            {
+                <div class="report-doc-summary">@definition.Summary</div>
+            }
+            <div class="report-doc-meta">@Model.FilterSummary</div>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="report-doc-empty">@Model.EmptyMessage</div>
+        }
+        else
+        {
+            <table class="report-doc-table">
+                <colgroup>
+                    @foreach (var column in definition.Columns)
+                    {
+                        <col style="width:@Width(column.Width)" />
+                    }
+                </colgroup>
+                <thead>
+                    <tr>
+                        @foreach (var column in definition.Columns)
+                        {
+                            <th class="@AlignClass(column.Align)">@column.Header</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        if (row.Kind == "group")
+                        {
+                            <tr class="group level-@row.Level">
+                                <td colspan="@definition.Columns.Count">
+                                    <span class="g-label">@row.Label:</span>
+                                    <span class="g-value">@row.Value</span>
+                                </td>
+                            </tr>
+                        }
+                        else if (row.Kind == "category")
+                        {
+                            <tr class="group category">
+                                <td colspan="@row.Span">@row.Value</td>
+                            </tr>
+                        }
+                        else if (row.Kind == "total" && row.Total != null)
+                        {
+                            <tr class="total">
+                                <td colspan="@row.Total.LabelSpan">@row.Total.Label</td>
+                                @foreach (string value in row.Total.Values)
+                                {
+                                    <td class="num">@value</td>
+                                }
+                                @if (row.Total.TailSpan > 0)
+                                {
+                                    <td colspan="@row.Total.TailSpan"></td>
+                                }
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr>
+                                @for (int i = 0; i < row.Cells.Count && i < definition.Columns.Count; i++)
+                                {
+                                    <td class="@AlignClass(definition.Columns[i].Align)">@row.Cells[i]</td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@if (landscape)
+{
+    <style>
+        @@media print {
+            @@page {
+                size: A4 landscape;
+                margin: 0.25in;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var docs = document.querySelectorAll('.report-doc');
+            function fitDocs() {
+                docs.forEach(function (doc) {
+                    doc.style.zoom = '';
+                    var wrap = doc.parentElement;
+                    if (!wrap) return;
+                    var available = wrap.clientWidth - 6;
+                    var natural = doc.offsetWidth;
+                    if (natural > available && available > 0) {
+                        doc.style.zoom = (available / natural).toFixed(3);
+                    }
+                });
+            }
+            window.addEventListener('resize', fitDocs);
+            fitDocs();
+
+            var category = document.getElementById('categoryId');
+            var denomination = document.getElementById('denominationId');
+            if (!category || !denomination) return;
+
+            category.addEventListener('change', function () {
+                denomination.innerHTML = '<option value="">Loading…</option>';
+
+                fetch('@Url.Action("Denominations", "Reports")?categoryId=' + encodeURIComponent(this.value || '0'))
+                    .then(function (r) { return r.json(); })
+                    .then(function (items) {
+                        denomination.innerHTML = '<option value="">All</option>';
+                        items.forEach(function (item) {
+                            var opt = document.createElement('option');
+                            opt.value = item.id;
+                            opt.textContent = item.text;
+                            denomination.appendChild(opt);
+                        });
+                    });
+            });
+        })();
+    </script>
+}

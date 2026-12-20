@@ -1,0 +1,78 @@
+@model SupplyBranchWeb.Models.SupplyDocumentPage
+@using SupplyBranchWeb.Helpers
+@{
+    System.Data.DataRow h = Model.Header;
+    List<System.Data.DataRow> lines = Model.Lines;
+    string packing = DocumentPrintFormat.PackingText(h);
+}
+<div class="rdlc-page">
+    <div class="abs bold ctr" style="top:0;left:0.25521in;width:7.32227in;height:1.40452in;font-size:11pt;">
+        <div>PAKISTAN POST</div>
+        <div>OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+        <div>ST-3, SECTOR-26,G.P.O. COMPOUND</div>
+        <div>KORANGI INDUSTRAIL AREA KARACHI.</div>
+        <div style="height:0.30in;"></div>
+        <div style="font-size:20pt;">DESPATCH MEMO</div>
+    </div>
+
+    <div class="abs" style="top:2.10006in;left:0.47208in;width:2.11584in;height:0.29688in;font-size:11pt;">
+        No.CCS @DocumentPrintFormat.Text(h["FileNo"])Genl/26-27
+    </div>
+
+    <div class="abs num" style="top:2.11395in;left:5.34831in;width:2.22917in;height:0.29688in;font-size:11pt;">
+        Dated:&nbsp; <span class="bold">@DocumentPrintFormat.ReportDate(h["SupplyDate"])</span>
+    </div>
+
+    <div class="abs" style="top:2.43861in;left:0.48833in;width:7.08915in;height:0.25in;">
+        Subject: <span class="bold und">SUPPLY OF POSTAL STAMPS (PUBLIC &amp; SERVICE POSTAGE STAMPS AND STATIONERY</span>
+    </div>
+
+    <div class="abs" style="top:2.80208in;left:0.48833in;width:7.08915in;height:0.25in;font-size:11pt;">
+        Reference: Your office indent No @DocumentPrintFormat.Text(h["IndentNo"])
+        Dated @DocumentPrintFormat.ReportDate(h["IndentDate"])
+    </div>
+
+    <div class="abs" style="top:3.12153in;left:0.55083in;width:7.02665in;height:0.74181in;font-size:11pt;">
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        The following Postal Stamps (Public &amp; Service Postage Stamps and Stationery) have been despatched
+        to your office under this office despatch Note @DocumentPrintFormat.Text(h["SupplyNo"]) through
+        @DocumentPrintFormat.Text(h["DispatchMode"]) in @packing on @DocumentPrintFormat.ReportDate(h["SupplyDate"])
+    </div>
+
+    <div style="position:absolute;top:4.10292in;left:0.39001in;width:7.18747in;">
+        <table style="width:7.18747in;">
+            <colgroup>
+                <col style="width:0.65625in" />
+                <col style="width:2.7754in" />
+                <col style="width:0.64583in" />
+                <col style="width:1.91603in" />
+                <col style="width:1.19396in" />
+            </colgroup>
+            <tbody>
+                <tr style="height:0.54167in;">
+                    <td class="ctr bold" style="font-size:11pt;">S.No</td>
+                    <td class="ctr bold" style="font-size:11pt;">Description</td>
+                    <td class="ctr bold" style="font-size:11pt;">Set</td>
+                    <td class="ctr bold" style="font-size:11pt;">Quantity in Sheets</td>
+                    <td class="ctr bold" style="font-size:11pt;">Quantity in Pieces</td>
+                </tr>
+                @{ int rowNo = 0; }
+                @foreach (System.Data.DataRow line in lines)
+                {
+                    rowNo++;
+                    <tr style="height:0.25in;">
+                        <td class="ctr">@rowNo</td>
+                        <td>@DocumentPrintFormat.Description(line)</td>
+                        <td class="ctr">@DocumentPrintFormat.Int(line["PiecesPerSheet"])</td>
+                        <td class="num">@DocumentPrintFormat.Int(line["SupplySheets"])</td>
+                        <td class="num">@DocumentPrintFormat.Int(line["SupplyPieces"])</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="abs" style="top:5.94333in;left:4.4629in;width:3.11458in;height:0.25in;font-size:11pt;">For CHIEF CONTROLLER OF STAMPS</div>
+
+    <div class="abs" style="top:6.46021in;left:0.55083in;width:5.83269in;height:0.25in;font-size:11pt;">@DocumentPrintFormat.Text(h["OfficeName"])</div>
+</div>

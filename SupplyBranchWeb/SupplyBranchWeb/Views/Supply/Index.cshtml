@@ -1,0 +1,116 @@
+@model System.Data.DataTable
+@inject SupplyBranchWeb.Services.PermissionService Permissions
+@{
+    ViewData["Title"] = "Supply Search";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    System.Data.DataTable offices = ViewBag.Offices as System.Data.DataTable ?? new System.Data.DataTable();
+    int? officeId = ViewBag.OfficeId as int?;
+    DateTime? fromDate = ViewBag.FromDate as DateTime?;
+    DateTime? toDate = ViewBag.ToDate as DateTime?;
+    int filterType = ViewBag.FilterType is int ft ? ft : 0;
+    string indentNo = ViewBag.IndentNo as string ?? string.Empty;
+
+    bool canSupply = Permissions.Can("SupplySearch");
+    bool canDrafts = Permissions.Can("DraftSearch");
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <form method="get" asp-action="Index" class="toolbar" style="padding:2px;">
+        <div class="field">
+            <label for="officeId">Office</label>
+            <select name="officeId" id="officeId">
+                <option value="">All offices</option>
+                @foreach (System.Data.DataRow office in offices.Rows)
+                {
+                    <option value="@office["OfficeID"]" selected="@(officeId.HasValue && Convert.ToInt32(office["OfficeID"]) == officeId.Value)">@office["OfficeName"]</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="fromDate">From</label>
+            <input type="date" name="fromDate" id="fromDate" value="@(fromDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="field">
+            <label for="toDate">To</label>
+            <input type="date" name="toDate" id="toDate" value="@(toDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="field">
+            <label for="filterType">Show</label>
+            <select name="filterType" id="filterType">
+                <option value="0" selected="@(filterType == 0)">Pending only</option>
+                <option value="1" selected="@(filterType == 1)">Completed only</option>
+                <option value="2" selected="@(filterType == 2)">All indents</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="indentNo">Indent No</label>
+            <input type="text" name="indentNo" id="indentNo" value="@indentNo" placeholder="Search indent no…" />
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <a class="btn btn-secondary" asp-action="Index">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Indents</h2>
+            <p>@Model.Rows.Count indent(s)</p>
+        </div>
+        @if (canDrafts)
+        {
+            <a class="btn btn-secondary" asp-action="Drafts">View draft supplies</a>
+        }
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No indents found</strong>Try changing the filters.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Indent No</th>
+                        <th>Date</th>
+                        <th>Office</th>
+                        <th class="num">Items</th>
+                        <th class="num">Remaining</th>
+                        <th>Status</th>
+                        <th style="width:190px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        int remaining = Convert.ToInt32(row["RemainingItems"]);
+                        <tr>
+                            <td><strong>@row["IndentNo"]</strong></td>
+                            <td class="nowrap">@Convert.ToDateTime(row["IndentDate"]).ToString("dd-MM-yyyy")</td>
+                            <td>@row["OfficeName"]</td>
+                            <td class="num">@row["TotalItems"]</td>
+                            <td class="num">@remaining</td>
+                            <td><span class="badge @(remaining > 0 ? "badge-open" : "badge-closed")">@row["StatusName"]</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-secondary btn-sm" asp-controller="Indent" asp-action="Details" asp-route-id="@row["IndentID"]">View</a>
+                                    @if (canSupply && remaining > 0)
+                                    {
+                                        <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-indentId="@row["IndentID"]">Make supply</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

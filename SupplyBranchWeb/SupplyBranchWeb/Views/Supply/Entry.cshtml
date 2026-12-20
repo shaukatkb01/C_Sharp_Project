@@ -1,0 +1,420 @@
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = ViewBag.IsExisting is bool ex && ex ? "Edit Supply" : "New Supply";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    bool isExisting = ViewBag.IsExisting is bool b && b;
+    int supplyId = ViewBag.SupplyId is int sid ? sid : 0;
+    System.Data.DataRow header = (System.Data.DataRow)ViewBag.Header;
+    System.Data.DataRow? draft = ViewBag.DraftHeader as System.Data.DataRow;
+    System.Data.DataTable items = ViewBag.Items as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable savedStock = ViewBag.Stock as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable supplyTypes = ViewBag.SupplyTypes as System.Data.DataTable ?? new System.Data.DataTable();
+    string[] dispatchModes = ViewBag.DispatchModes as string[] ?? Array.Empty<string>();
+    string[] packingTypes = ViewBag.PackingTypes as string[] ?? Array.Empty<string>();
+    SupplyNumberInfo? info = ViewBag.SupplyInfo as SupplyNumberInfo;
+
+    string supplyNo = draft != null ? Convert.ToString(draft["SupplyNo"]) ?? string.Empty
+                                     : (info?.SupplyNo ?? string.Empty);
+    string supplyDate = draft != null ? Convert.ToDateTime(draft["SupplyDate"]).ToString("yyyy-MM-dd")
+                                      : DateTime.Today.ToString("yyyy-MM-dd");
+    int supplyTypeId = draft != null ? Convert.ToInt32(draft["SupplyType"]) : 0;
+    string dispatchMode = draft != null ? Convert.ToString(draft["DispatchMode"]) ?? string.Empty : string.Empty;
+    string packingType = draft != null ? Convert.ToString(draft["PackingType"]) ?? string.Empty : string.Empty;
+    string otherPacking = draft != null ? Convert.ToString(draft["OtherPackingType"]) ?? string.Empty : string.Empty;
+    int packingQty = draft != null ? Convert.ToInt32(draft["PackingQty"]) : 0;
+    string remarks = draft != null ? Convert.ToString(draft["Remarks"]) ?? string.Empty : string.Empty;
+    string supplyStatus = draft != null ? Convert.ToString(draft["SupplyStatus"]) ?? string.Empty : "Draft";
+
+    // Desktop frmSupply picks the supply type automatically: "Public Postage Stamps &amp; Stationery"
+    // (1003) normally, or "Service" (2) when a category-2 item is present.
+    if (!isExisting && supplyTypeId == 0)
+    {
+        bool hasServiceCategory = false;
+        foreach (System.Data.DataRow r in items.Rows)
+        {
+            if (Convert.ToInt32(r["CategoryID"]) == 2) { hasServiceCategory = true; break; }
+        }
+
+        int preferredType = hasServiceCategory ? 2 : 1003;
+        foreach (System.Data.DataRow t in supplyTypes.Rows)
+        {
+            if (Convert.ToInt32(t["SupplyTypeID"]) == preferredType)
+            {
+                supplyTypeId = preferredType;
+                break;
+            }
+        }
+    }
+}
+
+@functions {
+    static int GetInt(System.Data.DataRow row, string column)
+    {
+        return row.Table.Columns.Contains(column) && row[column] != DBNull.Value
+            ? Convert.ToInt32(row[column])
+            : 0;
+    }
+
+    static string GetStr(System.Data.DataRow row, string column)
+    {
+        return row.Table.Columns.Contains(column) && row[column] != DBNull.Value
+            ? Convert.ToString(row[column]) ?? string.Empty
+            : string.Empty;
+    }
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>@(isExisting ? "Supply " + supplyNo : "New supply")</h2>
+            <p>Indent @header["IndentNo"] · @header["OfficeName"] · @Convert.ToDateTime(header["IndentDate"]).ToString("dd-MM-yyyy")</p>
+        </div>
+        <div class="table-actions">
+            <span class="badge @(supplyStatus == "Approved" ? "badge-approved" : supplyStatus == "Issued" ? "badge-issued" : "badge-draft")">@supplyStatus</span>
+            <a class="btn btn-secondary" asp-action="@(isExisting ? "Details" : "Index")" asp-route-id="@(isExisting ? supplyId : (object?)null)">Back</a>
+        </div>
+    </div>
+</div>
+
+<form method="post" asp-action="SaveDraft" id="supplyForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="indentId" value="@header["IndentID"]" />
+    <input type="hidden" name="supplyId" value="@supplyId" />
+
+    <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+            <div>
+                <h2>Supply header</h2>
+                <p>Supply number is generated automatically.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label>Supply No</label>
+                <input type="text" value="@supplyNo" readonly />
+            </div>
+            <div class="field">
+                <label for="supplyDate">Supply date <span class="req">*</span></label>
+                <input type="date" name="supplyDate" id="supplyDate" value="@supplyDate" required />
+            </div>
+            <div class="field">
+                <label for="supplyTypeId">Supply type <span class="req">*</span></label>
+                <select name="supplyTypeId" id="supplyTypeId" required>
+                    <option value="">Select type</option>
+                    @foreach (System.Data.DataRow type in supplyTypes.Rows)
+                    {
+                        <option value="@type["SupplyTypeID"]" selected="@(supplyTypeId > 0 && Convert.ToInt32(type["SupplyTypeID"]) == supplyTypeId)">@type["SupplyTypeName"]</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="dispatchMode">Dispatch mode <span class="req">*</span></label>
+                <select name="dispatchMode" id="dispatchMode" required>
+                    <option value="">Select mode</option>
+                    @foreach (string mode in dispatchModes)
+                    {
+                        <option value="@mode" selected="@(string.Equals(mode, dispatchMode, StringComparison.OrdinalIgnoreCase))">@mode</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="packingType">Packing type <span class="req">*</span></label>
+                <select name="packingType" id="packingType" required>
+                    <option value="">Select packing</option>
+                    @foreach (string packing in packingTypes)
+                    {
+                        <option value="@packing" selected="@(string.Equals(packing, packingType, StringComparison.OrdinalIgnoreCase))">@packing</option>
+                    }
+                </select>
+            </div>
+            <div class="field" id="otherPackingField" style="display:none;">
+                <label for="otherPackingType">Other packing type</label>
+                <input type="text" name="otherPackingType" id="otherPackingType" value="@otherPacking" maxlength="100" />
+            </div>
+            <div class="field">
+                <label for="packingQty">Packing qty</label>
+                <input type="number" name="packingQty" id="packingQty" min="0" step="1" value="@packingQty" />
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+                <label for="remarks">Remarks</label>
+                <input type="text" name="remarks" id="remarks" value="@remarks" maxlength="250" />
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+            <div>
+                <h2>Supply items &amp; stock entry</h2>
+                <p>Enter supply quantities in sheets / pieces. Stock entry fills automatically (Sheet = supply sheets, Stamp = loose pieces); adjust only if needed.</p>
+            </div>
+        </div>
+
+        @if (items.Rows.Count == 0)
+        {
+            <div class="empty-state"><strong>No pending items</strong>This indent has nothing left to supply.</div>
+        }
+        else
+        {
+            <div id="stockBalanceBar" class="stock-balance-bar" style="display:none;">
+                <span class="stock-balance-head" id="sbTitle">Stock balance</span>
+                <span class="stock-balance-item"><span>Box</span><strong id="sbBox">0</strong></span>
+                <span class="stock-balance-item"><span>Packet</span><strong id="sbPacket">0</strong></span>
+                <span class="stock-balance-item"><span>Sheet</span><strong id="sbSheet">0</strong></span>
+                <span class="stock-balance-item"><span>Stamp</span><strong id="sbStamp">0</strong></span>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data" id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Denom.</th>
+                            <th class="num">Pcs/Sheet</th>
+                            <th class="num">Indent sheets</th>
+                            <th class="num">Indent loose</th>
+                            <th class="num">Indent total</th>
+                            <th class="num">Pending</th>
+                            <th class="num">Balance</th>
+                            <th class="num" style="min-width:90px;">Supply sheets</th>
+                            <th class="num" style="min-width:90px;">Supply pieces</th>
+                            <th class="num">Supply total</th>
+                            <th class="case-col" style="min-width:90px;">Case from</th>
+                            <th class="case-col" style="min-width:90px;">Case to</th>
+                            <th class="case-col" style="min-width:90px;">Case code</th>
+                            <th style="min-width:90px;">Ledger folio</th>
+                            <th class="num" style="min-width:80px;">Box</th>
+                            <th class="num" style="min-width:80px;">Packet</th>
+                            <th class="num" style="min-width:80px;">Sheet</th>
+                            <th class="num" style="min-width:80px;">Stamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody">
+                        @foreach (System.Data.DataRow row in items.Rows)
+                        {
+                            int detailId = GetInt(row, "DetailID");
+                            int categoryId = GetInt(row, "CategoryID");
+                            int denominationId = GetInt(row, "DenominationID");
+                            int pps = GetInt(row, "PiecesPerSheet");
+                            int indentSheets = GetInt(row, "IndentSheets");
+                            int indentLoose = GetInt(row, "IndentLoosePieces");
+                            int indentTotal = GetInt(row, "IndentTotalPieces");
+                            int pending = isExisting ? GetInt(row, "OriginalPendingPieces") : GetInt(row, "RemainingTotalPieces");
+                            int balance = isExisting ? GetInt(row, "RemainingPieces") : GetInt(row, "RemainingTotalPieces");
+                            int supplySheets = GetInt(row, "SupplySheets");
+                            int supplyPieces = GetInt(row, "SupplyPieces");
+                            string ledger = GetStr(row, "LedgerFolio");
+                            string caseFrom = GetStr(row, "CaseNoFrom");
+                            string caseTo = GetStr(row, "CaseNoTo");
+                            string caseCode = GetStr(row, "CaseCode");
+
+                            int savedBox = 0, savedPacket = 0, savedSheet = 0, savedStamp = 0;
+                            foreach (System.Data.DataRow sr in savedStock.Rows)
+                            {
+                                if (Convert.ToInt32(sr["CategoryID"]) == categoryId &&
+                                    Convert.ToInt32(sr["DenominationID"]) == denominationId)
+                                {
+                                    savedBox += Convert.ToInt32(sr["BoxQty"]);
+                                    savedPacket += Convert.ToInt32(sr["PacketQty"]);
+                                    savedSheet += Convert.ToInt32(sr["SheetQty"]);
+                                    savedStamp += Convert.ToInt32(sr["StampQty"]);
+                                }
+                            }
+
+                            <tr class="item-row" data-category-id="@categoryId" data-denomination-id="@denominationId" data-label="@(Convert.ToString(row["CategoryName"]))@(DocumentPrintFormat.HasDenomination(row["Denomination"]) ? " · " + DocumentPrintFormat.DenominationText(row["Denomination"]) : string.Empty)">
+                                <td>
+                                    @row["CategoryName"]
+                                    <input type="hidden" name="detailId" value="@detailId" />
+                                    <input type="hidden" name="categoryId" value="@categoryId" />
+                                    <input type="hidden" name="denominationId" value="@denominationId" />
+                                    <input type="hidden" name="piecesPerSheet" value="@pps" />
+                                    <input type="hidden" name="allowedPieces" value="@pending" />
+                                </td>
+                                <td>@DocumentPrintFormat.DenominationText(row["Denomination"])</td>
+                                <td class="num">@pps</td>
+                                <td class="num">@indentSheets</td>
+                                <td class="num">@indentLoose</td>
+                                <td class="num">@indentTotal</td>
+                                <td class="num">@pending</td>
+                                <td class="num balance-cell">@balance</td>
+                                <td><input type="number" name="supplySheets" class="sheets" min="0" step="1" value="@supplySheets" /></td>
+                                <td><input type="number" name="supplyPieces" class="pieces" min="0" step="1" value="@supplyPieces" /></td>
+                                <td class="num total-cell">@((supplySheets * pps) + supplyPieces)</td>
+                                <td class="case-col"><input type="text" name="caseNoFrom" value="@caseFrom" maxlength="30" /></td>
+                                <td class="case-col"><input type="text" name="caseNoTo" value="@caseTo" maxlength="30" /></td>
+                                <td class="case-col"><input type="text" name="caseCode" value="@caseCode" maxlength="30" /></td>
+                                <td><input type="text" name="ledgerFolio" value="@ledger" maxlength="30" /></td>
+                                <td><input type="number" name="stockBox" class="stock stock-box" min="0" step="1" value="@savedBox" /></td>
+                                <td><input type="number" name="stockPacket" class="stock stock-packet" min="0" step="1" value="@savedPacket" /></td>
+                                <td><input type="number" name="stockSheet" class="stock stock-sheet" min="0" step="1" value="@savedSheet" /></td>
+                                <td><input type="number" name="stockStamp" class="stock stock-stamp" min="0" step="1" value="@savedStamp" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (isExisting && ViewBag.Stock is System.Data.DataTable stockTable && stockTable.Rows.Count > 0)
+            {
+                <div style="margin-top:14px;">
+                    <h3 style="font-size:13px;margin-bottom:8px;" class="muted">Saved stock entry for this supply</h3>
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Denomination</th>
+                                    <th class="num">Box</th>
+                                    <th class="num">Packet</th>
+                                    <th class="num">Sheet</th>
+                                    <th class="num">Stamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (System.Data.DataRow s in stockTable.Rows)
+                                {
+                                    <tr>
+                                        <td>@s["Category"]</td>
+                                        <td>@DocumentPrintFormat.DenominationText(s["Denomination"])</td>
+                                        <td class="num">@s["BoxQty"]</td>
+                                        <td class="num">@s["PacketQty"]</td>
+                                        <td class="num">@s["SheetQty"]</td>
+                                        <td class="num">@s["StampQty"]</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="form-actions sticky-actions">
+        <button type="submit" class="btn btn-primary">Save draft</button>
+        <a class="btn btn-secondary" asp-action="@(isExisting ? "Details" : "Index")" asp-route-id="@(isExisting ? supplyId : (object?)null)">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            var packing = document.getElementById('packingType');
+            var otherField = document.getElementById('otherPackingField');
+            var body = document.getElementById('itemsBody');
+
+            function refreshPacking() {
+                var isCase = (packing.value || '').toLowerCase() === 'case';
+                var isOther = (packing.value || '').toLowerCase() === 'other';
+
+                document.querySelectorAll('.case-col').forEach(function (cell) {
+                    cell.style.display = isCase ? '' : 'none';
+                });
+                otherField.style.display = isOther ? '' : 'none';
+            }
+
+            function updateRow(row) {
+                var sheets = parseInt(row.querySelector('.sheets').value || '0', 10) || 0;
+                var pieces = parseInt(row.querySelector('.pieces').value || '0', 10) || 0;
+                var pps = parseInt(row.querySelector('input[name="piecesPerSheet"]').value || '0', 10) || 0;
+                row.querySelector('.total-cell').textContent = (sheets * pps) + pieces;
+            }
+
+            // Auto stock entry: supply sheets -> stock sheet, loose pieces -> stock stamp.
+            // Box / packet are reset just like the desktop frmSupply SyncStockEntryRow.
+            function syncStock(row) {
+                var sheets = parseInt(row.querySelector('.sheets').value || '0', 10) || 0;
+                var pieces = parseInt(row.querySelector('.pieces').value || '0', 10) || 0;
+                var box = row.querySelector('.stock-box');
+                var packet = row.querySelector('.stock-packet');
+                var sheet = row.querySelector('.stock-sheet');
+                var stamp = row.querySelector('.stock-stamp');
+                if (box) box.value = '0';
+                if (packet) packet.value = '0';
+                if (sheet) sheet.value = sheets;
+                if (stamp) stamp.value = pieces;
+            }
+
+            // ---- Live stock balance for the hovered / focused item ----
+            var stockBar = document.getElementById('stockBalanceBar');
+            var sbTitle = document.getElementById('sbTitle');
+            var sbFields = {
+                box: document.getElementById('sbBox'),
+                packet: document.getElementById('sbPacket'),
+                sheet: document.getElementById('sbSheet'),
+                stamp: document.getElementById('sbStamp')
+            };
+            var stockRequest = 0;
+            var stockKey = '';
+
+            function setStockValues(values) {
+                if (!stockBar) return;
+                sbFields.box.textContent = values.box;
+                sbFields.packet.textContent = values.packet;
+                sbFields.sheet.textContent = values.sheet;
+                sbFields.stamp.textContent = values.stamp;
+            }
+
+            function loadStock(row) {
+                if (!stockBar || !row) return;
+
+                var categoryId = row.getAttribute('data-category-id');
+                var denominationId = row.getAttribute('data-denomination-id');
+                if (!categoryId || !denominationId) return;
+
+                stockBar.style.display = 'flex';
+                sbTitle.textContent = 'Stock balance \u2014 ' + (row.getAttribute('data-label') || 'item');
+
+                var key = categoryId + ':' + denominationId;
+                if (key === stockKey) return;
+
+                stockKey = key;
+                var seq = ++stockRequest;
+                setStockValues({ box: '\u2026', packet: '\u2026', sheet: '\u2026', stamp: '\u2026' });
+
+                fetch('/Supply/StockBalance?categoryId=' + encodeURIComponent(categoryId) +
+                      '&denominationId=' + encodeURIComponent(denominationId),
+                      { credentials: 'same-origin' })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.json();
+                    })
+                    .then(function (d) {
+                        if (seq !== stockRequest) return;
+                        setStockValues({ box: d.box, packet: d.packet, sheet: d.sheet, stamp: d.stamp });
+                    })
+                    .catch(function () {
+                        if (seq !== stockRequest) return;
+                        setStockValues({ box: '\u2014', packet: '\u2014', sheet: '\u2014', stamp: '\u2014' });
+                    });
+            }
+
+            if (body) {
+                body.addEventListener('mouseover', function (e) {
+                    var row = e.target.closest ? e.target.closest('.item-row') : null;
+                    if (row) loadStock(row);
+                });
+                body.addEventListener('focusin', function (e) {
+                    var row = e.target.closest ? e.target.closest('.item-row') : null;
+                    if (row) loadStock(row);
+                });
+                body.addEventListener('mouseleave', function () {
+                    if (stockBar && !body.contains(document.activeElement))
+                        stockBar.style.display = 'none';
+                });
+            }
+
+            packing.addEventListener('change', refreshPacking);
+
+            Array.prototype.forEach.call(body.querySelectorAll('.item-row'), function (row) {
+                row.querySelector('.sheets').addEventListener('input', function () { updateRow(row); syncStock(row); });
+                row.querySelector('.pieces').addEventListener('input', function () { updateRow(row); syncStock(row); });
+                updateRow(row);
+            });
+
+            refreshPacking();
+        })();
+    </script>
+}

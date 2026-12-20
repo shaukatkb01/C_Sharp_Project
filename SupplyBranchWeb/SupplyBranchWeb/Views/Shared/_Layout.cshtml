@@ -1,0 +1,154 @@
+﻿@using SupplyBranchWeb.Services
+@inject PermissionService Permissions
+@{
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+    string displayName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
+    string userName = User.Identity?.Name ?? string.Empty;
+    string initials = string.IsNullOrWhiteSpace(displayName) ? "U" : displayName.Trim().Substring(0, 1).ToUpperInvariant();
+
+    bool IsActive(NavItem item)
+    {
+        if (!string.Equals(item.Controller, currentController, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (string.Equals(item.Controller, "Stock", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return string.Equals(item.Action, currentAction, StringComparison.OrdinalIgnoreCase);
+    }
+
+    string IconPath(string key) => NavCatalog.Icons.TryGetValue(key, out string? path) ? path : NavCatalog.Icons["dot"];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Supply Branch</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('sb-theme') || 'dark';
+                if (theme === 'light') document.documentElement.classList.add('theme-light-pending');
+                if (localStorage.getItem('sb-sidebar') === 'collapsed') document.documentElement.classList.add('sidebar-collapsed-pending');
+            } catch (e) { }
+        })();
+    </script>
+</head>
+<body>
+    <div class="app-shell" id="appShell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index" title="Dashboard">
+                <span class="brand-logo">
+                    <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><path d="M3.3 7l8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-title">Supply Branch</span>
+                    <span class="brand-sub">Management System</span>
+                </span>
+            </a>
+
+            <div class="sidebar-scroll">
+                <div class="nav-search">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                    <input type="text" id="navSearch" placeholder="Search menu (Ctrl+K)" autocomplete="off" />
+                </div>
+
+                @foreach (NavSection section in NavCatalog.Sections)
+                {
+                    List<NavItem> visible = section.Items
+                        .Where(item => (!item.AdminOnly || Permissions.IsAdmin) && Permissions.Can(item.Code))
+                        .ToList();
+
+                    if (visible.Count == 0)
+                        continue;
+
+                    <div class="nav-section" data-nav-section>
+                        <div class="nav-section-title">@(section.Title)</div>
+                        @foreach (NavItem item in visible)
+                        {
+                            <a class="nav-item @(IsActive(item) ? "active" : "")"
+                               asp-controller="@item.Controller"
+                               asp-action="@item.Action"
+                               data-nav-text="@item.Text.ToLowerInvariant()"
+                               title="@item.Text">
+                                <span class="nav-icon">
+                                    <svg viewBox="0 0 24 24"><path d="@IconPath(item.Icon)" /></svg>
+                                </span>
+                                <span class="nav-text">@item.Text</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="sidebar-foot">
+                <span class="avatar">@initials</span>
+                <span class="sidebar-foot-text">
+                    <span class="muted" style="display:block;font-size:10.5px;">Signed in as</span>
+                    <strong style="color:var(--text);font-size:12.5px;">@displayName</strong>
+                </span>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <button type="button" class="icon-btn" id="sidebarToggle" title="Collapse sidebar (Ctrl+B)">
+                    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+                </button>
+
+                <div class="page-heading">
+                    <h1>@(ViewData["Title"] ?? "Dashboard")</h1>
+                    <p>@(ViewData["Subtitle"] ?? "Supply Branch Management System")</p>
+                </div>
+
+                <div class="topbar-right">
+                    <button type="button" class="icon-btn" id="themeToggle" title="Toggle theme">
+                        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+                    </button>
+
+                    <div class="user-chip">
+                        <span class="avatar" style="width:28px;height:28px;flex-basis:28px;font-size:12px;">@initials</span>
+                        <span class="user-meta">
+                            <strong style="display:block;font-size:12.5px;">@displayName</strong>
+                            <small>@userName</small>
+                        </span>
+                    </div>
+
+                    <form method="post" asp-controller="Account" asp-action="Logout" class="mb-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="icon-btn" title="Sign out">
+                            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="page">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="toast success" data-toast>@TempData["Success"]</div>
+                }
+                @if (TempData["Warning"] != null)
+                {
+                    <div class="toast warning" data-toast>@TempData["Warning"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="toast danger" data-toast>@TempData["Error"]</div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

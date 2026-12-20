@@ -1,0 +1,119 @@
+@model System.Data.DataTable
+@inject SupplyBranchWeb.Services.PermissionService Permissions
+@{
+    ViewData["Title"] = "Draft Supply";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    System.Data.DataTable offices = ViewBag.Offices as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable statuses = ViewBag.Statuses as System.Data.DataTable ?? new System.Data.DataTable();
+    int? officeId = ViewBag.OfficeId as int?;
+    int statusId = ViewBag.StatusId is int s ? s : 0;
+    DateTime? fromDate = ViewBag.FromDate as DateTime?;
+    DateTime? toDate = ViewBag.ToDate as DateTime?;
+    string supplyNo = ViewBag.SupplyNo as string ?? string.Empty;
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <form method="get" asp-action="Drafts" class="toolbar" style="padding:2px;">
+        <div class="field">
+            <label for="officeId">Office</label>
+            <select name="officeId" id="officeId">
+                <option value="">All offices</option>
+                @foreach (System.Data.DataRow office in offices.Rows)
+                {
+                    <option value="@office["OfficeID"]" selected="@(officeId.HasValue && Convert.ToInt32(office["OfficeID"]) == officeId.Value)">@office["OfficeName"]</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="statusId">Status</label>
+            <select name="statusId" id="statusId">
+                @foreach (System.Data.DataRow status in statuses.Rows)
+                {
+                    <option value="@status["StatusID"]" selected="@(Convert.ToInt32(status["StatusID"]) == statusId)">@status["StatusName"]</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="fromDate">From</label>
+            <input type="date" name="fromDate" id="fromDate" value="@(fromDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="field">
+            <label for="toDate">To</label>
+            <input type="date" name="toDate" id="toDate" value="@(toDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="field">
+            <label for="supplyNo">Supply No</label>
+            <input type="text" name="supplyNo" id="supplyNo" value="@supplyNo" placeholder="Search supply no…" />
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <a class="btn btn-secondary" asp-action="Drafts">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Supplies</h2>
+            <p>@Model.Rows.Count supply record(s)</p>
+        </div>
+        <a class="btn btn-secondary" asp-action="Index">Back to indent search</a>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No supplies found</strong>Adjust the filters to see draft supplies.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Supply No</th>
+                        <th>Invoice No</th>
+                        <th>Date</th>
+                        <th>Office</th>
+                        <th>Status</th>
+                        <th style="width:170px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        string status = Convert.ToString(row["StatusName"]) ?? string.Empty;
+                        string badge = status switch
+                        {
+                            "Draft" => "badge-draft",
+                            "Approved" => "badge-approved",
+                            "Issued" => "badge-issued",
+                            "Cancelled" => "badge-cancelled",
+                            _ => "badge-open"
+                        };
+                        bool editable = status == "Draft" || status == "Approved";
+                        <tr>
+                            <td><strong>@row["SupplyNo"]</strong></td>
+                            <td class="muted">@row["InvoiceNo"]</td>
+                            <td class="nowrap">@Convert.ToDateTime(row["SupplyDate"]).ToString("dd-MM-yyyy")</td>
+                            <td>@row["OfficeName"]</td>
+                            <td><span class="badge @badge">@status</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-secondary btn-sm" asp-action="Details" asp-route-id="@row["SupplyID"]">View</a>
+                                    @if (editable)
+                                    {
+                                        <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@row["SupplyID"]">Edit</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

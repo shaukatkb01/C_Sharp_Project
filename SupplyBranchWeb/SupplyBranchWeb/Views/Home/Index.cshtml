@@ -1,0 +1,275 @@
+﻿@model SupplyBranchWeb.Models.DashboardViewModel
+@using System.Data
+@using System.Globalization
+@using SupplyBranchWeb.Services
+@inject PermissionService Permissions
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Supply Branch Management System";
+
+    string displayName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
+
+    string PriorityText(int priority) => priority switch
+    {
+        1 => "Low",
+        2 => "Medium",
+        3 => "High",
+        4 => "Critical",
+        _ => "Medium"
+    };
+
+    string PriorityClass(int priority) => priority switch
+    {
+        4 => "badge-cancelled",
+        3 => "badge-draft",
+        2 => "badge-issued",
+        _ => "badge-open"
+    };
+}
+
+<section class="dashboard-heading">
+    <div>
+        <h2>Welcome back, @displayName</h2>
+        <p>@DateTime.Today.ToString("dddd, dd MMMM yyyy")</p>
+    </div>
+    <a class="btn btn-secondary" asp-controller="Home" asp-action="Index">Refresh</a>
+</section>
+
+<nav class="dashboard-actions" aria-label="Dashboard quick actions">
+    @if (Permissions.Can("IndentEntryer"))
+    {
+        <a class="btn btn-primary" asp-controller="Indent" asp-action="Create">New Indent</a>
+    }
+    @if (Permissions.Can("SupplySearch"))
+    {
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Index">Generate Draft</a>
+    }
+    @if (Permissions.Can("DraftSearch"))
+    {
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Drafts">Draft Supplies</a>
+    }
+    @if (Permissions.Can("GeneralReport"))
+    {
+        <a class="btn btn-secondary" asp-controller="Reports" asp-action="Index">Reports</a>
+    }
+    @if (Permissions.Can("StockBalance"))
+    {
+        <a class="btn btn-secondary" asp-controller="Stock" asp-action="Balance">Stock Balance</a>
+    }
+    @if (Permissions.Can("SupplySearch"))
+    {
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Index">Blank Performa</a>
+    }
+</nav>
+
+<div class="stat-grid dashboard-stat-grid">
+    <a class="stat-card" asp-controller="Supply" asp-action="Index">
+        <div class="label">Pending indents</div>
+        <div class="value">@Model.PendingIndents</div>
+        <div class="hint">Awaiting supply</div>
+    </a>
+    <a class="stat-card success" asp-controller="Stock" asp-action="Balance">
+        <div class="label">Stock items</div>
+        <div class="value">@Model.StockItems</div>
+        <div class="hint">Available in balance</div>
+    </a>
+    <a class="stat-card warning" asp-controller="Supply" asp-action="Drafts">
+        <div class="label">Draft supplies</div>
+        <div class="value">@Model.DraftSupplies</div>
+        <div class="hint">In progress</div>
+    </a>
+    <a class="stat-card success" asp-controller="Supply" asp-action="Index">
+        <div class="label">Approved supplies</div>
+        <div class="value">@Model.ApprovedSupplies</div>
+        <div class="hint">Ready to dispatch</div>
+    </a>
+</div>
+
+<div class="dashboard-work-area">
+    <section class="card dashboard-tasks" id="tasks">
+        <div class="card-head">
+            <div>
+                <h2>My Tasks</h2>
+                <p>Tasks for @User.Identity?.Name</p>
+            </div>
+            <span class="badge badge-open">@Model.PendingTasks open</span>
+        </div>
+
+        <form method="post" asp-controller="Home" asp-action="AddTask" class="toolbar dashboard-task-form">
+            @Html.AntiForgeryToken()
+            <div class="field task-description-field">
+                <label>New task</label>
+                <input type="text" name="taskDescription" maxlength="250" placeholder="What needs to be done?" required />
+            </div>
+            <div class="field task-priority-field">
+                <label>Priority</label>
+                <select name="priority">
+                    <option value="1">Low</option>
+                    <option value="2" selected>Medium</option>
+                    <option value="3">High</option>
+                    <option value="4">Critical</option>
+                </select>
+            </div>
+            <div class="field task-due-field">
+                <label>Due date</label>
+                <input type="date" name="dueDate" />
+            </div>
+            <button type="submit" class="btn btn-primary">Add task</button>
+        </form>
+
+        @if (Model.Tasks.Rows.Count == 0)
+        {
+            <div class="empty-state">
+                <strong>No tasks to show</strong>
+                Use Add task to create one.
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap dashboard-task-table">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th style="width:38px;"></th>
+                            <th>Task</th>
+                            <th style="width:92px;">Priority</th>
+                            <th style="width:105px;">Created</th>
+                            <th style="width:105px;">Due date</th>
+                            <th style="width:64px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow row in Model.Tasks.Rows)
+                        {
+                            int taskId = Convert.ToInt32(row["TaskID"]);
+                            int priority = row["Priority"] == DBNull.Value ? 2 : Convert.ToInt32(row["Priority"]);
+                            bool completed = row["IsCompleted"] != DBNull.Value && Convert.ToBoolean(row["IsCompleted"]);
+                            DateTime? created = row["CreatedDate"] == DBNull.Value ? null : Convert.ToDateTime(row["CreatedDate"]);
+                            DateTime? due = row["DueDate"] == DBNull.Value ? null : Convert.ToDateTime(row["DueDate"]);
+                            bool overdue = !completed && due.HasValue && due.Value.Date < DateTime.Today;
+
+                            <tr style="@(completed ? "opacity:.55;" : "")">
+                                <td>
+                                    <form method="post" asp-controller="Home" asp-action="ToggleTask" class="mb-0">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@taskId" />
+                                        <button type="submit" class="btn-link" title="@(completed ? "Mark as open" : "Mark as completed")">
+                                            @(completed ? "☑" : "☐")
+                                        </button>
+                                    </form>
+                                </td>
+                                <td style="@(completed ? "text-decoration:line-through;" : "")">@row["TaskDescription"]</td>
+                                <td><span class="badge @PriorityClass(priority)">@PriorityText(priority)</span></td>
+                                <td class="nowrap">@(created.HasValue ? created.Value.ToString("dd MMM yyyy") : "—")</td>
+                                <td class="nowrap" style="@(overdue ? "color:var(--danger);font-weight:600;" : "")">
+                                    @(due.HasValue ? due.Value.ToString("dd MMM yyyy") : "—")
+                                </td>
+                                <td>
+                                    <form method="post" asp-controller="Home" asp-action="DeleteTask" class="mb-0" data-confirm="Delete this task?">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@taskId" />
+                                        <button type="submit" class="btn-link" style="color:var(--danger);">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card dashboard-chart-card">
+        <div class="card-head dashboard-chart-head">
+            <div>
+                <h2>Category Supply: FY Comparison</h2>
+                <p>Compare approved and issued supply by category</p>
+            </div>
+            <div class="dashboard-metric-toggle" role="group" aria-label="Chart measurement">
+                <button type="button" class="active" data-chart-metric="sheets" aria-pressed="true">Sheets</button>
+                <button type="button" data-chart-metric="value" aria-pressed="false">Value</button>
+            </div>
+        </div>
+
+        <div class="dashboard-chart-legend">
+            <span><i class="legend-swatch legend-last"></i>Last FY (@Model.LastFinancialYear)</span>
+            <span><i class="legend-swatch legend-current"></i>Current FY (@Model.CurrentFinancialYear)</span>
+        </div>
+
+        @if (Model.CategorySupplyComparison.Rows.Count == 0)
+        {
+            <div class="empty-state dashboard-chart-empty">
+                <strong>No supply comparison data</strong>
+                There is no approved or issued supply for the current or previous financial year.
+            </div>
+        }
+        else
+        {
+            <div class="comparison-chart" data-metric="sheets">
+                @foreach (DataRow row in Model.CategorySupplyComparison.Rows)
+                {
+                    decimal lastSheets = row["LastFySheets"] == DBNull.Value ? 0 : Convert.ToDecimal(row["LastFySheets"]);
+                    decimal currentSheets = row["CurrentFySheets"] == DBNull.Value ? 0 : Convert.ToDecimal(row["CurrentFySheets"]);
+                    decimal lastValue = row["LastFyValue"] == DBNull.Value ? 0 : Convert.ToDecimal(row["LastFyValue"]);
+                    decimal currentValue = row["CurrentFyValue"] == DBNull.Value ? 0 : Convert.ToDecimal(row["CurrentFyValue"]);
+                    <div class="comparison-row"
+                         data-last-sheets="@lastSheets.ToString(CultureInfo.InvariantCulture)"
+                         data-current-sheets="@currentSheets.ToString(CultureInfo.InvariantCulture)"
+                         data-last-value="@lastValue.ToString(CultureInfo.InvariantCulture)"
+                         data-current-value="@currentValue.ToString(CultureInfo.InvariantCulture)">
+                        <div class="comparison-category">@row["CategoryName"]</div>
+                        <div class="comparison-series">
+                            <span class="comparison-series-label">@Model.LastFinancialYear</span>
+                            <div class="comparison-track"><span class="comparison-bar comparison-bar-last"></span></div>
+                            <span class="comparison-number" data-number="last">@lastSheets.ToString("N0")</span>
+                        </div>
+                        <div class="comparison-series">
+                            <span class="comparison-series-label">@Model.CurrentFinancialYear</span>
+                            <div class="comparison-track"><span class="comparison-bar comparison-bar-current"></span></div>
+                            <span class="comparison-number" data-number="current">@currentSheets.ToString("N0")</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const chart = document.querySelector('.comparison-chart');
+            const buttons = document.querySelectorAll('[data-chart-metric]');
+            if (!chart || buttons.length === 0) return;
+
+            const formatNumber = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+
+            function updateChart(metric) {
+                const rows = [...chart.querySelectorAll('.comparison-row')];
+                const lastKey = metric === 'value' ? 'lastValue' : 'lastSheets';
+                const currentKey = metric === 'value' ? 'currentValue' : 'currentSheets';
+                const values = rows.flatMap(row => [Number(row.dataset[lastKey]) || 0, Number(row.dataset[currentKey]) || 0]);
+                const maxValue = Math.max(0, ...values);
+
+                for (const row of rows) {
+                    const last = Number(row.dataset[lastKey]) || 0;
+                    const current = Number(row.dataset[currentKey]) || 0;
+                    row.querySelector('.comparison-bar-last').style.width = maxValue ? `${last / maxValue * 100}%` : '0%';
+                    row.querySelector('.comparison-bar-current').style.width = maxValue ? `${current / maxValue * 100}%` : '0%';
+                    row.querySelector('[data-number="last"]').textContent = metric === 'value' ? `Rs. ${formatNumber.format(last)}` : formatNumber.format(last);
+                    row.querySelector('[data-number="current"]').textContent = metric === 'value' ? `Rs. ${formatNumber.format(current)}` : formatNumber.format(current);
+                }
+
+                chart.dataset.metric = metric;
+                buttons.forEach(button => {
+                    const selected = button.dataset.chartMetric === metric;
+                    button.classList.toggle('active', selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                });
+            }
+
+            buttons.forEach(button => button.addEventListener('click', () => updateChart(button.dataset.chartMetric)));
+            updateChart('sheets');
+        })();
+    </script>
+}

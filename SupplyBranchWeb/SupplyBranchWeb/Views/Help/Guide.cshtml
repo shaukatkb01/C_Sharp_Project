@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "User Guide";
+    ViewData["Subtitle"] = "Help";
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>Getting started</h2>
+            <p>Supply Branch Management System — quick guide</p>
+        </div>
+    </div>
+
+    <p class="muted" style="line-height:1.7;">
+        This system manages stamp inventory for Pakistan Post offices. Use the sidebar to move between
+        masters, stock, supply operations, reports and administration. Menu items appear only when your
+        account has the matching module permission. Administrators see every module.
+    </p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head"><div><h2>Masters</h2><p>Set up reference data first</p></div></div>
+        <ul style="line-height:1.9;padding-left:18px;">
+            <li><strong>Office Zone</strong> — group offices into zones.</li>
+            <li><strong>Office</strong> — add offices with file number and code.</li>
+            <li><strong>Stamp Category</strong> — define stamp categories.</li>
+            <li><strong>Denomination</strong> — add denomination values under a category.</li>
+            <li><strong>Unit Conversion</strong> — set packets/box, sheets/packet and pieces/sheet.</li>
+            <li><strong>User Management</strong> — create users and grant module access (admin only).</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><div><h2>Stock</h2><p>Keep balances accurate</p></div></div>
+        <ul style="line-height:1.9;padding-left:18px;">
+            <li><strong>Stock In</strong> — receive new stock in boxes, packets, sheets or stamps.</li>
+            <li><strong>Stock Balance</strong> — view live balances per category and denomination.</li>
+            <li><strong>Stock Adjustment</strong> — add or remove stock with a mandatory reason.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><div><h2>Supply operations</h2><p>Indent to issue</p></div></div>
+        <ul style="line-height:1.9;padding-left:18px;">
+            <li><strong>Indent Entry</strong> — create an indent with stamp items.</li>
+            <li><strong>Indent Correction</strong> — search, edit or delete indents before supply.</li>
+            <li><strong>Supply Search</strong> — pick a pending indent and create a supply.</li>
+            <li><strong>Draft Supply</strong> — review drafts, approve them, then issue (deduct stock).</li>
+            <li><strong>Sale Return</strong> — return issued stock and add it back to inventory.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><div><h2>Reports &amp; admin</h2><p>Analyse and protect data</p></div></div>
+        <ul style="line-height:1.9;padding-left:18px;">
+            <li><strong>Indent &amp; Supply Report</strong> — supply register, indent register, current stock and stock register.</li>
+            <li><strong>Demand Print</strong> — print demand / supply orders for selected supplies.</li>
+            <li><strong>Backup Database</strong> — create and download full backups.</li>
+            <li><strong>Restore Database</strong> — restore from a backup (admin only, creates a safety backup first).</li>
+        </ul>
+    </div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+    <div class="card-head"><div><h2>Keyboard shortcuts</h2><p>Work faster</p></div></div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th style="width:180px;">Shortcut</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr><td><span class="mono">Ctrl + K</span></td><td>Focus the sidebar menu search.</td></tr>
+                <tr><td><span class="mono">Ctrl + B</span></td><td>Collapse or expand the sidebar.</td></tr>
+                <tr><td><span class="mono">Esc</span></td><td>Clear the sidebar menu search.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>

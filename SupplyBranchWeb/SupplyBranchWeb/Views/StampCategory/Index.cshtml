@@ -1,0 +1,126 @@
+@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Stamp Category";
+    ViewData["Subtitle"] = "Masters";
+    string search = ViewBag.Search as string ?? string.Empty;
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Categories</h2>
+                <p>@Model.Rows.Count category(ies)</p>
+            </div>
+            <form method="get" class="mb-0" style="display:flex;gap:8px;">
+                <input type="text" name="q" value="@search" placeholder="Search categories…" style="max-width:220px;" />
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="empty-state"><strong>No categories yet</strong>Add the first stamp category.</div>
+        }
+        else
+        {
+            <div class="table-wrap" data-top-scroll>
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th style="width:150px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row["Name"]</td>
+                                <td class="muted">@row["Description"]</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                data-edit
+                                                data-id="@row["CategoryID"]"
+                                                data-name="@row["Name"]"
+                                                data-description="@row["Description"]">Edit</button>
+                                        <form method="post" asp-action="Delete" class="mb-0" data-confirm="Delete this category?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row["CategoryID"]" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2 id="formTitle">Add category</h2>
+                <p>Category name must be unique.</p>
+            </div>
+        </div>
+
+        <form method="post" asp-action="Save" id="categoryForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="CategoryID" id="CategoryID" value="0" />
+
+            <div class="field" style="margin-bottom:14px;">
+                <label for="Name">Category name <span class="req">*</span></label>
+                <input type="text" name="Name" id="Name" maxlength="100" required autocomplete="off" />
+            </div>
+
+            <div class="field">
+                <label for="Description">Description</label>
+                <textarea name="Description" id="Description" maxlength="250"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveBtn">Save category</button>
+                <button type="button" class="btn btn-secondary" id="cancelEdit" style="display:none;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('categoryForm');
+            var idInput = document.getElementById('CategoryID');
+            var title = document.getElementById('formTitle');
+            var saveBtn = document.getElementById('saveBtn');
+            var cancel = document.getElementById('cancelEdit');
+
+            function resetForm() {
+                form.reset();
+                idInput.value = '0';
+                title.textContent = 'Add category';
+                saveBtn.textContent = 'Save category';
+                cancel.style.display = 'none';
+            }
+
+            document.querySelectorAll('[data-edit]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    idInput.value = button.getAttribute('data-id');
+                    document.getElementById('Name').value = button.getAttribute('data-name');
+                    document.getElementById('Description').value = button.getAttribute('data-description');
+                    title.textContent = 'Edit category';
+                    saveBtn.textContent = 'Update category';
+                    cancel.style.display = '';
+                    document.getElementById('Name').focus();
+                });
+            });
+
+            cancel.addEventListener('click', resetForm);
+        })();
+    </script>
+}

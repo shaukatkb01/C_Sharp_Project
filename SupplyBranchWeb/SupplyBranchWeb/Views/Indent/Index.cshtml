@@ -1,0 +1,147 @@
+@model System.Data.DataTable
+@inject SupplyBranchWeb.Services.PermissionService Permissions
+@{
+    ViewData["Title"] = "Indent Search";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    System.Data.DataTable zones = ViewBag.Zones as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable offices = ViewBag.Offices as System.Data.DataTable ?? new System.Data.DataTable();
+    int? zoneId = ViewBag.ZoneId as int?;
+    int? officeId = ViewBag.OfficeId as int?;
+    DateTime? fromDate = ViewBag.FromDate as DateTime?;
+    DateTime? toDate = ViewBag.ToDate as DateTime?;
+    string indentNo = ViewBag.IndentNo as string ?? string.Empty;
+
+    bool canCreate = Permissions.Can("IndentEntryer");
+    bool canCorrect = Permissions.Can("IndentCorrection");
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <form method="get" asp-action="Index" class="toolbar" style="padding:2px;">
+        <div class="field">
+            <label for="zoneId">Zone</label>
+            <select name="zoneId" id="zoneId">
+                <option value="">All zones</option>
+                @foreach (System.Data.DataRow zone in zones.Rows)
+                {
+                    <option value="@zone["ZoneID"]" selected="@(zoneId.HasValue && Convert.ToInt32(zone["ZoneID"]) == zoneId.Value)">@zone["ZoneName"]</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="officeId">Office</label>
+            <select name="officeId" id="officeId">
+                <option value="">All offices</option>
+                @foreach (System.Data.DataRow office in offices.Rows)
+                {
+                    <option value="@office["OfficeID"]" selected="@(officeId.HasValue && Convert.ToInt32(office["OfficeID"]) == officeId.Value)">@office["OfficeName"]</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="fromDate">From</label>
+            <input type="date" name="fromDate" id="fromDate" value="@(fromDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="field">
+            <label for="toDate">To</label>
+            <input type="date" name="toDate" id="toDate" value="@(toDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="field">
+            <label for="indentNo">Indent No</label>
+            <input type="text" name="indentNo" id="indentNo" value="@indentNo" placeholder="Search indent no…" />
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <a class="btn btn-secondary" asp-action="Index">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Indents</h2>
+            <p>@Model.Rows.Count indent(s) found</p>
+        </div>
+        @if (canCreate)
+        {
+            <a class="btn btn-primary" asp-action="Create">+ New indent</a>
+        }
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No indents found</strong>Adjust the filters or create a new indent.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Indent No</th>
+                        <th>Date</th>
+                        <th>Office</th>
+                        <th class="num">Items</th>
+                        <th>Remarks</th>
+                        <th style="width:200px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        <tr>
+                            <td><strong>@row["IndentNo"]</strong></td>
+                            <td class="nowrap">@Convert.ToDateTime(row["IndentDate"]).ToString("dd-MM-yyyy")</td>
+                            <td>@row["OfficeName"]</td>
+                            <td class="num">@row["TotalItems"]</td>
+                            <td class="muted">@row["Remarks"]</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-secondary btn-sm" asp-action="Details" asp-route-id="@row["IndentID"]">View</a>
+                                    @if (canCorrect)
+                                    {
+                                        <a class="btn btn-secondary btn-sm" asp-action="Edit" asp-route-id="@row["IndentID"]">Edit</a>
+                                        <form method="post" asp-action="Delete" class="mb-0" data-confirm="Delete this indent?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row["IndentID"]" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var zone = document.getElementById('zoneId');
+            var office = document.getElementById('officeId');
+
+            zone.addEventListener('change', function () {
+                var zoneId = this.value;
+                office.innerHTML = '<option value="">Loading…</option>';
+
+                fetch('@Url.Action("Offices", "Indent")?zoneId=' + encodeURIComponent(zoneId || '0'))
+                    .then(function (r) { return r.json(); })
+                    .then(function (items) {
+                        office.innerHTML = '<option value="">All offices</option>';
+                        items.forEach(function (item) {
+                            var opt = document.createElement('option');
+                            opt.value = item.id;
+                            opt.textContent = item.text;
+                            office.appendChild(opt);
+                        });
+                    });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,219 @@
+@inject SupplyBranchWeb.Services.PermissionService Permissions
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Supply Details";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    System.Data.DataRow draft = (System.Data.DataRow)ViewBag.DraftHeader;
+    System.Data.DataRow? header = ViewBag.Header as System.Data.DataRow;
+    System.Data.DataTable details = ViewBag.Details as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable stock = ViewBag.Stock as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable over = ViewBag.OverSupply as System.Data.DataTable ?? new System.Data.DataTable();
+
+    int supplyId = Convert.ToInt32(draft["SupplyID"]);
+    int statusId = Convert.ToInt32(draft["StatusID"]);
+    string status = Convert.ToString(draft["SupplyStatus"]) ?? string.Empty;
+    string badge = statusId switch
+    {
+        1 => "badge-draft",
+        2 => "badge-approved",
+        3 => "badge-issued",
+        4 => "badge-cancelled",
+        _ => "badge-open"
+    };
+    bool canDraft = Permissions.Can("DraftSearch");
+    string officeName = header != null ? Convert.ToString(header["OfficeName"]) ?? string.Empty : string.Empty;
+    string indentNo = header != null ? Convert.ToString(header["IndentNo"]) ?? string.Empty : string.Empty;
+
+    int totalPieces = 0, totalSheets = 0;
+    foreach (System.Data.DataRow r in details.Rows)
+    {
+        totalPieces += Convert.ToInt32(r["SupplyTotalPieces"]);
+        totalSheets += Convert.ToInt32(r["SupplySheets"]);
+    }
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>@draft["SupplyNo"] <span class="badge @badge">@status</span></h2>
+            <p>@officeName · Indent @indentNo · @Convert.ToDateTime(draft["SupplyDate"]).ToString("dd-MM-yyyy")</p>
+        </div>
+        <div class="table-actions">
+            <a class="btn btn-secondary" asp-action="Performa" asp-route-id="@supplyId" target="_blank">Performa</a>
+            @if (canDraft && (statusId == 1 || statusId == 2))
+            {
+                <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@supplyId">Edit</a>
+            }
+            <a class="btn btn-secondary" asp-action="Drafts">Back</a>
+        </div>
+    </div>
+
+    <div class="form-grid" style="gap:10px 24px;">
+        <div><span class="muted">Invoice No</span><br /><strong>@(Convert.ToString(draft["InvoiceNo"]) ?? "—")</strong></div>
+        <div><span class="muted">Financial year</span><br /><strong>@draft["FinancialYear"]</strong></div>
+        <div><span class="muted">Dispatch mode</span><br /><strong>@draft["DispatchMode"]</strong></div>
+        <div><span class="muted">Packing</span><br /><strong>@draft["PackingType"] @(Convert.ToString(draft["OtherPackingType"]) is string op && !string.IsNullOrWhiteSpace(op) ? "(" + op + ")" : "")</strong></div>
+        <div><span class="muted">Packing qty</span><br /><strong>@draft["PackingQty"]</strong></div>
+        <div><span class="muted">Remarks</span><br /><strong>@(string.IsNullOrWhiteSpace(Convert.ToString(draft["Remarks"])) ? "—" : draft["Remarks"])</strong></div>
+    </div>
+
+    @if (canDraft)
+    {
+        <div class="form-actions" style="margin-top:16px;gap:8px;">
+            @if (statusId == 1)
+            {
+                @if (over.Rows.Count == 0)
+                {
+                    <form method="post" asp-action="Approve" class="mb-0" data-confirm="Approve this supply?">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@supplyId" />
+                        <button type="submit" class="btn btn-success">Approve supply</button>
+                    </form>
+                }
+                else
+                {
+                    <form method="post" asp-action="Approve" class="mb-0" data-confirm="This supply exceeds the indent quantity. Approve anyway?">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@supplyId" />
+                        <input type="hidden" name="confirmOver" value="true" />
+                        <button type="submit" class="btn btn-warning">Approve anyway (over supply)</button>
+                    </form>
+                }
+                <form method="post" asp-action="Cancel" class="mb-0" data-confirm="Cancel this draft supply?">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@supplyId" />
+                    <button type="submit" class="btn btn-danger">Cancel draft</button>
+                </form>
+                <form method="post" asp-action="DeleteDraft" class="mb-0" data-confirm="Delete this draft supply permanently?">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@supplyId" />
+                    <button type="submit" class="btn btn-danger">Delete draft</button>
+                </form>
+            }
+            else if (statusId == 2)
+            {
+                <form method="post" asp-action="Issue" class="mb-0" data-confirm="Issue this supply and deduct stock?">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@supplyId" />
+                    <button type="submit" class="btn btn-success">Issue supply (deduct stock)</button>
+                </form>
+            }
+        </div>
+    }
+
+    @if (over.Rows.Count > 0)
+    {
+        <div class="alert alert-warning" style="margin-top:14px;">
+            This supply, together with other approved / issued supplies, exceeds the indent quantity:
+            <ul style="margin:6px 0 0 18px;">
+                @foreach (System.Data.DataRow r in over.Rows)
+                {
+                    <li>@r["CategoryName"] @DocumentPrintFormat.DenominationText(r["Denomination"], string.Empty): indent @r["IndentTotal"], already supplied @r["AlreadySupplied"], this supply @r["ThisSupply"]</li>
+                }
+            </ul>
+        </div>
+    }
+</div>
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>Items</h2>
+            <p>@details.Rows.Count line(s) · @totalSheets sheet(s) · @totalPieces.ToString("N0") piece(s)</p>
+        </div>
+    </div>
+
+    @if (details.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No items</strong>This supply has no item lines.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Denomination</th>
+                        <th class="num">Pcs/Sheet</th>
+                        <th class="num">Supply sheets</th>
+                        <th class="num">Supply pieces</th>
+                        <th class="num">Total pieces</th>
+                        <th>Ledger folio</th>
+                        <th>Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in details.Rows)
+                    {
+                        <tr>
+                            <td>@row["CategoryName"]</td>
+                            <td>@DocumentPrintFormat.DenominationText(row["Denomination"])</td>
+                            <td class="num">@row["PiecesPerSheet"]</td>
+                            <td class="num">@row["SupplySheets"]</td>
+                            <td class="num">@row["SupplyPieces"]</td>
+                            <td class="num">@row["SupplyTotalPieces"]</td>
+                            <td>@row["LedgerFolio"]</td>
+                            <td>
+                                @{
+                                    string cf = Convert.ToString(row["CaseNoFrom"]) ?? string.Empty;
+                                    string ct = Convert.ToString(row["CaseNoTo"]) ?? string.Empty;
+                                    string cc = Convert.ToString(row["CaseCode"]) ?? string.Empty;
+                                }
+                                @if (!string.IsNullOrWhiteSpace(cf) || !string.IsNullOrWhiteSpace(ct) || !string.IsNullOrWhiteSpace(cc))
+                                {
+                                    <span>@cf – @ct @(string.IsNullOrWhiteSpace(cc) ? "" : "(" + cc + ")")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Stock entry</h2>
+            <p>Stock reserved / deducted for this supply.</p>
+        </div>
+    </div>
+
+    @if (stock.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No stock entry</strong>This supply has no stock lines recorded.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Denomination</th>
+                        <th class="num">Box</th>
+                        <th class="num">Packet</th>
+                        <th class="num">Sheet</th>
+                        <th class="num">Stamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in stock.Rows)
+                    {
+                        <tr>
+                            <td>@row["Category"]</td>
+                            <td>@DocumentPrintFormat.DenominationText(row["Denomination"])</td>
+                            <td class="num">@row["BoxQty"]</td>
+                            <td class="num">@row["PacketQty"]</td>
+                            <td class="num">@row["SheetQty"]</td>
+                            <td class="num">@row["StampQty"]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

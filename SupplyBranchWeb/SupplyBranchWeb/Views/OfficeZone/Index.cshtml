@@ -1,0 +1,122 @@
+@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Office Zone";
+    ViewData["Subtitle"] = "Masters";
+    string search = ViewBag.Search as string ?? string.Empty;
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Zones</h2>
+                <p>@Model.Rows.Count zone(s)</p>
+            </div>
+            <input type="text" id="zoneFilter" placeholder="Filter zones…" style="max-width:220px;" value="@search" />
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="empty-state"><strong>No zones yet</strong>Add the first office zone.</div>
+        }
+        else
+        {
+            <div class="table-wrap" data-top-scroll>
+                <table class="data" id="zoneTable">
+                    <thead>
+                        <tr>
+                            <th>Zone</th>
+                            <th style="width:150px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            <tr data-name="@Convert.ToString(row["ZoneName"]).ToLowerInvariant()">
+                                <td>@row["ZoneName"]</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                data-edit
+                                                data-id="@row["ZoneID"]"
+                                                data-name="@row["ZoneName"]">Edit</button>
+                                        <form method="post" asp-action="Delete" class="mb-0" data-confirm="Delete this zone?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row["ZoneID"]" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2 id="formTitle">Add zone</h2>
+                <p>Zone name must be unique.</p>
+            </div>
+        </div>
+
+        <form method="post" asp-action="Save" id="zoneForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ZoneID" id="ZoneID" value="0" />
+
+            <div class="field">
+                <label for="ZoneName">Zone name <span class="req">*</span></label>
+                <input type="text" name="ZoneName" id="ZoneName" maxlength="100" required autocomplete="off" />
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveBtn">Save zone</button>
+                <button type="button" class="btn btn-secondary" id="cancelEdit" style="display:none;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('zoneForm');
+            var idInput = document.getElementById('ZoneID');
+            var nameInput = document.getElementById('ZoneName');
+            var title = document.getElementById('formTitle');
+            var saveBtn = document.getElementById('saveBtn');
+            var cancel = document.getElementById('cancelEdit');
+
+            function resetForm() {
+                form.reset();
+                idInput.value = '0';
+                title.textContent = 'Add zone';
+                saveBtn.textContent = 'Save zone';
+                cancel.style.display = 'none';
+            }
+
+            document.querySelectorAll('[data-edit]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    idInput.value = button.getAttribute('data-id');
+                    nameInput.value = button.getAttribute('data-name');
+                    title.textContent = 'Edit zone';
+                    saveBtn.textContent = 'Update zone';
+                    cancel.style.display = '';
+                    nameInput.focus();
+                });
+            });
+
+            cancel.addEventListener('click', resetForm);
+
+            document.getElementById('zoneFilter').addEventListener('input', function () {
+                var query = this.value.trim().toLowerCase();
+                document.querySelectorAll('#zoneTable tbody tr').forEach(function (row) {
+                    row.style.display = (row.getAttribute('data-name') || '').indexOf(query) >= 0 ? '' : 'none';
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,62 @@
+@using SupplyBranchWeb.Models
+@{
+    Layout = null;
+
+    string reportType = ViewBag.ReportType as string ?? "demand";
+    List<SupplyDocumentPage> pages = ViewBag.Pages as List<SupplyDocumentPage> ?? new List<SupplyDocumentPage>();
+
+    string reportName = reportType switch
+    {
+        "dispatch" => "Dispatch Note",
+        "memo" => "Despatch Memo",
+        "invoice" => "Invoice",
+        _ => "Demand Note"
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@reportName - Supply Branch</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="print-preview-body">
+    <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin:0 auto 14px;max-width:7.77in;flex-wrap:wrap;">
+        <span class="muted" style="margin-right:auto;">@reportName &middot; @pages.Count page(s)</span>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+        <a class="btn btn-secondary" asp-controller="Reports" asp-action="Demand">Back</a>
+    </div>
+
+    @if (pages.Count == 0)
+    {
+        <div class="card" style="max-width:7.77in;margin:0 auto;">
+            <div class="empty-state"><strong>Nothing to print</strong>No supply data was found.</div>
+        </div>
+    }
+    else
+    {
+        <div class="rdlc-preview">
+            @foreach (SupplyDocumentPage page in pages)
+            {
+                if (reportType == "dispatch")
+                {
+                    <partial name="_PrintDispatch" model="page" />
+                }
+                else if (reportType == "memo")
+                {
+                    <partial name="_PrintMemo" model="page" />
+                }
+                else if (reportType == "invoice")
+                {
+                    <partial name="_PrintInvoice" model="page" />
+                }
+                else
+                {
+                    <partial name="_PrintDemand" model="page" />
+                }
+            }
+        </div>
+    }
+</body>
+</html>

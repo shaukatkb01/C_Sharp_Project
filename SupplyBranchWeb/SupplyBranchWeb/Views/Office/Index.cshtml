@@ -1,0 +1,150 @@
+@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Offices";
+    ViewData["Subtitle"] = "Masters";
+    string search = ViewBag.Search as string ?? string.Empty;
+    System.Data.DataTable zones = ViewBag.Zones as System.Data.DataTable ?? new System.Data.DataTable();
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Office list</h2>
+                <p>@Model.Rows.Count office(s)</p>
+            </div>
+            <form method="get" class="mb-0" style="display:flex;gap:8px;">
+                <input type="text" name="q" value="@search" placeholder="Search offices…" style="max-width:220px;" />
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="empty-state"><strong>No offices found</strong>Add an office using the form.</div>
+        }
+        else
+        {
+            <div class="table-wrap" data-top-scroll>
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Zone</th>
+                            <th>Office</th>
+                            <th>File No</th>
+                            <th>Code</th>
+                            <th style="width:150px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row["ZoneName"]</td>
+                                <td>@row["OfficeName"]</td>
+                                <td>@row["OfficeFileNo"]</td>
+                                <td>@row["OfficeCode"]</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                data-edit
+                                                data-id="@row["OfficeID"]"
+                                                data-name="@row["OfficeName"]"
+                                                data-file="@row["OfficeFileNo"]"
+                                                data-code="@row["OfficeCode"]"
+                                                data-zone="@row["ZoneID"]">Edit</button>
+                                        <form method="post" asp-action="Delete" class="mb-0" data-confirm="Delete this office?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row["OfficeID"]" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2 id="formTitle">Add office</h2>
+                <p>Office name must be unique within its zone.</p>
+            </div>
+        </div>
+
+        <form method="post" asp-action="Save" id="officeForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="OfficeID" id="OfficeID" value="0" />
+
+            <div class="form-grid">
+                <div class="field" style="grid-column:1/-1;">
+                    <label for="ZoneID">Zone <span class="req">*</span></label>
+                    <select name="ZoneID" id="ZoneID" required>
+                        <option value="">Select zone</option>
+                        @foreach (System.Data.DataRow zone in zones.Rows)
+                        {
+                            <option value="@zone["ZoneID"]">@zone["ZoneName"]</option>
+                        }
+                    </select>
+                </div>
+                <div class="field" style="grid-column:1/-1;">
+                    <label for="OfficeName">Office name <span class="req">*</span></label>
+                    <input type="text" name="OfficeName" id="OfficeName" maxlength="150" required autocomplete="off" />
+                </div>
+                <div class="field">
+                    <label for="OfficeFileNo">File No</label>
+                    <input type="text" name="OfficeFileNo" id="OfficeFileNo" maxlength="50" autocomplete="off" />
+                </div>
+                <div class="field">
+                    <label for="OfficeCode">Office code</label>
+                    <input type="text" name="OfficeCode" id="OfficeCode" maxlength="30" autocomplete="off" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveBtn">Save office</button>
+                <button type="button" class="btn btn-secondary" id="cancelEdit" style="display:none;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('officeForm');
+            var idInput = document.getElementById('OfficeID');
+            var title = document.getElementById('formTitle');
+            var saveBtn = document.getElementById('saveBtn');
+            var cancel = document.getElementById('cancelEdit');
+
+            function resetForm() {
+                form.reset();
+                idInput.value = '0';
+                title.textContent = 'Add office';
+                saveBtn.textContent = 'Save office';
+                cancel.style.display = 'none';
+            }
+
+            document.querySelectorAll('[data-edit]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    idInput.value = button.getAttribute('data-id');
+                    document.getElementById('ZoneID').value = button.getAttribute('data-zone');
+                    document.getElementById('OfficeName').value = button.getAttribute('data-name');
+                    document.getElementById('OfficeFileNo').value = button.getAttribute('data-file');
+                    document.getElementById('OfficeCode').value = button.getAttribute('data-code');
+                    title.textContent = 'Edit office';
+                    saveBtn.textContent = 'Update office';
+                    cancel.style.display = '';
+                    document.getElementById('OfficeName').focus();
+                });
+            });
+
+            cancel.addEventListener('click', resetForm);
+        })();
+    </script>
+}

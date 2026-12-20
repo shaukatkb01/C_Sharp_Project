@@ -1,0 +1,125 @@
+@model SupplyBranchWeb.Models.SupplyDocumentPage
+@using SupplyBranchWeb.Helpers
+@using System.Globalization
+@{
+    System.Data.DataRow h = Model.Header;
+    List<System.Data.DataRow> lines = Model.Lines;
+    decimal totalFace = lines.Sum(line => DocumentPrintFormat.FaceValue(line));
+    string packing = DocumentPrintFormat.PackingText(h);
+    decimal footerOffset = Math.Max(0, lines.Count - 1) * 0.25m;
+    string footerOffsetInches = footerOffset.ToString(CultureInfo.InvariantCulture);
+}
+<div class="rdlc-page" style="min-height:calc(11.19in + @(footerOffsetInches)in);">
+    <div class="abs" style="top:0.35938in;left:0.36288in;width:1.10067in;">C.C.S-21(a)</div>
+
+    <div class="abs bold ctr" style="top:0;left:0.2483in;width:7.29861in;height:0.8316in;font-size:11pt;">
+        <div>PAKISTAN POST</div>
+        <div>OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+        <div>ST-3, SECTOR-26, KORANGI INDUSTRAIL AREA KARACHI.</div>
+    </div>
+
+    <div class="abs" style="top:0.84549in;left:0.2483in;width:2.65519in;height:0.24305in;font-size:11pt;">
+        INVOICE NO. @DocumentPrintFormat.Text(h["InvoiceNo"])
+    </div>
+
+    <div class="abs num" style="top:0.90104in;left:5.01963in;width:2.52728in;font-size:11pt;">
+        @DocumentPrintFormat.ShortDate(h["SupplyDate"])
+    </div>
+
+    <div class="abs" style="top:1.15798in;left:0.2483in;width:2.65519in;height:0.24133in;font-size:11pt;">
+        @DocumentPrintFormat.Text(h["OfficeName"])
+    </div>
+
+    <div class="abs" style="top:1.65641in;left:0.25176in;width:7.39932in;font-size:11pt;">
+        Reference: <span class="bold und">@DocumentPrintFormat.Text(h["IndentNo"])</span>
+        Dated <span class="bold">@DocumentPrintFormat.ReportDate(h["IndentDate"])</span>
+    </div>
+
+    <div class="abs" style="top:2.10294in;left:0.2483in;width:7.40278in;font-size:11pt;">
+        Advises despatch of @packing containing the following stamps @DocumentPrintFormat.Text(h["DispatchMode"])
+    </div>
+
+    <div class="abs bold" style="top:2.47447in;left:0.26911in;width:2.63438in;font-size:11pt;">@DocumentPrintFormat.Text(h["SupplyNo"])</div>
+
+    <div class="abs num" style="top:2.70849in;left:4.24322in;width:3.01894in;font-size:11pt;">For Chief Controller</div>
+
+    <div style="position:absolute;top:3.03141in;left:0.25522in;width:7.39586in;">
+        <table style="width:7.39586in;">
+            <colgroup>
+                <col style="width:2.64827in" />
+                <col style="width:0.41667in" />
+                <col style="width:0.68855in" />
+                <col style="width:0.59375in" />
+                <col style="width:0.95487in" />
+                <col style="width:0.64584in" />
+                <col style="width:0.64583in" />
+                <col style="width:0.80208in" />
+            </colgroup>
+            <tbody>
+                <tr style="height:0.83in;">
+                    <td class="ctr bold">Description</td>
+                    <td class="ctr bold">Set of Each Sheet</td>
+                    <td class="ctr bold">QTY</td>
+                    <td class="ctr bold">No Of Lose Pices</td>
+                    <td class="ctr bold">Face<br />Value<br />________<br />Rs.</td>
+                    <td class="ctr bold" style="font-size:11pt;">Selling rate</td>
+                    <td class="ctr bold" style="font-size:11pt;">Selling value<br />_____<br />Rs.</td>
+                    <td class="ctr bold" style="font-size:11pt;">Remarks</td>
+                </tr>
+                @foreach (System.Data.DataRow line in lines)
+                {
+                    <tr style="height:0.25in;">
+                        <td>@DocumentPrintFormat.Description(line)</td>
+                        <td class="ctr">@DocumentPrintFormat.Int(line["PiecesPerSheet"])</td>
+                        <td class="num">@DocumentPrintFormat.Int(line["SupplySheets"])</td>
+                        <td class="num">@DocumentPrintFormat.Int(line["SupplyPieces"])</td>
+                        <td class="num">@DocumentPrintFormat.FaceValueText(line)</td>
+                        <td class="ctr">0</td>
+                        <td class="ctr">0</td>
+                        <td></td>
+                    </tr>
+                }
+                <tr style="height:0.25in;">
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td class="num" style="border:0;">@DocumentPrintFormat.Number(totalFace)</td>
+                    <td style="border:0;"></td>
+                    <td class="ctr" style="border:0;">0</td>
+                    <td style="border:0;"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="abs" style="top:calc(4.55585in + @(footerOffsetInches)in);left:0.25522in;width:5.19366in;font-size:11pt;">
+        Rs.<br />
+        <span class="bold und">@AmountToWords.Convert(totalFace)</span>
+    </div>
+
+    <div class="abs" style="top:calc(4.9621in + @(footerOffsetInches)in);left:0.25868in;width:7.3924in;height:0.69097in;font-size:11pt;">
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        I certify that stamps invoiced above have been duly checked on receipt in accordance with the rules.
+        I have satisfied myself as to their correctness, adn I here by acknowledge the receipt in full of the
+        quantities of stamps entered in this invoice amounting in face value to Rs.________ (words)______
+    </div>
+
+    <div class="abs" style="top:calc(5.65307in + @(footerOffsetInches)in);left:0.32859in;width:4.45392in;height:0;border-top:1px solid #000;"></div>
+
+    <div class="abs" style="top:calc(5.82323in + @(footerOffsetInches)in);left:0.25868in;width:3.24499in;font-size:11pt;">Name of Sub-Treasury_______________</div>
+    <div class="abs" style="top:calc(6.13226in + @(footerOffsetInches)in);left:0.26911in;width:3.24499in;font-size:11pt;">Name of Treasury__________________</div>
+    <div class="abs" style="top:calc(6.4899in + @(footerOffsetInches)in);left:0.26911in;width:3.24499in;font-size:11pt;">Date____________________________</div>
+
+    <div class="abs ctr" style="top:calc(5.82323in + @(footerOffsetInches)in);left:5.32464in;width:2.24654in;font-size:11pt;">Name of Sub-Treasury</div>
+    <div class="abs ctr" style="top:calc(6.2746in + @(footerOffsetInches)in);left:5.32118in;width:2.24654in;font-size:11pt;">Name of Treasury</div>
+
+    <div class="abs" style="top:calc(7.10807in + @(footerOffsetInches)in);left:0.2483in;width:7.29861in;height:1.15248in;font-size:11pt;">
+        <div>Note:- The copies of this invoice are to be disposed of as follows:-</div>
+        <div>(a) The ORIGINAL to be retained in the local or branch depot as the case may be.</div>
+        <div>(b) The DUPLICATE to be acknowledged and returned to the Chief Controller of Stamps.</div>
+        <div>Karachi ordinary not later than seven days and in special cases not later than fifteen days after</div>
+        <div>the receipt of the consignment of stamps.</div>
+        <div>(c) The Director of Accounts, Pakistan Post Office Department, Lahore</div>
+    </div>
+</div>

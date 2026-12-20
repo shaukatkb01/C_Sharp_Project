@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "About";
+    ViewData["Subtitle"] = "Help";
+
+    string version = typeof(SupplyBranchWeb.Services.PermissionService).Assembly.GetName().Version?.ToString() ?? "1.0.0.0";
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Supply Branch</h2>
+                <p>Pakistan Post — Stamps Inventory</p>
+            </div>
+        </div>
+        <p class="muted" style="line-height:1.8;">
+            A web edition of the Supply Branch desktop application. It manages stamp stock, indents,
+            supplies, sale returns and reporting against the same SupplyDB database.
+        </p>
+        <div class="table-wrap" style="margin-top:12px;">
+            <table class="data">
+                <tbody>
+                    <tr><th style="width:160px;">Application</th><td>Supply Branch Web</td></tr>
+                    <tr><th>Version</th><td>@version</td></tr>
+                    <tr><th>Framework</th><td>.NET 10 / ASP.NET Core MVC</td></tr>
+                    <tr><th>Database</th><td>Microsoft SQL Server — SupplyDB</td></tr>
+                    <tr><th>Signed in as</th><td>@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Support</h2>
+                <p>Getting help</p>
+            </div>
+        </div>
+        <ul style="line-height:1.9;padding-left:18px;">
+            <li>Use the <strong>User Guide</strong> for module-by-module help.</li>
+            <li>Contact your system administrator to request module access.</li>
+            <li>Always take a <strong>Backup</strong> before restoring or upgrading.</li>
+        </ul>
+        <div class="form-actions" style="margin-top:14px;">
+            <a class="btn btn-primary" asp-controller="Help" asp-action="Guide">Open user guide</a>
+        </div>
+    </div>
+</div>

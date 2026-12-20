@@ -1,0 +1,92 @@
+@model System.Data.DataTable
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Stock Balance";
+    ViewData["Subtitle"] = "Stock";
+    string search = ViewBag.Search as string ?? string.Empty;
+
+    long totalBox = 0, totalPacket = 0, totalSheet = 0, totalStamp = 0;
+    foreach (System.Data.DataRow r in Model.Rows)
+    {
+        totalBox += Convert.ToInt64(r["BoxQty"]);
+        totalPacket += Convert.ToInt64(r["PacketQty"]);
+        totalSheet += Convert.ToInt64(r["SheetQty"]);
+        totalStamp += Convert.ToInt64(r["StampQty"]);
+    }
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Current stock balance</h2>
+            <p>@Model.Rows.Count line(s) across all categories</p>
+        </div>
+        <input type="text" id="stockFilter" placeholder="Filter stock…" style="max-width:260px;" value="@search" />
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No stock yet</strong>Add stock using the Stock In screen.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data" id="stockTable">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Denomination</th>
+                        <th class="num">Boxes</th>
+                        <th class="num">Packets</th>
+                        <th class="num">Sheets</th>
+                        <th class="num">Stamps</th>
+                        <th class="nowrap">Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        <tr data-search="@($"{row["Category"]} {row["Denomination"]}".ToLowerInvariant())">
+                            <td>@row["Category"]</td>
+                            <td>@DocumentPrintFormat.Denomination(row["Denomination"])</td>
+                            <td class="num">@row["BoxQty"]</td>
+                            <td class="num">@row["PacketQty"]</td>
+                            <td class="num">@row["SheetQty"]</td>
+                            <td class="num">@row["StampQty"]</td>
+                            <td class="nowrap muted">
+                                @(row["ModifiedDate"] == DBNull.Value
+                                    ? "—"
+                                    : Convert.ToDateTime(row["ModifiedDate"]).ToString("dd-MM-yyyy HH:mm"))
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="totals-row">
+                        <td colspan="2">Total</td>
+                        <td class="num">@totalBox</td>
+                        <td class="num">@totalPacket</td>
+                        <td class="num">@totalSheet</td>
+                        <td class="num">@totalStamp</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var input = document.getElementById('stockFilter');
+            if (!input) return;
+            input.addEventListener('input', function () {
+                var q = this.value.trim().toLowerCase();
+                document.querySelectorAll('#stockTable tbody tr').forEach(function (row) {
+                    row.style.display = (row.getAttribute('data-search') || '').indexOf(q) >= 0 ? '' : 'none';
+                });
+            });
+        })();
+    </script>
+}

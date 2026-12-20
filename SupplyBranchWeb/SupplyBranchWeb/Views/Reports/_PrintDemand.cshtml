@@ -1,0 +1,117 @@
+@model SupplyBranchWeb.Models.SupplyDocumentPage
+@using SupplyBranchWeb.Helpers
+@{
+    System.Data.DataRow h = Model.Header;
+    List<System.Data.DataRow> lines = Model.Lines;
+    decimal totalFace = lines.Sum(line => DocumentPrintFormat.FaceValue(line));
+
+    string caseText = string.Empty;
+    System.Data.DataRow? firstLine = lines.FirstOrDefault();
+
+    if (firstLine != null &&
+        string.Equals(DocumentPrintFormat.Trimmed(h["PackingType"]), "case", StringComparison.OrdinalIgnoreCase))
+    {
+        string code = DocumentPrintFormat.Trimmed(firstLine["CaseCode"]);
+        string from = DocumentPrintFormat.Trimmed(firstLine["CaseNoFrom"]);
+        string to = DocumentPrintFormat.Trimmed(firstLine["CaseNoTo"]);
+
+        if (from.Length > 0 && to.Length > 0)
+        {
+            int boxes = DocumentPrintFormat.Val(to) - DocumentPrintFormat.Val(from) + 1;
+            caseText = code + "/" + from + " - " + to + " = " + boxes + "  Box(es)";
+        }
+    }
+}
+<div class="rdlc-page">
+    <div class="abs" style="top:0.18291in;left:0.25521in;width:1.20833in;">C.C.S.3</div>
+
+    <div class="abs bold ctr" style="top:0.0579in;left:0.14458in;width:7.01515in;height:0.35938in;font-size:18pt;">DEMAND NOTE</div>
+
+    <div class="abs" style="top:0.56658in;left:0.43167in;width:1.84375in;font-size:11pt;">STORE-KEEPER,C.S.S</div>
+    <div class="abs bold" style="top:0.56658in;left:2.61459in;width:4.54514in;text-align:right;font-size:11pt;">Demand Note No. @DocumentPrintFormat.Text(h["SupplyNo"])</div>
+
+    <div class="abs" style="top:1.515in;left:0.43167in;width:6.30209in;font-size:11pt;">Please issue the undernoted articles to the Asstt Supdt (Stamps)</div>
+
+    <div class="abs" style="top:2.05666in;left:0.68167in;width:3.21875in;font-size:11pt;">Dated @DocumentPrintFormat.ReportDate(h["SupplyDate"])</div>
+
+    <div class="abs" style="top:2.49416in;left:0.68167in;width:1.90625in;font-size:11pt;">Summary Sheet No</div>
+
+    <div style="position:absolute;top:2.95in;left:0.13416in;width:7.02557in;">
+        <table style="width:7.02557in;">
+            <colgroup>
+                <col style="width:2.61458in" />
+                <col style="width:0.52084in" />
+                <col style="width:0.74491in" />
+                <col style="width:0.48315in" />
+                <col style="width:1.10417in" />
+                <col style="width:0.44395in" />
+                <col style="width:0.45772in" />
+                <col style="width:0.65625in" />
+            </colgroup>
+            <tbody>
+                <tr style="height:0.72917in;">
+                    <td class="ctr bold">Description</td>
+                    <td class="ctr bold">Set of Each Sheet</td>
+                    <td class="ctr bold">QTY In Sheet</td>
+                    <td class="ctr bold">No Of Lose Pices</td>
+                    <td class="ctr bold">Face Value ____________Rs.</td>
+                    <td class="ctr bold">Mfg Rage</td>
+                    <td class="ctr bold">Mfg. Value____Rs.</td>
+                    <td class="ctr bold">Stock Ledger</td>
+                </tr>
+                @foreach (System.Data.DataRow line in lines)
+                {
+                    <tr style="height:0.25in;">
+                        <td>@DocumentPrintFormat.Description(line)</td>
+                        <td class="ctr">@DocumentPrintFormat.Int(line["PiecesPerSheet"])</td>
+                        <td class="num">@DocumentPrintFormat.Int(line["SupplySheets"])</td>
+                        <td class="num">@DocumentPrintFormat.Int(line["SupplyPieces"])</td>
+                        <td class="num">@DocumentPrintFormat.FaceValueText(line)</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td>@DocumentPrintFormat.Trimmed(line["LedgerFolio"])</td>
+                    </tr>
+                }
+                <tr style="height:0.25in;">
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td class="num" style="border:0;">@DocumentPrintFormat.Number(totalFace)</td>
+                    <td style="border:0;"></td>
+                    <td class="num" style="border:0;">0</td>
+                    <td style="border:0;"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="position:relative; margin-top:0.12in; min-height:2.3in; font-size:11pt;">
+            <div class="abs" style="top:0.00in;left:4.44038in;width:1.36815in;">Sales Tax</div>
+            <div class="abs num" style="top:0.01in;left:5.9116in;width:0.45772in;text-align:right;">0</div>
+
+            <div class="abs" style="top:0.29in;left:4.44038in;width:1.36815in;">Total</div>
+            <div class="abs" style="top:0.30in;left:5.9116in;width:0.45772in;text-align:right;">0</div>
+
+            <div class="abs" style="top:0.28in;left:-0.05207in;width:2.1725in;">Despatched Notes No.</div>
+            <div class="abs bold" style="top:0.30in;left:2.18987in;width:2.03014in;">@DocumentPrintFormat.Text(h["SupplyNo"])</div>
+
+            <div class="abs" style="top:0.59in;left:-0.05207in;width:2.13084in;">Name of Office</div>
+            <div class="abs bold" style="top:0.61in;left:2.18987in;width:4.51389in;">@DocumentPrintFormat.Text(h["OfficeName"])</div>
+
+            <div class="abs" style="top:0.87in;left:-0.05207in;width:2.09959in;">Issued on</div>
+            <div class="abs bold" style="top:0.89in;left:2.18987in;width:2.54056in;">@DocumentPrintFormat.ReportDate(h["SupplyDate"])</div>
+
+            <div class="abs" style="top:1.25in;left:-0.05207in;width:2.09959in;">Demand Note reconciled by:</div>
+            <div class="abs" style="top:1.25in;left:2.33334in;width:2.54056in;text-align:right;">Store Keeper</div>
+
+            <div class="abs" style="top:1.68in;left:-0.05207in;width:3.07291in;">
+                <div style="height:0.31132in;">Security Press Sealed Box No.:</div>
+                <div>@caseText</div>
+            </div>
+
+            <div class="abs ctr" style="top:2.17in;left:4.61288in;width:2.41269in;">Asst. Suptd. (Stamps)</div>
+        </div>
+    </div>
+
+    <div class="abs" style="top:2.60361in;left:3.49121in;width:3.52269in;text-align:right;font-size:11pt;">........................        for Chief Controller.</div>
+</div>

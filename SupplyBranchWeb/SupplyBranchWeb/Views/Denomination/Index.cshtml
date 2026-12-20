@@ -1,0 +1,139 @@
+@model System.Data.DataTable
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Denomination";
+    ViewData["Subtitle"] = "Masters";
+    string search = ViewBag.Search as string ?? string.Empty;
+    System.Data.DataTable categories = ViewBag.Categories as System.Data.DataTable ?? new System.Data.DataTable();
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Denominations</h2>
+                <p>@Model.Rows.Count denomination(s)</p>
+            </div>
+            <form method="get" class="mb-0" style="display:flex;gap:8px;">
+                <input type="text" name="q" value="@search" placeholder="Search…" style="max-width:220px;" />
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="empty-state"><strong>No denominations yet</strong>Add a denomination for a category.</div>
+        }
+        else
+        {
+            <div class="table-wrap" data-top-scroll>
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th class="num">Denomination</th>
+                            <th style="width:150px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row["Category"]</td>
+                                <td class="num">@DocumentPrintFormat.Denomination(row["Denomination"])</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                data-edit
+                                                data-id="@row["DenominationID"]"
+                                                data-category="@row["CategoryID"]"
+                                                data-value="@row["Denomination"]">Edit</button>
+                                        <form method="post" asp-action="Delete" class="mb-0" data-confirm="Delete this denomination?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row["DenominationID"]" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2 id="formTitle">Add denomination</h2>
+                <p>Each denomination belongs to one category.</p>
+            </div>
+        </div>
+
+        <form method="post" asp-action="Save" id="denominationForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="DenominationID" id="DenominationID" value="0" />
+
+            <div class="field" style="margin-bottom:14px;">
+                <label for="CategoryID">Category <span class="req">*</span></label>
+                <select name="CategoryID" id="CategoryID" required>
+                    <option value="">Select category</option>
+                    @foreach (System.Data.DataRow category in categories.Rows)
+                    {
+                        <option value="@category["CategoryID"]">@category["Name"]</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="Denomination">Denomination value (Rs.) <span class="req">*</span></label>
+                <input type="number" name="Denomination" id="Denomination" min="0.01" step="0.01" required />
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveBtn">Save denomination</button>
+                <button type="button" class="btn btn-secondary" id="cancelEdit" style="display:none;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('denominationForm');
+            var idInput = document.getElementById('DenominationID');
+            var title = document.getElementById('formTitle');
+            var saveBtn = document.getElementById('saveBtn');
+            var cancel = document.getElementById('cancelEdit');
+
+            function resetForm() {
+                form.reset();
+                idInput.value = '0';
+                title.textContent = 'Add denomination';
+                saveBtn.textContent = 'Save denomination';
+                cancel.style.display = 'none';
+            }
+
+            function parseValue(text) {
+                var cleaned = (text || '').replace(/[^0-9.]/g, '');
+                return cleaned;
+            }
+
+            document.querySelectorAll('[data-edit]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    idInput.value = button.getAttribute('data-id');
+                    document.getElementById('CategoryID').value = button.getAttribute('data-category');
+                    document.getElementById('Denomination').value = parseValue(button.getAttribute('data-value'));
+                    title.textContent = 'Edit denomination';
+                    saveBtn.textContent = 'Update denomination';
+                    cancel.style.display = '';
+                    document.getElementById('Denomination').focus();
+                });
+            });
+
+            cancel.addEventListener('click', resetForm);
+        })();
+    </script>
+}

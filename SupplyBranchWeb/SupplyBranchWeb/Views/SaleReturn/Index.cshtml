@@ -1,0 +1,99 @@
+@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Sale Return";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    string returnNo = ViewBag.ReturnNo as string ?? string.Empty;
+    string status = ViewBag.Status as string ?? "All";
+    DateTime fromDate = ViewBag.FromDate is DateTime f ? f : DateTime.Today.AddMonths(-1);
+    DateTime toDate = ViewBag.ToDate is DateTime t ? t : DateTime.Today;
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <form method="get" asp-action="Index" class="toolbar" style="padding:2px;">
+        <div class="field">
+            <label for="returnNo">Return No</label>
+            <input type="text" name="returnNo" id="returnNo" value="@returnNo" placeholder="Search return no…" />
+        </div>
+        <div class="field">
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="All" selected="@(status == "All")">All</option>
+                <option value="Draft" selected="@(status == "Draft")">Draft</option>
+                <option value="Posted" selected="@(status == "Posted")">Posted</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="fromDate">From</label>
+            <input type="date" name="fromDate" id="fromDate" value="@fromDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="field">
+            <label for="toDate">To</label>
+            <input type="date" name="toDate" id="toDate" value="@toDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <a class="btn btn-secondary" asp-action="Index">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Sale returns</h2>
+            <p>@Model.Rows.Count return(s)</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">+ New sale return</a>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No sale returns found</strong>Create a return against an issued supply.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Return No</th>
+                        <th>Date</th>
+                        <th>Supply No</th>
+                        <th>Office</th>
+                        <th class="num">Sheets</th>
+                        <th class="num">Pieces</th>
+                        <th>Status</th>
+                        <th style="width:150px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        int statusId = Convert.ToInt32(row["StatusID"]);
+                        <tr>
+                            <td><strong>@row["ReturnNo"]</strong></td>
+                            <td class="nowrap">@Convert.ToDateTime(row["ReturnDate"]).ToString("dd-MM-yyyy")</td>
+                            <td>@row["SupplyNo"]</td>
+                            <td>@row["OfficeName"]</td>
+                            <td class="num">@row["TotalSheets"]</td>
+                            <td class="num">@row["TotalPieces"]</td>
+                            <td><span class="badge @(statusId == 3 ? "badge-approved" : "badge-draft")">@row["StatusName"]</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-secondary btn-sm" asp-action="Details" asp-route-id="@row["ReturnID"]">View</a>
+                                    @if (statusId != 3)
+                                    {
+                                        <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-id="@row["ReturnID"]" asp-route-supplyId="@row["SupplyID"]">Edit</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

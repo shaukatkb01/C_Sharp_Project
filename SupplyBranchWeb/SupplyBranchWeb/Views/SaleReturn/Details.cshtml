@@ -1,0 +1,132 @@
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Sale Return Details";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    System.Data.DataRow header = (System.Data.DataRow)ViewBag.Header;
+    System.Data.DataTable details = ViewBag.Details as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable stock = ViewBag.Stock as System.Data.DataTable ?? new System.Data.DataTable();
+
+    int returnId = Convert.ToInt32(header["ReturnID"]);
+    int statusId = Convert.ToInt32(header["StatusID"]);
+
+    int totalSheets = 0, totalPieces = 0;
+    foreach (System.Data.DataRow r in details.Rows)
+    {
+        totalSheets += Convert.ToInt32(r["ReturnSheets"]);
+        totalPieces += Convert.ToInt32(r["ReturnTotalPieces"]);
+    }
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>@header["ReturnNo"] <span class="badge @(statusId == 3 ? "badge-approved" : "badge-draft")">@header["StatusName"]</span></h2>
+            <p>@header["OfficeName"] · Supply @header["SupplyNo"] · @Convert.ToDateTime(header["ReturnDate"]).ToString("dd-MM-yyyy")</p>
+        </div>
+        <div class="table-actions">
+            @if (statusId != 3)
+            {
+                <a class="btn btn-secondary" asp-action="Create" asp-route-id="@returnId" asp-route-supplyId="@header["SupplyID"]">Edit</a>
+            }
+            <a class="btn btn-secondary" asp-action="Index">Back</a>
+        </div>
+    </div>
+
+    <div class="form-grid" style="gap:10px 24px;">
+        <div><span class="muted">Financial year</span><br /><strong>@header["FinancialYear"]</strong></div>
+        <div><span class="muted">Invoice No</span><br /><strong>@(string.IsNullOrWhiteSpace(Convert.ToString(header["InvoiceNo"])) ? "—" : header["InvoiceNo"])</strong></div>
+        <div><span class="muted">Supply date</span><br /><strong>@Convert.ToDateTime(header["SupplyDate"]).ToString("dd-MM-yyyy")</strong></div>
+        <div><span class="muted">Remarks</span><br /><strong>@(string.IsNullOrWhiteSpace(Convert.ToString(header["Remarks"])) ? "—" : header["Remarks"])</strong></div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>Return items</h2>
+            <p>@details.Rows.Count line(s) · @totalSheets sheet(s) · @totalPieces.ToString("N0") piece(s)</p>
+        </div>
+    </div>
+
+    @if (details.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No items</strong>This return has no item lines.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Denomination</th>
+                        <th class="num">Pcs/Sheet</th>
+                        <th class="num">Return sheets</th>
+                        <th class="num">Return pieces</th>
+                        <th class="num">Total pieces</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in details.Rows)
+                    {
+                        <tr>
+                            <td>@row["CategoryName"]</td>
+                            <td>@DocumentPrintFormat.DenominationText(row["Denomination"])</td>
+                            <td class="num">@row["PiecesPerSheet"]</td>
+                            <td class="num">@row["ReturnSheets"]</td>
+                            <td class="num">@row["ReturnLoosePieces"]</td>
+                            <td class="num">@row["ReturnTotalPieces"]</td>
+                            <td class="muted">@row["ReturnRemarks"]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Stock added back</h2>
+            <p>Stock lines recorded by this return.</p>
+        </div>
+    </div>
+
+    @if (stock.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No stock lines</strong>Stock is added back when the return is posted.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Denomination</th>
+                        <th class="num">Box</th>
+                        <th class="num">Packet</th>
+                        <th class="num">Sheet</th>
+                        <th class="num">Stamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in stock.Rows)
+                    {
+                        <tr>
+                            <td>@row["Category"]</td>
+                            <td>@DocumentPrintFormat.DenominationText(row["Denomination"])</td>
+                            <td class="num">@row["BoxQty"]</td>
+                            <td class="num">@row["PacketQty"]</td>
+                            <td class="num">@row["SheetQty"]</td>
+                            <td class="num">@row["StampQty"]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

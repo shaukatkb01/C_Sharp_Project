@@ -1,0 +1,558 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\C_Sharp_Project\\SupplyBranchWeb\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Shauk\\AppData\\Local\\Temp\\.vsdbgsrc\\ae208d31bd50466e2a1c34c6c3dfbaa0dee1e8b53a2b1b27aebced66f685ac48\\ReportsController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\controllers\\reportscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\controllers\\reportscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\wwwroot\\js\\site.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\wwwroot\\js\\site.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\administration\\backup.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\administration\\backup.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\shared\\_backupfolderpicker.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\shared\\_backupfolderpicker.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\controllers\\administrationcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\controllers\\administrationcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\helpers\\databasebackupservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\helpers\\databasebackupservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\account\\logout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\account\\logout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\C_Sharp_Project\\SupplyBranch.com\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\OfficeZone\\Index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Views\\OfficeZone\\Index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\Office\\Index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Views\\Office\\Index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\StampCategory\\Index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Views\\StampCategory\\Index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\C_Sharp_Project\\SupplyBranchWeb\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\C_Sharp_Project\\SupplyBranchWeb\\wwwroot\\js\\site.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:wwwroot\\js\\site.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\officezone\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\officezone\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\office\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\office\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\stampcategory\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\stampcategory\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\denomination\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\denomination\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\models\\dashboardviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\models\\dashboardviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\supply\\performa.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\supply\\performa.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\reports\\_printdispatch.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\reports\\_printdispatch.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|d:\\c_sharp_project\\supplybranchweb\\supplybranchweb\\views\\reports\\_printinvoice.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B89218E0-8E3C-36B4-8E90-00B753CABFFA}|SupplyBranchWeb\\SupplyBranchWeb.csproj|solutionrelative:supplybranchweb\\views\\reports\\_printinvoice.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 5,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3fd5e0cc-709a-4f8c-94c3-7f0f8dff5bb2}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{fbcae063-e2c0-4ab1-a516-996ea3dafb72}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ReportsController.cs",
+              "DocumentMoniker": "C:\\Users\\Shauk\\AppData\\Local\\Temp\\.vsdbgsrc\\ae208d31bd50466e2a1c34c6c3dfbaa0dee1e8b53a2b1b27aebced66f685ac48\\ReportsController.cs",
+              "ToolTip": "C:\\Users\\Shauk\\AppData\\Local\\Temp\\.vsdbgsrc\\ae208d31bd50466e2a1c34c6c3dfbaa0dee1e8b53a2b1b27aebced66f685ac48\\ReportsController.cs [Read Only]",
+              "ViewState": "AgIAACEBAAAAAAAAAAAcwDIBAAACAAAAAQAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-20T05:36:40.425Z",
+              "EditorCaption": " [Read Only]",
+              "OwnerCaption": "ReportsController.cs"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "_PrintDispatch.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Reports\\_PrintDispatch.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Reports\\_PrintDispatch.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Reports\\_PrintDispatch.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Reports\\_PrintDispatch.cshtml",
+              "ViewState": "AgIAAE8AAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-20T06:03:28.347Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ReportsController.cs",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Controllers\\ReportsController.cs",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Controllers\\ReportsController.cs",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Controllers\\ReportsController.cs",
+              "RelativeToolTip": "SupplyBranchWeb\\Controllers\\ReportsController.cs",
+              "ViewState": "AgIAAB4BAAAAAAAAAAAcwC8BAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-20T05:33:13.931Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "_BackupFolderPicker.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Shared\\_BackupFolderPicker.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Shared\\_BackupFolderPicker.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Shared\\_BackupFolderPicker.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Shared\\_BackupFolderPicker.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-20T04:53:02.359Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "site.css",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\wwwroot\\css\\site.css",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "SupplyBranchWeb\\wwwroot\\css\\site.css",
+              "ViewState": "AgIAAKwBAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-12-18T05:14:58.298Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\appsettings.json",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\appsettings.json",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\appsettings.json",
+              "RelativeToolTip": "SupplyBranchWeb\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAB5AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-19T17:25:55.944Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "Performa.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Supply\\Performa.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Supply\\Performa.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Supply\\Performa.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Supply\\Performa.cshtml",
+              "ViewState": "AgIAAEcAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-20T05:15:54.1Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
+              "Title": "_PrintInvoice.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Reports\\_PrintInvoice.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Reports\\_PrintInvoice.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Reports\\_PrintInvoice.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Reports\\_PrintInvoice.cshtml",
+              "ViewState": "AgIAAAEAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-20T06:06:52.352Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Backup.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Administration\\Backup.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Administration\\Backup.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Administration\\Backup.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Administration\\Backup.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-20T04:44:22.239Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "site.js",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\wwwroot\\js\\site.js",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\wwwroot\\js\\site.js",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\wwwroot\\js\\site.js",
+              "RelativeToolTip": "SupplyBranchWeb\\wwwroot\\js\\site.js",
+              "ViewState": "AgIAAO8AAAAAAAAAAAAwwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-12-18T05:14:58.573Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "AdministrationController.cs",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Controllers\\AdministrationController.cs",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Controllers\\AdministrationController.cs",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Controllers\\AdministrationController.cs",
+              "RelativeToolTip": "SupplyBranchWeb\\Controllers\\AdministrationController.cs",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAgwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-20T04:44:22.026Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAGgAAAAAAAAAAAAewAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-20T04:43:59.401Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "AccountController.cs",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Controllers\\AccountController.cs",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Controllers\\AccountController.cs",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Controllers\\AccountController.cs",
+              "RelativeToolTip": "SupplyBranchWeb\\Controllers\\AccountController.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAowAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-20T04:43:59.228Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "DatabaseBackupService.cs",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Helpers\\DatabaseBackupService.cs",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Helpers\\DatabaseBackupService.cs",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Helpers\\DatabaseBackupService.cs",
+              "RelativeToolTip": "SupplyBranchWeb\\Helpers\\DatabaseBackupService.cs",
+              "ViewState": "AgIAAB4AAAAAAAAAAIAwwKoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-20T04:43:39.519Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Logout.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Account\\Logout.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Account\\Logout.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Account\\Logout.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Account\\Logout.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAC8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-20T04:44:07.21Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Program.cs",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Program.cs",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Program.cs",
+              "RelativeToolTip": "SupplyBranchWeb\\Program.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAwwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-20T04:43:58.093Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Home\\Index.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAANYAAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-19T18:50:11.267Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Controllers\\HomeController.cs",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "SupplyBranchWeb\\Controllers\\HomeController.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-19T18:50:11.109Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranch.com\\appsettings.json",
+              "RelativeDocumentMoniker": "..\\SupplyBranch.com\\appsettings.json",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranch.com\\appsettings.json",
+              "RelativeToolTip": "..\\SupplyBranch.com\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-20T04:33:53.316Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "DashboardViewModel.cs",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Models\\DashboardViewModel.cs",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Models\\DashboardViewModel.cs",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Models\\DashboardViewModel.cs",
+              "RelativeToolTip": "SupplyBranchWeb\\Models\\DashboardViewModel.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAABOwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-19T18:50:09.572Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\StampCategory\\Index.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\StampCategory\\Index.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\StampCategory\\Index.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\StampCategory\\Index.cshtml",
+              "ViewState": "AgIAABkAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-18T05:14:58.146Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Office\\Index.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Office\\Index.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Office\\Index.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Office\\Index.cshtml",
+              "ViewState": "AgIAABoAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-18T05:14:57.941Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\OfficeZone\\Index.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\OfficeZone\\Index.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\OfficeZone\\Index.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\OfficeZone\\Index.cshtml",
+              "ViewState": "AgIAABYAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-18T05:14:57.128Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "site.js",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\wwwroot\\js\\site.js",
+              "RelativeDocumentMoniker": "wwwroot\\js\\site.js",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\wwwroot\\js\\site.js",
+              "RelativeToolTip": "wwwroot\\js\\site.js",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-12-18T05:14:46.107Z",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "site.css",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "wwwroot\\css\\site.css",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "wwwroot\\css\\site.css",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-12-18T05:14:45.922Z",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\StampCategory\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\StampCategory\\Index.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\StampCategory\\Index.cshtml",
+              "RelativeToolTip": "Views\\StampCategory\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-18T05:14:45.105Z",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\Office\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Office\\Index.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\Office\\Index.cshtml",
+              "RelativeToolTip": "Views\\Office\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-18T05:14:44.874Z",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\OfficeZone\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\OfficeZone\\Index.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\Views\\OfficeZone\\Index.cshtml",
+              "RelativeToolTip": "Views\\OfficeZone\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-18T05:14:44.505Z",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Denomination\\Index.cshtml",
+              "RelativeDocumentMoniker": "SupplyBranchWeb\\Views\\Denomination\\Index.cshtml",
+              "ToolTip": "D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\Views\\Denomination\\Index.cshtml",
+              "RelativeToolTip": "SupplyBranchWeb\\Views\\Denomination\\Index.cshtml",
+              "ViewState": "AgIAABoAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-18T05:16:52.256Z",
+              "OwnerCaption": "%2"
+            }
+          ]
+        },
+        {
+          "DockedWidth": 79,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

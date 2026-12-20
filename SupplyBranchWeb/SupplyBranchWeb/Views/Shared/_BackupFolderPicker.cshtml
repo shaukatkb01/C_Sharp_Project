@@ -1,0 +1,19 @@
+<div class="folder-picker" id="backupFolderPicker" hidden>
+    <div class="folder-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="folderPickerTitle">
+        <div class="card-head">
+            <div>
+                <h2 id="folderPickerTitle">Browse server folders</h2>
+                <p>Choose where the SQL Server backup file will be saved.</p>
+            </div>
+            <button type="button" class="icon-btn" data-folder-close aria-label="Close folder browser">×</button>
+        </div>
+        <div class="folder-picker-path" data-folder-current></div>
+        <div class="folder-picker-list" data-folder-list></div>
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-folder-up disabled>Up one level</button>
+            <button type="button" class="btn btn-primary" data-folder-select>Select this folder</button>
+            <button type="button" class="btn btn-secondary" data-folder-close>Cancel</button>
+        </div>
+        <div class="help" data-folder-error role="alert"></div>
+    </div>
+</div>

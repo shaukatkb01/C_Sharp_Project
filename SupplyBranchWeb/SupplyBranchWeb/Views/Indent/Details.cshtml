@@ -1,0 +1,98 @@
+@inject SupplyBranchWeb.Services.PermissionService Permissions
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Indent Details";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    System.Data.DataRow header = (System.Data.DataRow)ViewBag.Header;
+    System.Data.DataTable details = ViewBag.Details as System.Data.DataTable ?? new System.Data.DataTable();
+    bool hasSupply = ViewBag.HasSupply is bool b && b;
+    string officeName = ViewBag.OfficeName as string ?? string.Empty;
+
+    int totalPieces = 0;
+    foreach (System.Data.DataRow r in details.Rows)
+        totalPieces += Convert.ToInt32(r["TotalPieces"]);
+
+    bool canCorrect = Permissions.Can("IndentCorrection");
+    bool canSupply = Permissions.Can("SupplySearch");
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>Indent @header["IndentNo"]</h2>
+            <p>@officeName · @Convert.ToDateTime(header["IndentDate"]).ToString("dd-MM-yyyy")</p>
+        </div>
+        <div class="table-actions">
+            @if (canSupply)
+            {
+                <a class="btn btn-primary" asp-controller="Supply" asp-action="Create" asp-route-indentId="@header["IndentID"]">Make supply</a>
+            }
+            @if (canCorrect && !hasSupply)
+            {
+                <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@header["IndentID"]">Edit</a>
+            }
+            <a class="btn btn-secondary" asp-action="Index">Back</a>
+        </div>
+    </div>
+
+    @if (hasSupply)
+    {
+        <div class="alert alert-warning">Supply has already been processed for this indent, so it cannot be edited.</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Convert.ToString(header["Remarks"])))
+    {
+        <p class="muted" style="margin-bottom:12px;"><strong>Remarks:</strong> @header["Remarks"]</p>
+    }
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Items</h2>
+            <p>@details.Rows.Count item(s) · @totalPieces.ToString("N0") total pieces</p>
+        </div>
+    </div>
+
+    @if (details.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No items</strong>This indent has no item lines.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Denomination</th>
+                        <th class="num">Sheets</th>
+                        <th class="num">Loose pieces</th>
+                        <th class="num">Pieces / Sheet</th>
+                        <th class="num">Total pieces</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in details.Rows)
+                    {
+                        <tr>
+                            <td>@row["Category"]</td>
+                            <td>@DocumentPrintFormat.DenominationText(row["Denomination"])</td>
+                            <td class="num">@row["SheetQty"]</td>
+                            <td class="num">@row["PieceQty"]</td>
+                            <td class="num">@row["PiecesPerSheet"]</td>
+                            <td class="num">@row["TotalPieces"]</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="totals-row">
+                        <td colspan="5">Total</td>
+                        <td class="num">@totalPieces</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>

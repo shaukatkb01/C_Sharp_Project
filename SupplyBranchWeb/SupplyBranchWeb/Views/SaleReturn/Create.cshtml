@@ -1,0 +1,214 @@
+﻿@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Sale Return Entry";
+    ViewData["Subtitle"] = "Supply Operations";
+
+    int returnId = ViewBag.ReturnId is int rid ? rid : 0;
+    int supplyId = ViewBag.SupplyId is int sid ? sid : 0;
+    string returnNo = ViewBag.ReturnNo as string ?? string.Empty;
+    string financialYear = ViewBag.FinancialYear as string ?? string.Empty;
+    string returnDate = ViewBag.ReturnDate as string ?? DateTime.Today.ToString("yyyy-MM-dd");
+    string remarks = ViewBag.Remarks as string ?? string.Empty;
+
+    System.Data.DataTable issued = ViewBag.IssuedSupplies as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable items = ViewBag.Items as System.Data.DataTable ?? new System.Data.DataTable();
+    System.Data.DataTable supplyInfo = ViewBag.SupplyInfo as System.Data.DataTable ?? new System.Data.DataTable();
+    string supplyNo = supplyInfo.Rows.Count > 0 ? Convert.ToString(supplyInfo.Rows[0]["SupplyNo"]) ?? string.Empty : string.Empty;
+    string officeName = supplyInfo.Rows.Count > 0 && supplyInfo.Columns.Contains("OfficeName")
+        ? Convert.ToString(supplyInfo.Rows[0]["OfficeName"]) ?? string.Empty : string.Empty;
+}
+
+@functions {
+    static int GetInt(System.Data.DataRow row, string column)
+    {
+        return row.Table.Columns.Contains(column) && row[column] != DBNull.Value
+            ? Convert.ToInt32(row[column])
+            : 0;
+    }
+
+    static string GetStr(System.Data.DataRow row, string column)
+    {
+        return row.Table.Columns.Contains(column) && row[column] != DBNull.Value
+            ? Convert.ToString(row[column]) ?? string.Empty
+            : string.Empty;
+    }
+}
+
+<div class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+        <div>
+            <h2>@(returnId > 0 ? "Edit sale return" : "New sale return")</h2>
+            <p>Return issued stock and add it back to stock.</p>
+        </div>
+        <a class="btn btn-secondary" asp-action="Index">Back to list</a>
+    </div>
+
+    <form method="get" asp-action="Create" class="toolbar" style="margin-bottom:8px;">
+        <input type="hidden" name="id" value="@returnId" />
+        <div class="field" style="flex:1 1 320px;">
+            <label for="supplyPicker">Issued supply</label>
+            <select name="supplyId" id="supplyPicker">
+                <option value="">Select an issued supplyâ€¦</option>
+                @foreach (System.Data.DataRow s in issued.Rows)
+                {
+                    <option value="@s["SupplyID"]" selected="@(Convert.ToInt32(s["SupplyID"]) == supplyId)">
+                        @s["SupplyNo"] â€” @s["OfficeName"] (@Convert.ToDateTime(s["SupplyDate"]).ToString("dd-MM-yyyy"))
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <button type="submit" class="btn btn-secondary">Load supply</button>
+        </div>
+    </form>
+
+    @if (supplyId <= 0)
+    {
+        <div class="empty-state"><strong>Select a supply</strong>Choose an issued supply above to begin a return.</div>
+    }
+    else
+    {
+        <form method="post" asp-action="Save" id="returnForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnId" value="@returnId" />
+            <input type="hidden" name="supplyId" value="@supplyId" />
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="returnNo">Return No <span class="req">*</span></label>
+                    <input type="text" name="returnNo" id="returnNo" value="@returnNo" maxlength="30" required autocomplete="off" />
+                </div>
+                <div class="field">
+                    <label for="returnDate">Return date <span class="req">*</span></label>
+                    <input type="date" name="returnDate" id="returnDate" value="@returnDate" required />
+                </div>
+                <div class="field">
+                    <label>Financial year</label>
+                    <input type="text" value="@financialYear" readonly />
+                </div>
+                <div class="field">
+                    <label>Supply No</label>
+                    <input type="text" value="@supplyNo" readonly />
+                </div>
+                <div class="field" style="grid-column:1/-1;">
+                    <label for="remarks">Remarks</label>
+                    <input type="text" name="remarks" id="remarks" value="@remarks" maxlength="250" />
+                </div>
+            </div>
+
+            <div class="card-head" style="padding-left:0;padding-right:0;margin-top:6px;">
+                <div>
+                    <h2 style="font-size:15px;">Return items &amp; stock entry</h2>
+                    <p>Enter the quantity being returned and the stock packing to add back.</p>
+                </div>
+            </div>
+
+            @if (items.Rows.Count == 0)
+            {
+                <div class="empty-state"><strong>No items</strong>This supply has no lines available for return.</div>
+            }
+            else
+            {
+                <div class="table-wrap" style="margin-bottom:16px;">
+                    <table class="data" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Denom.</th>
+                                <th class="num">Pcs/Sheet</th>
+                                <th class="num">Issued sheets</th>
+                                <th class="num">Issued pieces</th>
+                                <th class="num">Returned</th>
+                                <th class="num">Max returnable</th>
+                                <th class="num" style="min-width:90px;">Return sheets</th>
+                                <th class="num" style="min-width:90px;">Return pieces</th>
+                                <th class="num">Return total</th>
+                                <th style="min-width:100px;">Remarks</th>
+                                <th class="num" style="min-width:70px;">Box</th>
+                                <th class="num" style="min-width:70px;">Packet</th>
+                                <th class="num" style="min-width:70px;">Sheet</th>
+                                <th class="num" style="min-width:70px;">Stamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsBody">
+                            @foreach (System.Data.DataRow row in items.Rows)
+                            {
+                                int detailId = GetInt(row, "SupplyDetailID");
+                                int categoryId = GetInt(row, "CategoryID");
+                                int denominationId = GetInt(row, "DenominationID");
+                                int pps = GetInt(row, "PiecesPerSheet");
+                                int maxReturnable = GetInt(row, "MaxReturnable");
+                                int returnSheets = GetInt(row, "ReturnSheets");
+                                int returnPieces = GetInt(row, "ReturnPieces");
+                                string returnRemarks = GetStr(row, "ReturnRemarks");
+                                <tr class="item-row">
+                                    <td>
+                                        @row["CategoryName"]
+                                        <input type="hidden" name="supplyDetailId" value="@detailId" />
+                                        <input type="hidden" name="categoryId" value="@categoryId" />
+                                        <input type="hidden" name="denominationId" value="@denominationId" />
+                                        <input type="hidden" name="piecesPerSheet" value="@pps" />
+                                        <input type="hidden" name="maxReturnable" value="@maxReturnable" />
+                                    </td>
+                                    <td>@DocumentPrintFormat.DenominationText(row["Denomination"])</td>
+                                    <td class="num">@pps</td>
+                                    <td class="num">@row["IssuedSheets"]</td>
+                                    <td class="num">@row["IssuedPieces"]</td>
+                                    <td class="num">@row["AlreadyReturned"]</td>
+                                    <td class="num">@maxReturnable</td>
+                                    <td><input type="number" name="returnSheets" class="sheets" min="0" step="1" value="@returnSheets" /></td>
+                                    <td><input type="number" name="returnPieces" class="pieces" min="0" step="1" value="@returnPieces" /></td>
+                                    <td class="num total-cell">@((returnSheets * pps) + returnPieces)</td>
+                                    <td><input type="text" name="returnRemarks" value="@returnRemarks" maxlength="150" /></td>
+                                    <td><input type="number" name="stockBox" min="0" step="1" value="@(GetInt(row, "StockBox"))" /></td>
+                                    <td><input type="number" name="stockPacket" min="0" step="1" value="@(GetInt(row, "StockPacket"))" /></td>
+                                    <td><input type="number" name="stockSheet" min="0" step="1" value="@(GetInt(row, "StockSheet"))" /></td>
+                                    <td><input type="number" name="stockStamp" min="0" step="1" value="@(GetInt(row, "StockStamp"))" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-actions sticky-actions">
+                    <button type="submit" name="action" value="draft" class="btn btn-secondary">Save draft</button>
+                    <button type="submit" name="action" value="post" class="btn btn-primary"
+                            data-confirm="Post this return and add stock back?">Post return</button>
+                    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+                </div>
+            }
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var body = document.getElementById('itemsBody');
+            if (!body) return;
+
+            function updateRow(row) {
+                var sheets = parseInt(row.querySelector('.sheets').value || '0', 10) || 0;
+                var pieces = parseInt(row.querySelector('.pieces').value || '0', 10) || 0;
+                var pps = parseInt(row.querySelector('input[name="piecesPerSheet"]').value || '0', 10) || 0;
+                row.querySelector('.total-cell').textContent = (sheets * pps) + pieces;
+            }
+
+            Array.prototype.forEach.call(body.querySelectorAll('.item-row'), function (row) {
+                row.querySelector('.sheets').addEventListener('input', function () { updateRow(row); });
+                row.querySelector('.pieces').addEventListener('input', function () { updateRow(row); });
+                updateRow(row);
+            });
+
+            var picker = document.getElementById('supplyPicker');
+            if (picker) {
+                picker.addEventListener('change', function () {
+                    if (this.value) {
+                        this.form.submit();
+                    }
+                });
+            }
+        })();
+    </script>
+}
+

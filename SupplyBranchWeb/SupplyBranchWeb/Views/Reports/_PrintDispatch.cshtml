@@ -1,0 +1,125 @@
+@model SupplyBranchWeb.Models.SupplyDocumentPage
+@using SupplyBranchWeb.Helpers
+@using System.Globalization
+@{
+    System.Data.DataRow h = Model.Header;
+    List<System.Data.DataRow> lines = Model.Lines;
+    decimal totalFace = lines.Sum(line => DocumentPrintFormat.FaceValue(line));
+    string packing = DocumentPrintFormat.PackingText(h);
+    decimal footerOffset = Math.Max(0, lines.Count - 1) * 0.25m;
+    string footerOffsetInches = footerOffset.ToString(CultureInfo.InvariantCulture);
+}
+<div class="rdlc-page" style="min-height:calc(11.19in + @(footerOffsetInches)in);">
+    <div class="abs" style="top:0.35938in;left:0.25522in;width:1.20833in;">C.C.S.3</div>
+
+    <div class="abs bold ctr" style="top:0;left:0.26913in;width:7.27778in;height:0.8316in;font-size:11pt;">
+        <div>PAKISTAN POST</div>
+        <div>OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+        <div>ST-3, SECTOR-26,G.P.O. COMPOUND</div>
+        <div>KORANGI INDUSTRAIL AREA KARACHI.</div>
+    </div>
+
+    <div class="abs bold" style="top:0.90104in;left:3.12725in;width:2.52728in;font-size:18pt;">DESPATCH NOTE</div>
+
+    <div class="abs" style="top:0.84549in;left:0.2483in;width:1.84375in;height:0.70313in;font-size:11pt;">
+        Asst.Controller of Stamps, Central Stamps Store, Karachi.
+    </div>
+
+    <div class="abs" style="top:1.25868in;left:2.71058in;width:4.83633in;text-align:right;font-size:11pt;">
+        Despatch Note No. <span class="bold">@DocumentPrintFormat.Text(h["SupplyNo"])</span>
+    </div>
+
+    <div class="abs" style="top:1.625in;left:1.50225in;width:6.04467in;font-size:11pt;">
+        Please despatch the following to the <span class="bold und">@DocumentPrintFormat.Text(h["OfficeName"])</span>
+    </div>
+
+    <div class="abs" style="top:2.04044in;left:0.49182in;width:1.60023in;font-size:11pt;">insured for Rs.</div>
+
+    <div class="abs" style="top:2.36474in;left:0.49182in;width:7.05509in;height:0.37709in;font-size:11pt;">
+        With refrence to his Indent No. <span class="bold und">@DocumentPrintFormat.Text(h["IndentNo"])</span>
+        Dated <span class="bold">@DocumentPrintFormat.ReportDate(h["IndentDate"])</span>
+        <span class="bold und">@DocumentPrintFormat.Text(h["DispatchMode"])</span> _
+    </div>
+
+    <div class="abs" style="top:2.92029in;left:0.49182in;width:1.29165in;height:0.30208in;font-size:11pt;">Demand Note No</div>
+    <div class="abs bold" style="top:2.97237in;left:2.36333in;width:1.86914in;font-size:11pt;">@DocumentPrintFormat.Text(h["SupplyNo"])</div>
+
+    <div class="abs" style="top:3.39946in;left:0.49182in;width:1.29165in;font-size:11pt;">Dated</div>
+    <div class="abs bold" style="top:3.39946in;left:2.36333in;width:1.86914in;font-size:11pt;">@DocumentPrintFormat.ReportDate(h["SupplyDate"])</div>
+
+    <div class="abs" style="top:3.82654in;left:0.51266in;width:1.2708in;font-size:11pt;">Invoice No.</div>
+    <div class="abs" style="top:3.82654in;left:2.35641in;width:1.86914in;font-size:11pt;">@DocumentPrintFormat.Text(h["InvoiceNo"])</div>
+
+    <div class="abs ctr" style="top:3.51404in;left:5.33213in;width:2.21478in;height:0.5625in;font-size:11pt;">
+        <div>Dy. Controller Stamps/</div>
+        <div>Accounts Officer</div>
+    </div>
+
+    <div style="position:absolute;top:4.14599in;left:0.07517in;width:7.47174in;">
+        <table style="width:7.47174in;">
+            <colgroup>
+                <col style="width:2.82832in" />
+                <col style="width:0.41667in" />
+                <col style="width:0.68855in" />
+                <col style="width:0.59375in" />
+                <col style="width:0.95487in" />
+                <col style="width:0.54167in" />
+                <col style="width:0.64583in" />
+                <col style="width:0.80208in" />
+            </colgroup>
+            <tbody>
+                <tr style="height:0.83in;">
+                    <td class="ctr bold">Description</td>
+                    <td class="ctr bold">Set of Each Sheet</td>
+                    <td class="ctr bold">QTY</td>
+                    <td class="ctr bold">No Of Lose Pices</td>
+                    <td class="ctr bold">Face<br />Value<br />________<br />Rs.</td>
+                    <td class="ctr bold" style="font-size:11pt;">Selling rate</td>
+                    <td class="ctr bold" style="font-size:11pt;">Selling value<br />_____<br />Rs.</td>
+                    <td class="ctr bold" style="font-size:11pt;">Remarks</td>
+                </tr>
+                @for (int i = 0; i < lines.Count; i++)
+                {
+                    System.Data.DataRow line = lines[i];
+                    <tr style="height:0.25in;">
+                        <td>@DocumentPrintFormat.Description(line)</td>
+                        <td class="ctr">@DocumentPrintFormat.Int(line["PiecesPerSheet"])</td>
+                        <td class="num">@DocumentPrintFormat.Int(line["SupplySheets"])</td>
+                        <td class="num">@DocumentPrintFormat.Int(line["SupplyPieces"])</td>
+                        <td class="num">@DocumentPrintFormat.FaceValueText(line)</td>
+                        <td class="ctr">0</td>
+                        <td class="ctr">0</td>
+                        <td>@(i == 0 ? packing : string.Empty)</td>
+                    </tr>
+                }
+                <tr style="height:0.25in;">
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td style="border:0;"></td>
+                    <td class="num" style="border:0;">@DocumentPrintFormat.Number(totalFace)</td>
+                    <td style="border:0;"></td>
+                    <td class="ctr" style="border:0;">0</td>
+                    <td style="border:0;"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="abs" style="top:calc(5.53501in + @(footerOffsetInches)in);left:4.2363in;width:1.32103in;font-size:11pt;">Sales Tax</div>
+    <div class="abs num" style="top:calc(5.54543in + @(footerOffsetInches)in);left:5.73441in;width:0.78125in;">0</div>
+
+    <div class="abs" style="top:calc(5.76418in + @(footerOffsetInches)in);left:4.2363in;width:1.32103in;font-size:11pt;">Total</div>
+    <div class="abs num" style="top:calc(5.7746in + @(footerOffsetInches)in);left:5.73441in;width:0.78125in;">0</div>
+
+    <div class="abs" style="top:calc(6.12182in + @(footerOffsetInches)in);left:0.12106in;width:4.19334in;font-size:11pt;">Invoice Prepared by.______________________________</div>
+    <div class="abs" style="top:calc(6.43085in + @(footerOffsetInches)in);left:0.12106in;width:4.19334in;font-size:11pt;">Checked by____________________________________</div>
+    <div class="abs" style="top:calc(6.78849in + @(footerOffsetInches)in);left:0.12106in;width:4.18291in;font-size:11pt;">Reconciled by _________________________________</div>
+    <div class="abs" style="top:calc(7.11835in + @(footerOffsetInches)in);left:0.12106in;width:4.19334in;font-size:11pt;">Entered in sales day book by _____________________</div>
+
+    <div class="abs" style="top:calc(6.01418in + @(footerOffsetInches)in);left:4.50713in;width:2.74811in;font-size:11pt;">
+        Depatched on &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; @DocumentPrintFormat.ReportDate(h["SupplyDate"])
+    </div>
+
+    <div class="abs ctr" style="top:calc(7.11835in + @(footerOffsetInches)in);left:5.17934in;width:2.36757in;font-size:11pt;">Asst. Supdt. (Stamps)</div>
+</div>

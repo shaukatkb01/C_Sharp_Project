@@ -1,0 +1,203 @@
+@model System.Data.DataTable
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Unit Conversion";
+    ViewData["Subtitle"] = "Masters";
+    System.Data.DataTable categories = ViewBag.Categories as System.Data.DataTable ?? new System.Data.DataTable();
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Conversions</h2>
+                <p>@Model.Rows.Count conversion rule(s)</p>
+            </div>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="empty-state"><strong>No unit conversions yet</strong>Add the first conversion rule.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Denomination</th>
+                            <th class="num">Packets / Box</th>
+                            <th class="num">Sheets / Packet</th>
+                            <th class="num">Pieces / Sheet</th>
+                            <th style="width:130px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row["Category"]</td>
+                                <td>@DocumentPrintFormat.Denomination(row["Denomination"])</td>
+                                <td class="num">@row["PacketsPerBox"]</td>
+                                <td class="num">@row["SheetsPerPacket"]</td>
+                                <td class="num">@row["PiecesPerSheet"]</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                data-edit
+                                                data-id="@row["ConversionID"]"
+                                                data-category="@row["CategoryID"]"
+                                                data-denomination="@row["DenominationID"]"
+                                                data-dentext="@DocumentPrintFormat.Denomination(row["Denomination"])"
+                                                data-packets="@row["PacketsPerBox"]"
+                                                data-sheets="@row["SheetsPerPacket"]"
+                                                data-pieces="@row["PiecesPerSheet"]"
+                                                data-remarks="@row["Remarks"]">Edit</button>
+                                        <form method="post" asp-action="Delete" class="mb-0" data-confirm="Delete this conversion?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row["ConversionID"]" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2 id="formTitle">Add conversion</h2>
+                <p>Define how a denomination packs into boxes.</p>
+            </div>
+        </div>
+
+        <form method="post" asp-action="Save" id="conversionForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ConversionID" id="ConversionID" value="0" />
+
+            <div class="form-grid">
+                <div class="field" style="grid-column:1/-1;">
+                    <label for="CategoryID">Category <span class="req">*</span></label>
+                    <select name="CategoryID" id="CategoryID" required>
+                        <option value="">Select category</option>
+                        @foreach (System.Data.DataRow category in categories.Rows)
+                        {
+                            <option value="@category["CategoryID"]">@category["Name"]</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="field" style="grid-column:1/-1;">
+                    <label for="DenominationID">Denomination <span class="req">*</span></label>
+                    <select name="DenominationID" id="DenominationID" required>
+                        <option value="">Select category first</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="PacketsPerBox">Packets / Box <span class="req">*</span></label>
+                    <input type="number" name="PacketsPerBox" id="PacketsPerBox" min="1" step="1" required />
+                </div>
+                <div class="field">
+                    <label for="SheetsPerPacket">Sheets / Packet <span class="req">*</span></label>
+                    <input type="number" name="SheetsPerPacket" id="SheetsPerPacket" min="1" step="1" required />
+                </div>
+                <div class="field">
+                    <label for="PiecesPerSheet">Pieces / Sheet <span class="req">*</span></label>
+                    <input type="number" name="PiecesPerSheet" id="PiecesPerSheet" min="1" step="1" required />
+                </div>
+                <div class="field">
+                    <label for="Remarks">Remarks</label>
+                    <input type="text" name="Remarks" id="Remarks" maxlength="200" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveBtn">Save conversion</button>
+                <button type="button" class="btn btn-secondary" id="cancelEdit" style="display:none;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('conversionForm');
+            var idInput = document.getElementById('ConversionID');
+            var category = document.getElementById('CategoryID');
+            var denomination = document.getElementById('DenominationID');
+            var title = document.getElementById('formTitle');
+            var saveBtn = document.getElementById('saveBtn');
+            var cancel = document.getElementById('cancelEdit');
+
+            function loadDenominations(categoryId, selectedId, selectedText) {
+                denomination.innerHTML = '<option value="">Loading…</option>';
+
+                if (!categoryId) {
+                    denomination.innerHTML = '<option value="">Select category first</option>';
+                    return;
+                }
+
+                fetch('@Url.Action("Denominations", "UnitConversion")?categoryId=' + encodeURIComponent(categoryId))
+                    .then(function (r) { return r.json(); })
+                    .then(function (items) {
+                        denomination.innerHTML = '<option value="">Select denomination</option>';
+                        var found = false;
+                        items.forEach(function (item) {
+                            var opt = document.createElement('option');
+                            opt.value = item.id;
+                            opt.textContent = item.text;
+                            if (selectedId && String(item.id) === String(selectedId)) { opt.selected = true; found = true; }
+                            denomination.appendChild(opt);
+                        });
+                        if (selectedId && !found && selectedText) {
+                            var opt = document.createElement('option');
+                            opt.value = selectedId;
+                            opt.textContent = selectedText;
+                            opt.selected = true;
+                            denomination.appendChild(opt);
+                        }
+                    });
+            }
+
+            category.addEventListener('change', function () {
+                if (idInput.value !== '0') return;
+                loadDenominations(this.value, null, null);
+            });
+
+            function resetForm() {
+                form.reset();
+                idInput.value = '0';
+                title.textContent = 'Add conversion';
+                saveBtn.textContent = 'Save conversion';
+                cancel.style.display = 'none';
+                denomination.innerHTML = '<option value="">Select category first</option>';
+            }
+
+            document.querySelectorAll('[data-edit]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    idInput.value = button.getAttribute('data-id');
+                    category.value = button.getAttribute('data-category');
+                    document.getElementById('PacketsPerBox').value = button.getAttribute('data-packets');
+                    document.getElementById('SheetsPerPacket').value = button.getAttribute('data-sheets');
+                    document.getElementById('PiecesPerSheet').value = button.getAttribute('data-pieces');
+                    document.getElementById('Remarks').value = button.getAttribute('data-remarks');
+                    loadDenominations(button.getAttribute('data-category'),
+                        button.getAttribute('data-denomination'), button.getAttribute('data-dentext'));
+                    title.textContent = 'Edit conversion';
+                    saveBtn.textContent = 'Update conversion';
+                    cancel.style.display = '';
+                });
+            });
+
+            cancel.addEventListener('click', resetForm);
+        })();
+    </script>
+}

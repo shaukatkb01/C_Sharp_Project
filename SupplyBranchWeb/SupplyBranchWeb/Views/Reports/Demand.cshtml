@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Demand Print";
+    ViewData["Subtitle"] = "Reports";
+
+    DateTime fromDate = ViewBag.FromDate is DateTime f ? f : DateTime.Today.AddMonths(-1);
+    DateTime toDate = ViewBag.ToDate is DateTime t ? t : DateTime.Today;
+    System.Data.DataTable supplies = ViewBag.Supplies as System.Data.DataTable ?? new System.Data.DataTable();
+}
+
+<div class="card no-print" style="margin-bottom:16px;">
+    <form method="get" asp-action="Demand" class="toolbar" style="padding:2px;">
+        <div class="field">
+            <label for="fromDate">From</label>
+            <input type="date" name="fromDate" id="fromDate" value="@fromDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="field">
+            <label for="toDate">To</label>
+            <input type="date" name="toDate" id="toDate" value="@toDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+            <button type="submit" class="btn btn-primary">Load supplies</button>
+        </div>
+    </form>
+</div>
+
+<form method="post" asp-action="DemandPrint" id="demandForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ids" id="idsField" />
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Approved / issued supplies</h2>
+                <p>@supplies.Rows.Count supply record(s) between @fromDate.ToString("dd-MM-yyyy") and @toDate.ToString("dd-MM-yyyy")</p>
+            </div>
+            <div class="table-actions no-print">
+                <button type="button" class="btn btn-secondary btn-sm" id="selectAll">Select all</button>
+                <button type="submit" name="report" value="demand" class="btn btn-primary btn-sm">Demand</button>
+                <button type="submit" name="report" value="dispatch" class="btn btn-primary btn-sm">Dispatch</button>
+                <button type="submit" name="report" value="memo" class="btn btn-primary btn-sm">Memo</button>
+                <button type="submit" name="report" value="invoice" class="btn btn-primary btn-sm">Invoice</button>
+            </div>
+        </div>
+
+        @if (supplies.Rows.Count == 0)
+        {
+            <div class="empty-state"><strong>No supplies</strong>No approved or issued supplies in this date range.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th style="width:40px;"></th>
+                            <th>Supply No</th>
+                            <th>Date</th>
+                            <th>Office</th>
+                            <th>Status</th>
+                            <th>Invoice No</th>
+                            <th>Packing</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in supplies.Rows)
+                        {
+                            <tr>
+                                <td><input type="checkbox" class="row-check" value="@row["SupplyID"]" style="width:auto;" /></td>
+                                <td><strong>@row["SupplyNo"]</strong></td>
+                                <td class="nowrap">@Convert.ToDateTime(row["SupplyDate"]).ToString("dd-MM-yyyy")</td>
+                                <td>@row["OfficeName"]</td>
+                                <td><span class="badge @(Convert.ToString(row["StatusName"]) == "Issued" ? "badge-issued" : "badge-approved")">@row["StatusName"]</span></td>
+                                <td class="muted">@row["InvoiceNo"]</td>
+                                <td>@row["PackingType"] @row["PackingQty"]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('demandForm');
+            var idsField = document.getElementById('idsField');
+            var checks = Array.prototype.slice.call(document.querySelectorAll('.row-check'));
+
+            form.addEventListener('submit', function (e) {
+                var selected = checks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+                if (selected.length === 0) {
+                    e.preventDefault();
+                    alert('Please select at least one supply.');
+                    return;
+                }
+                idsField.value = selected.join(',');
+            });
+
+            var selectAll = document.getElementById('selectAll');
+            if (selectAll) {
+                selectAll.addEventListener('click', function () {
+                    var allChecked = checks.length > 0 && checks.every(function (c) { return c.checked; });
+                    checks.forEach(function (c) { c.checked = !allChecked; });
+                    selectAll.textContent = allChecked ? 'Select all' : 'Clear all';
+                });
+            }
+        })();
+    </script>
+}
