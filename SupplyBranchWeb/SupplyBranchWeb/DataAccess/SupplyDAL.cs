@@ -280,6 +280,26 @@ SET XACT_ABORT ON;
 BEGIN TRAN;
 
 DECLARE @IndentID INT = (SELECT IndentID FROM SupplyMaster WHERE SupplyID = @SupplyID AND StatusID = 1);
+DECLARE @FinancialYear NVARCHAR(20);
+DECLARE @GlobalSequence INT;
+DECLARE @OfficeSequence INT;
+DECLARE @OfficeID INT;
+DECLARE @SupplyType INT;
+DECLARE @DeletedGlobalInvoiceSequence INT;
+DECLARE @DeletedOfficeInvoiceSequence INT;
+
+SELECT
+    @IndentID = SM.IndentID,
+    @FinancialYear = SM.FinancialYear,
+    @GlobalSequence = SM.GlobalSequence,
+    @OfficeSequence = SM.OfficeSequence,
+    @OfficeID = IM.OfficeID,
+    @SupplyType = SM.SupplyType,
+    @DeletedGlobalInvoiceSequence = ISNULL(SM.GlobalInvoiceSequence, 0),
+    @DeletedOfficeInvoiceSequence = ISNULL(SM.OfficeInvoiceSequence, 0)
+FROM SupplyMaster SM
+INNER JOIN IndentMaster IM ON SM.IndentID = IM.IndentID
+WHERE SM.SupplyID = @SupplyID AND SM.StatusID = 1;
 
 IF @IndentID IS NOT NULL
 BEGIN
@@ -298,6 +318,89 @@ BEGIN
                             WHEN @Supplied >= @Total THEN 7
                             ELSE 6 END
     WHERE IndentID = @IndentID;
+
+    -- Close the global sequence gap left by deleting this draft.
+    UPDATE SM
+    SET SM.GlobalSequence = SM.GlobalSequence - 1
+    FROM SupplyMaster SM
+    WHERE SM.StatusID = 1
+      AND SM.FinancialYear = @FinancialYear
+      AND SM.GlobalSequence > @GlobalSequence;
+
+    -- Close the office sequence gap left by deleting this draft.
+    UPDATE SM
+    SET SM.OfficeSequence = SM.OfficeSequence - 1
+    FROM SupplyMaster SM
+    INNER JOIN IndentMaster IM ON SM.IndentID = IM.IndentID
+    WHERE SM.StatusID = 1
+      AND SM.FinancialYear = @FinancialYear
+      AND IM.OfficeID = @OfficeID
+      AND SM.OfficeSequence > @OfficeSequence;
+
+    -- Rebuild SupplyNo for every remaining draft affected by the gap.
+    UPDATE SM
+    SET SM.SupplyNo = 'P-' + RIGHT('0000' + CAST(SM.GlobalSequence AS NVARCHAR(10)), 4)
+                    + '/' + O.OfficeCode + '-'
+                    + RIGHT('0000' + CAST(SM.OfficeSequence AS NVARCHAR(10)), 4)
+                    + '/' + SM.FinancialYear
+    FROM SupplyMaster SM
+    INNER JOIN IndentMaster IM ON SM.IndentID = IM.IndentID
+    INNER JOIN Office O ON IM.OfficeID = O.OfficeID
+    WHERE SM.StatusID = 1
+      AND SM.FinancialYear = @FinancialYear
+      AND (SM.GlobalSequence >= @GlobalSequence OR IM.OfficeID = @OfficeID AND SM.OfficeSequence >= @OfficeSequence);
+
+    -- Close the invoice sequence gap for remaining drafts only.
+    IF @DeletedGlobalInvoiceSequence > 0
+    BEGIN
+        UPDATE SM
+        SET SM.GlobalInvoiceSequence = SM.GlobalInvoiceSequence - 1
+        FROM SupplyMaster SM
+        WHERE SM.StatusID = 1
+          AND SM.FinancialYear = @FinancialYear
+          AND SM.SupplyType = @SupplyType
+          AND SM.GlobalInvoiceSequence > @DeletedGlobalInvoiceSequence;
+
+        IF @SupplyType = 1003
+        BEGIN
+            UPDATE SM
+            SET SM.OfficeInvoiceSequence = SM.OfficeInvoiceSequence - 1
+            FROM SupplyMaster SM
+            INNER JOIN IndentMaster IM ON SM.IndentID = IM.IndentID
+            WHERE SM.StatusID = 1
+              AND SM.FinancialYear = @FinancialYear
+              AND SM.SupplyType = 1003
+              AND IM.OfficeID = @OfficeID
+              AND SM.OfficeInvoiceSequence > @DeletedOfficeInvoiceSequence;
+
+            UPDATE SM
+            SET SM.InvoiceNo = 'P-PP-' + O.OfficeCode + '-'
+                             + RIGHT('0000' + CAST(SM.OfficeInvoiceSequence AS NVARCHAR(10)), 4)
+                             + '/' + SM.FinancialYear
+            FROM SupplyMaster SM
+            INNER JOIN IndentMaster IM ON SM.IndentID = IM.IndentID
+            INNER JOIN Office O ON IM.OfficeID = O.OfficeID
+            WHERE SM.StatusID = 1
+              AND SM.FinancialYear = @FinancialYear
+              AND SM.SupplyType = 1003
+              AND IM.OfficeID = @OfficeID
+              AND SM.OfficeInvoiceSequence >= @DeletedOfficeInvoiceSequence;
+        END
+        ELSE
+        BEGIN
+            UPDATE SM
+            SET SM.InvoiceNo = 'P-SP-' + RIGHT('0000' + CAST(SM.GlobalInvoiceSequence AS NVARCHAR(10)), 4)
+                             + '/' + SM.FinancialYear
+                             + '(' + O.OfficeCode + ')'
+            FROM SupplyMaster SM
+            INNER JOIN IndentMaster IM ON SM.IndentID = IM.IndentID
+            INNER JOIN Office O ON IM.OfficeID = O.OfficeID
+            WHERE SM.StatusID = 1
+              AND SM.FinancialYear = @FinancialYear
+              AND SM.SupplyType = @SupplyType
+              AND SM.GlobalInvoiceSequence >= @DeletedGlobalInvoiceSequence;
+        END
+    END
 END
 
 COMMIT TRAN;
@@ -329,13 +432,21 @@ SELECT CASE WHEN @IndentID IS NULL THEN 0 ELSE 1 END;";
 
         RemainingTotalPieces,
 
+        RemainingTotalPieces AS OriginalPendingPieces,
+        RemainingTotalPieces AS PendingPieces,
+        RemainingTotalPieces AS BalancePieces,
+
         CASE
-            WHEN RemainingTotalPieces < IndentTotalPieces
-                THEN RemainingTotalPieces
+            WHEN PiecesPerSheet > 0
+                THEN ISNULL(RemainingTotalPieces / PiecesPerSheet, 0)
             ELSE 0
-        END AS OriginalPendingPieces,
+        END AS PendingSheets,
 
         PiecesPerSheet,
+        (SELECT TOP (1) ISNULL(U.PacketsPerBox * U.SheetsPerPacket, 0)
+         FROM UnitConversionMaster U
+         WHERE U.CategoryID = vwIndentBalance.CategoryID
+           AND U.DenominationID = vwIndentBalance.DenominationID) AS SheetsPerCase,
 
         SupplySheets,
         SupplyLoosePieces,
@@ -1564,6 +1675,7 @@ SELECT
     SM.PackingQty,
     SM.DispatchMode,
     SM.InvoiceNo,
+    SM.Remarks,
 
     @AddDate AS AddDate
 
@@ -1610,6 +1722,7 @@ WHERE SM.SupplyID = @SupplyID";
                 SM.PackingQty,    
                 SM.DispatchMode,    
                 SM.InvoiceNo,    
+                SM.Remarks,
                 @AddDate AS AddDate
             FROM SupplyMaster SM
             INNER JOIN IndentMaster IM ON SM.IndentID = IM.IndentID
@@ -2794,9 +2907,24 @@ SELECT
          THEN 0
          ELSE ID.TotalPieces - ISNULL(O.OtherSupplied, 0) END AS OriginalPendingPieces,
 
+    CASE WHEN SD.PiecesPerSheet > 0
+         THEN CASE WHEN ID.TotalPieces - ISNULL(O.OtherSupplied, 0) < 0
+                   THEN 0
+                   ELSE (ID.TotalPieces - ISNULL(O.OtherSupplied, 0)) / SD.PiecesPerSheet
+              END
+         ELSE 0 END AS PendingSheets,
+
     CASE WHEN ID.TotalPieces - ISNULL(O.OtherSupplied, 0) - SD.TotalPieces < 0
          THEN 0
          ELSE ID.TotalPieces - ISNULL(O.OtherSupplied, 0) - SD.TotalPieces END AS RemainingPieces,
+
+    CASE WHEN ID.TotalPieces - ISNULL(O.OtherSupplied, 0) < 0
+         THEN 0
+         ELSE ID.TotalPieces - ISNULL(O.OtherSupplied, 0) END AS PendingPieces,
+
+    CASE WHEN ID.TotalPieces - ISNULL(O.OtherSupplied, 0) - SD.TotalPieces < 0
+         THEN 0
+         ELSE ID.TotalPieces - ISNULL(O.OtherSupplied, 0) - SD.TotalPieces END AS BalancePieces,
 
     CASE WHEN ID.TotalPieces - ISNULL(O.OtherSupplied, 0) - SD.TotalPieces < 0
          THEN 0
@@ -2805,6 +2933,10 @@ SELECT
     SD.SupplyQty    AS SupplySheets,
     SD.LoosePieces  AS SupplyPieces,
     SD.PiecesPerSheet,
+    (SELECT TOP (1) ISNULL(U.PacketsPerBox * U.SheetsPerPacket, 0)
+     FROM UnitConversionMaster U
+     WHERE U.CategoryID = SD.CategoryID
+       AND U.DenominationID = SD.DenominationID) AS SheetsPerCase,
     SD.TotalPieces  AS SupplyTotalPieces,
 
     SD.LedgerFolio,

@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Database unavailable";
+    ViewData["Subtitle"] = "Azure SQL firewall";
+}
+
+<div class="card" style="max-width:640px;margin:40px auto;text-align:center;">
+    <h2 style="margin-top:0;">Database connection blocked</h2>
+    <p class="muted">Azure SQL is blocking this server or client IP. The application cannot access the SupplyDB database until the firewall rule is added.</p>
+    <p class="muted">Azure Portal: SQL server <strong>supplybranch-sql-pk01</strong> &gt; Networking &gt; add the current client/outbound IP, then wait about five minutes.</p>
+    <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Back to login</a>
+</div>

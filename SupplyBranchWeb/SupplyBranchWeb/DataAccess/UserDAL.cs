@@ -18,6 +18,67 @@ namespace SupplyBranchWeb.DataAccess
             _logger = logger;
         }
 
+        public int MigrateLegacyPasswords()
+        {
+            int migrated = 0;
+            _db.ExecuteTransaction((connection, transaction) =>
+            {
+                using (var ensureColumn = new SqlCommand(@"
+DECLARE @maxLength smallint, @typeName sysname, @isNullable bit;
+SELECT
+    @maxLength = max_length,
+    @typeName = TYPE_NAME(user_type_id),
+    @isNullable = is_nullable
+FROM sys.columns
+WHERE object_id = OBJECT_ID(N'dbo.UsersInfo')
+  AND name = N'Password';
+
+IF @maxLength IS NULL
+    THROW 51000, 'UsersInfo.Password column was not found.', 1;
+
+IF @maxLength <> -1 AND
+   (@typeName NOT IN ('varchar', 'nvarchar') OR
+    (@typeName = 'varchar' AND @maxLength < 48) OR
+    (@typeName = 'nvarchar' AND @maxLength < 96))
+BEGIN
+    DECLARE @nullability nvarchar(10) = CASE WHEN @isNullable = 1 THEN N' NULL' ELSE N' NOT NULL' END;
+    DECLARE @alterSql nvarchar(max) = N'ALTER TABLE dbo.UsersInfo ALTER COLUMN [Password] NVARCHAR(256)' + @nullability;
+    EXEC sys.sp_executesql @alterSql;
+END", connection, transaction))
+                    ensureColumn.ExecuteNonQuery();
+
+                DataTable legacyUsers = new DataTable();
+                using (var select = new SqlCommand(@"
+SELECT UserID, Password
+FROM dbo.UsersInfo
+WHERE Password IS NOT NULL
+  AND Password <> ''
+  AND Password NOT LIKE 'P1:%'", connection, transaction))
+                using (var adapter = new SqlDataAdapter(select))
+                    adapter.Fill(legacyUsers);
+
+                foreach (DataRow row in legacyUsers.Rows)
+                {
+                    int userId = Convert.ToInt32(row["UserID"]);
+                    string oldPassword = Convert.ToString(row["Password"]) ?? string.Empty;
+                    string hashedPassword = PasswordCredential.Hash(oldPassword);
+
+                    using var update = new SqlCommand(@"
+UPDATE dbo.UsersInfo
+SET Password = @NewPassword
+WHERE UserID = @UserID AND Password = @OldPassword", connection, transaction);
+                    update.Parameters.AddWithValue("@NewPassword", hashedPassword);
+                    update.Parameters.AddWithValue("@UserID", userId);
+                    update.Parameters.AddWithValue("@OldPassword", oldPassword);
+                    migrated += update.ExecuteNonQuery();
+                }
+
+                return true;
+            });
+
+            return migrated;
+        }
+
         public bool AddUser(string fullName, string userName, string password, string email, string authorityID)
         {
             try
@@ -55,7 +116,7 @@ namespace SupplyBranchWeb.DataAccess
                 {
                     new SqlParameter("@FullName", fullName?.Trim() ?? string.Empty),
                     new SqlParameter("@UserName", userName?.Trim() ?? string.Empty),
-                    new SqlParameter("@Password", password ?? string.Empty),
+                    new SqlParameter("@Password", PasswordCredential.Hash(password ?? string.Empty)),
                     new SqlParameter("@UserEmail", string.IsNullOrWhiteSpace(email) ? (object)DBNull.Value : email.Trim()),
                     new SqlParameter("@Athu_ID", string.IsNullOrWhiteSpace(authorityID) ? (object)DBNull.Value : authorityID.Trim())
                 };
@@ -207,14 +268,7 @@ namespace SupplyBranchWeb.DataAccess
                     new SqlParameter("@UserName", userName?.Trim() ?? string.Empty)
                 };
 
-                // Log the SQL and parameter for diagnostics
-                _logger?.LogInformation("Executing SQL for login: {Sql} with UserName={UserName}", sql, userName);
-                Console.WriteLine($"[UserDAL.Login] Executing SQL: {sql.Replace("\n", " ")}");
-                Console.WriteLine($"[UserDAL.Login] Parameter @UserName = '{userName}'");
-
                 DataTable dt = _db.ExecuteQuery(sql, parameters);
-
-                Console.WriteLine($"[UserDAL.Login] Query returned {dt.Rows.Count} rows");
 
                 if (dt.Rows.Count == 0)
                 {
@@ -235,16 +289,25 @@ namespace SupplyBranchWeb.DataAccess
                 }
 
                 string storedPassword = Convert.ToString(row["Password"]) ?? string.Empty;
-
-                // Plain-text comparison (matches original WinForms behavior)
-                if (!string.Equals(storedPassword, password ?? string.Empty, StringComparison.Ordinal))
+                if (!PasswordCredential.Verify(storedPassword, password ?? string.Empty, out bool needsUpgrade))
                 {
                     _logger?.LogInformation("Login failed - invalid password for user {UserName}", userName);
-                    Console.WriteLine($"[UserDAL.Login] Password mismatch for user '{userName}'");
                     return null;
                 }
 
-                Console.WriteLine($"[UserDAL.Login] Login successful for user '{userName}', UserID={row["UserID"]}");
+                if (needsUpgrade)
+                {
+                    _db.ExecuteNonQuery(@"
+UPDATE dbo.UsersInfo
+SET Password = @NewPassword
+WHERE UserID = @UserID AND Password = @OldPassword",
+                        new[]
+                        {
+                            new SqlParameter("@NewPassword", PasswordCredential.Hash(password ?? string.Empty)),
+                            new SqlParameter("@UserID", Convert.ToInt32(row["UserID"])),
+                            new SqlParameter("@OldPassword", storedPassword)
+                        });
+                }
 
                 return new User
                 {
@@ -267,20 +330,24 @@ namespace SupplyBranchWeb.DataAccess
 
         public bool ChangePassword(int userID, string currentPassword, string newPassword)
         {
-            string sql = @"
-        UPDATE UsersInfo
-        SET Password = @NewPassword
-        WHERE UserID = @UserID
-          AND Password = @CurrentPassword";
+            object? storedValue = _db.ExecuteScalar(
+                "SELECT Password FROM dbo.UsersInfo WHERE UserID = @UserID",
+                new[] { new SqlParameter("@UserID", userID) });
 
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@UserID", userID),
-                new SqlParameter("@CurrentPassword", currentPassword),
-                new SqlParameter("@NewPassword", newPassword)
-            };
+            string storedPassword = Convert.ToString(storedValue) ?? string.Empty;
+            if (!PasswordCredential.Verify(storedPassword, currentPassword, out _))
+                return false;
 
-            int rows = _db.ExecuteNonQuery(sql, parameters);
+            int rows = _db.ExecuteNonQuery(@"
+UPDATE dbo.UsersInfo
+SET Password = @NewPassword
+WHERE UserID = @UserID AND Password = @OldPassword",
+                new[]
+                {
+                    new SqlParameter("@NewPassword", PasswordCredential.Hash(newPassword)),
+                    new SqlParameter("@UserID", userID),
+                    new SqlParameter("@OldPassword", storedPassword)
+                });
 
             return rows > 0;
         }

@@ -13,8 +13,26 @@ namespace SupplyBranchWeb.Helpers
 
         public static void Configure(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("DefaultConnection")
-                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+            string connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException(
+                    "Configure ConnectionStrings:DefaultConnection using user-secrets or the deployment environment.");
+            if (string.IsNullOrWhiteSpace(connectionString))
+                throw new InvalidOperationException(
+                    "Configure ConnectionStrings:DefaultConnection using user-secrets or the deployment environment.");
+
+            var builder = new SqlConnectionStringBuilder(connectionString)
+            {
+                ConnectTimeout = 60,
+                ConnectRetryCount = 3,
+                ConnectRetryInterval = 10,
+                Pooling = true,
+                MinPoolSize = 1,
+                MaxPoolSize = 100
+            };
+            builder["Encrypt"] = true;
+            builder["TrustServerCertificate"] = false;
+
+            _connectionString = builder.ConnectionString;
         }
 
         public DBHelper()
@@ -35,12 +53,31 @@ namespace SupplyBranchWeb.Helpers
             return new SqlConnection(_connectionString);
         }
 
+        private static void OpenWithRetry(SqlConnection connection)
+        {
+            int attempts = 0;
+
+            while (true)
+            {
+                try
+                {
+                    connection.Open();
+                    return;
+                }
+                catch (SqlException) when (attempts < 2)
+                {
+                    attempts++;
+                    Thread.Sleep(attempts * 1000);
+                }
+            }
+        }
+
         public int ExecuteNonQuery(string query, SqlParameter[]? parameters = null)
         {
             using SqlConnection con = GetConnection();
-            con.Open();
+            OpenWithRetry(con);
 
-            using SqlCommand cmd = new SqlCommand(query, con);
+            using SqlCommand cmd = new SqlCommand(query, con) { CommandTimeout = 120 };
             if (parameters != null)
                 cmd.Parameters.AddRange(parameters);
 
@@ -50,9 +87,9 @@ namespace SupplyBranchWeb.Helpers
         public object? ExecuteScalar(string query, SqlParameter[]? parameters = null)
         {
             using SqlConnection con = GetConnection();
-            con.Open();
+            OpenWithRetry(con);
 
-            using SqlCommand cmd = new SqlCommand(query, con);
+            using SqlCommand cmd = new SqlCommand(query, con) { CommandTimeout = 120 };
             if (parameters != null)
                 cmd.Parameters.AddRange(parameters);
 
@@ -62,7 +99,9 @@ namespace SupplyBranchWeb.Helpers
         public DataTable ExecuteQuery(string query, SqlParameter[]? parameters = null)
         {
             using SqlConnection con = GetConnection();
-            using SqlCommand cmd = new SqlCommand(query, con);
+            OpenWithRetry(con);
+
+            using SqlCommand cmd = new SqlCommand(query, con) { CommandTimeout = 120 };
 
             if (parameters != null)
                 cmd.Parameters.AddRange(parameters);
@@ -92,7 +131,7 @@ namespace SupplyBranchWeb.Helpers
         public bool ExecuteTransaction(Func<SqlConnection, SqlTransaction, bool> action)
         {
             using SqlConnection con = GetConnection();
-            con.Open();
+            OpenWithRetry(con);
 
             using SqlTransaction transaction = con.BeginTransaction();
             try

@@ -7,6 +7,21 @@
     DataTable details = ViewBag.Details as DataTable ?? new DataTable();
     DataRow? h = headers.Rows.Count > 0 ? headers.Rows[0] : null;
 
+    if (h == null)
+    {
+        DataTable blankHeader = new DataTable();
+        foreach (string column in new[]
+        {
+            "OfficeName", "IndentNo", "IndentDate", "SupplyNo", "InvoiceNo", "FileNo",
+            "FinancialYear", "PackingType", "OtherPackingType", "PackingQty", "DispatchMode", "SupplyDate", "Remarks"
+        })
+        {
+            blankHeader.Columns.Add(column);
+        }
+        blankHeader.Rows.Add(blankHeader.NewRow());
+        h = blankHeader.Rows[0];
+    }
+
     string Val(DataRow r, string col) => r.Table.Columns.Contains(col) && r[col] != DBNull.Value ? Convert.ToString(r[col]) ?? "" : "";
     string D(object? o) { if (o == null || o == DBNull.Value) return ""; if (o is DateTime dt) return dt.ToString("dd-MM-yyyy"); if (DateTime.TryParse(Convert.ToString(o), out var p)) return p.ToString("dd-MM-yyyy"); return Convert.ToString(o) ?? ""; }
 
@@ -84,12 +99,6 @@
         <span style="color:#ddd;font-size:12px;margin-left:8px;">Supply Performa</span>
     </div>
     <div class="page-wrap">
-    @if (h == null)
-    {
-        <div class="report-page"><p>Supply not found.</p></div>
-    }
-    else
-    {
         <div class="report-page">
             <div class="hdr-title">
                 <div class="p1">PAKISTAN POST</div>
@@ -209,7 +218,7 @@
 
                 <div class="footer-line" style="margin-top:0.18in;">
                     <span class="lbl">Remarks (if any):-</span>
-                    <span class="val grow"></span>
+                    <span class="val grow">@Val(h, "Remarks")</span>
                 </div>
 
                 <div class="bottom-sigs">
@@ -225,7 +234,6 @@
                 </div>
             </div>
         </div>
-    }
     </div>
 
     <script>

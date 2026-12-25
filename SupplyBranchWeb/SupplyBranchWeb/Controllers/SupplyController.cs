@@ -255,6 +255,8 @@ namespace SupplyBranchWeb.Controllers
                         otherPackingType ?? string.Empty, packingQty, remarks ?? string.Empty, indentStatusId,
                         supplyDate == default ? DateTime.Today : supplyDate, lines, stock);
 
+                    _supplyDal.EnsureValidInvoice(newId, true);
+
                     TempData["Success"] = "Draft saved successfully.";
                     return RedirectToAction(nameof(Edit), new { id = newId });
                 }
@@ -266,6 +268,8 @@ namespace SupplyBranchWeb.Controllers
                     supplyDate == default ? DateTime.Today : supplyDate, dispatchMode, packing,
                     otherPackingType ?? string.Empty, packingQty, invoiceNo, remarks ?? string.Empty,
                     indentStatusId, lines, stock);
+
+                _supplyDal.EnsureValidInvoice(supplyId, true);
 
                 int indentStatus = ToInt(_supplyDal.GetDraftHeader(supplyId).Rows[0]["StatusID"]);
                 if (indentStatus == 2)
@@ -335,7 +339,7 @@ namespace SupplyBranchWeb.Controllers
                     return RedirectToAction(nameof(Details), new { id });
                 }
 
-                string? caseError = ValidateCaseNumbers(id, Convert.ToString(h["PackingType"]));
+                string? caseError = ValidateCaseNumbers(id, Convert.ToString(h["PackingType"]), ToInt(h["PackingQty"]));
                 if (caseError != null)
                 {
                     TempData["Warning"] = caseError;
@@ -427,7 +431,7 @@ namespace SupplyBranchWeb.Controllers
                     return RedirectToAction(nameof(Drafts));
                 }
 
-                string? caseError = ValidateCaseNumbers(id, Convert.ToString(draft.Rows[0]["PackingType"]));
+                string? caseError = ValidateCaseNumbers(id, Convert.ToString(draft.Rows[0]["PackingType"]), ToInt(draft.Rows[0]["PackingQty"]));
                 if (caseError != null)
                 {
                     TempData["Warning"] = caseError;
@@ -654,12 +658,13 @@ namespace SupplyBranchWeb.Controllers
             return stock;
         }
 
-        private string? ValidateCaseNumbers(int supplyId, string? packingType)
+        private string? ValidateCaseNumbers(int supplyId, string? packingType, int packingQty)
         {
             if (!string.Equals((packingType ?? string.Empty).Trim(), "Case", StringComparison.OrdinalIgnoreCase))
                 return null;
 
             DataTable details = _supplyDal.GetSupplyDetails(supplyId);
+            long totalCases = 0;
 
             foreach (DataRow row in details.Rows)
             {
@@ -667,13 +672,21 @@ namespace SupplyBranchWeb.Controllers
                 int pieces = ToInt(row["SupplyPieces"]);
                 if (sheets == 0 && pieces == 0) continue;
 
-                string from = (Convert.ToString(row["CaseNoFrom"]) ?? string.Empty).Trim();
-                string to = (Convert.ToString(row["CaseNoTo"]) ?? string.Empty).Trim();
+                string fromText = (Convert.ToString(row["CaseNoFrom"]) ?? string.Empty).Trim();
+                string toText = (Convert.ToString(row["CaseNoTo"]) ?? string.Empty).Trim();
                 string code = (Convert.ToString(row["CaseCode"]) ?? string.Empty).Trim();
 
-                if (from.Length == 0 || to.Length == 0 || code.Length == 0)
-                    return "Case packing is selected. Enter Case No From, Case No To and Case Code for every item before approving or issuing.";
+                if (!int.TryParse(fromText, out int caseFrom) || !int.TryParse(toText, out int caseTo) || caseFrom <= 0 || code.Length == 0)
+                    return "Case packing requires positive numeric Case From and Case To values and a Case Code for every supplied item.";
+
+                if (caseTo < caseFrom)
+                    return "Case To must be greater than or equal to Case From for every supplied item.";
+
+                totalCases += (long)caseTo - caseFrom + 1;
             }
+
+            if (totalCases != packingQty)
+                return $"The total case range count ({totalCases}) must match Packing Qty ({packingQty}) before approval or issue.";
 
             return null;
         }

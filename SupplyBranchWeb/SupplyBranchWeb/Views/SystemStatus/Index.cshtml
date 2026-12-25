@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "System Status";
+    ViewData["Subtitle"] = "Administration";
+
+    bool databaseConnected = ViewBag.DatabaseConnected is bool connected && connected;
+    DateTimeOffset checkedAt = ViewBag.CheckedAt is DateTimeOffset timestamp ? timestamp : DateTimeOffset.Now;
+    string environmentName = Convert.ToString(ViewBag.EnvironmentName) ?? "Unknown";
+    string runtimeVersion = Convert.ToString(ViewBag.RuntimeVersion) ?? "Unknown";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Application health</h2>
+            <p>Current runtime and database connectivity</p>
+        </div>
+        <span class="badge @(databaseConnected ? "badge-issued" : "badge-cancelled")">
+            @(databaseConnected ? "Operational" : "Database unavailable")
+        </span>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card @(databaseConnected ? "success" : "danger")">
+            <div class="label">Database connection</div>
+            <div class="value">@(databaseConnected ? "Connected" : "Unavailable")</div>
+            <div class="hint">Connectivity check uses a read-only query.</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Hosting environment</div>
+            <div class="value">@environmentName</div>
+            <div class="hint">Application environment</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">.NET runtime</div>
+            <div class="value">@runtimeVersion</div>
+            <div class="hint">Runtime hosting this application</div>
+        </div>
+    </div>
+
+    <p class="muted" style="margin-bottom:0;">Last checked: @checkedAt.ToString("dd MMM yyyy, HH:mm:ss zzz")</p>
+</div>
+
+<div class="form-actions">
+    <a class="btn btn-primary" asp-action="Index">Check again</a>
+</div>

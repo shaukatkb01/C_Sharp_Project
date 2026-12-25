@@ -25,6 +25,8 @@
     int packingQty = draft != null ? Convert.ToInt32(draft["PackingQty"]) : 0;
     string remarks = draft != null ? Convert.ToString(draft["Remarks"]) ?? string.Empty : string.Empty;
     string supplyStatus = draft != null ? Convert.ToString(draft["SupplyStatus"]) ?? string.Empty : "Draft";
+    bool isCasePacking = string.Equals(packingType.Trim(), "Case", StringComparison.OrdinalIgnoreCase);
+    bool isOtherPacking = string.Equals(packingType.Trim(), "Other", StringComparison.OrdinalIgnoreCase);
 
     // Desktop frmSupply picks the supply type automatically: "Public Postage Stamps &amp; Stationery"
     // (1003) normally, or "Service" (2) when a category-2 item is present.
@@ -135,7 +137,7 @@
             </div>
             <div class="field">
                 <label for="packingQty">Packing qty</label>
-                <input type="number" name="packingQty" id="packingQty" min="0" step="1" value="@packingQty" />
+                <input type="number" name="packingQty" id="packingQty" min="0" step="@(isCasePacking ? "0.01" : "1")" value="@packingQty" readonly="@(isCasePacking ? "readonly" : null)" />
             </div>
             <div class="field" style="grid-column:1/-1;">
                 <label for="remarks">Remarks</label>
@@ -150,6 +152,17 @@
                 <h2>Supply items &amp; stock entry</h2>
                 <p>Enter supply quantities in sheets / pieces. Stock entry fills automatically (Sheet = supply sheets, Stamp = loose pieces); adjust only if needed.</p>
             </div>
+        </div>
+
+        <div id="casePackingHelp" class="alert alert-warning" style="display:@(isCasePacking || isOtherPacking ? "block" : "none");">
+            @if (isCasePacking)
+            {
+                <span>Case packing requires Case From, Case To, and Case Code for every item with a supply quantity before approval or issue. Save these entries, then return to Supply Details and retry.</span>
+            }
+            else
+            {
+                <span>For Other packing, Case From, Case To, and Case Code are optional and may be left blank.</span>
+            }
         </div>
 
         @if (items.Rows.Count == 0)
@@ -176,14 +189,14 @@
                             <th class="num">Indent sheets</th>
                             <th class="num">Indent loose</th>
                             <th class="num">Indent total</th>
-                            <th class="num">Pending</th>
-                            <th class="num">Balance</th>
+                            <th class="num">Pending sheets</th>
+                            <th class="num">Balance pieces</th>
                             <th class="num" style="min-width:90px;">Supply sheets</th>
                             <th class="num" style="min-width:90px;">Supply pieces</th>
                             <th class="num">Supply total</th>
-                            <th class="case-col" style="min-width:90px;">Case from</th>
-                            <th class="case-col" style="min-width:90px;">Case to</th>
-                            <th class="case-col" style="min-width:90px;">Case code</th>
+                            <th class="case-col" style="min-width:90px;">Case from @if (isCasePacking) { <span class="req">*</span> }</th>
+                            <th class="case-col" style="min-width:90px;">Case to @if (isCasePacking) { <span class="req">*</span> }</th>
+                            <th class="case-col" style="min-width:90px;">Case code @if (isCasePacking) { <span class="req">*</span> }</th>
                             <th style="min-width:90px;">Ledger folio</th>
                             <th class="num" style="min-width:80px;">Box</th>
                             <th class="num" style="min-width:80px;">Packet</th>
@@ -198,11 +211,13 @@
                             int categoryId = GetInt(row, "CategoryID");
                             int denominationId = GetInt(row, "DenominationID");
                             int pps = GetInt(row, "PiecesPerSheet");
+                            int sheetsPerCase = GetInt(row, "SheetsPerCase");
                             int indentSheets = GetInt(row, "IndentSheets");
                             int indentLoose = GetInt(row, "IndentLoosePieces");
                             int indentTotal = GetInt(row, "IndentTotalPieces");
-                            int pending = isExisting ? GetInt(row, "OriginalPendingPieces") : GetInt(row, "RemainingTotalPieces");
-                            int balance = isExisting ? GetInt(row, "RemainingPieces") : GetInt(row, "RemainingTotalPieces");
+                            int pendingPieces = GetInt(row, "PendingPieces");
+                            int pendingSheets = GetInt(row, "PendingSheets");
+                            int balance = GetInt(row, "BalancePieces");
                             int supplySheets = GetInt(row, "SupplySheets");
                             int supplyPieces = GetInt(row, "SupplyPieces");
                             string ledger = GetStr(row, "LedgerFolio");
@@ -223,21 +238,21 @@
                                 }
                             }
 
-                            <tr class="item-row" data-category-id="@categoryId" data-denomination-id="@denominationId" data-label="@(Convert.ToString(row["CategoryName"]))@(DocumentPrintFormat.HasDenomination(row["Denomination"]) ? " · " + DocumentPrintFormat.DenominationText(row["Denomination"]) : string.Empty)">
+                            <tr class="item-row" data-category-id="@categoryId" data-denomination-id="@denominationId" data-sheets-per-case="@sheetsPerCase" data-pending-pieces="@pendingPieces" data-label="@(Convert.ToString(row["CategoryName"]))@(DocumentPrintFormat.HasDenomination(row["Denomination"]) ? " · " + DocumentPrintFormat.DenominationText(row["Denomination"]) : string.Empty)">
                                 <td>
                                     @row["CategoryName"]
                                     <input type="hidden" name="detailId" value="@detailId" />
                                     <input type="hidden" name="categoryId" value="@categoryId" />
                                     <input type="hidden" name="denominationId" value="@denominationId" />
                                     <input type="hidden" name="piecesPerSheet" value="@pps" />
-                                    <input type="hidden" name="allowedPieces" value="@pending" />
+                                    <input type="hidden" name="allowedPieces" value="@pendingPieces" />
                                 </td>
                                 <td>@DocumentPrintFormat.DenominationText(row["Denomination"])</td>
                                 <td class="num">@pps</td>
                                 <td class="num">@indentSheets</td>
                                 <td class="num">@indentLoose</td>
                                 <td class="num">@indentTotal</td>
-                                <td class="num">@pending</td>
+                                <td class="num">@pendingSheets</td>
                                 <td class="num balance-cell">@balance</td>
                                 <td><input type="number" name="supplySheets" class="sheets" min="0" step="1" value="@supplySheets" /></td>
                                 <td><input type="number" name="supplyPieces" class="pieces" min="0" step="1" value="@supplyPieces" /></td>
@@ -303,23 +318,52 @@
         (function () {
             var packing = document.getElementById('packingType');
             var otherField = document.getElementById('otherPackingField');
+            var caseHelp = document.getElementById('casePackingHelp');
+            var packingQtyField = document.getElementById('packingQty');
             var body = document.getElementById('itemsBody');
 
             function refreshPacking() {
-                var isCase = (packing.value || '').toLowerCase() === 'case';
-                var isOther = (packing.value || '').toLowerCase() === 'other';
+                var packingType = (packing.value || '').toLowerCase();
+                var isCase = packingType === 'case';
+                var isOther = packingType === 'other';
+                var showCaseFields = isCase || isOther;
 
                 document.querySelectorAll('.case-col').forEach(function (cell) {
-                    cell.style.display = isCase ? '' : 'none';
+                    cell.style.display = showCaseFields ? '' : 'none';
                 });
+                caseHelp.style.display = showCaseFields ? 'block' : 'none';
                 otherField.style.display = isOther ? '' : 'none';
+                packingQtyField.readOnly = isCase;
+                if (isCase) updatePackingQty();
+            }
+
+            function updatePackingQty() {
+                if (!body) return;
+
+                var totalCases = 0;
+                Array.prototype.forEach.call(body.querySelectorAll('.item-row'), function (row) {
+                    var sheets = parseInt(row.querySelector('.sheets').value || '0', 10) || 0;
+                    var sheetsPerCase = parseInt(row.getAttribute('data-sheets-per-case') || '0', 10) || 0;
+                    if (sheetsPerCase > 0 && sheets > 0) totalCases += sheets / sheetsPerCase;
+                });
+
+                packingQtyField.value = String(Number(totalCases.toFixed(2)));
             }
 
             function updateRow(row) {
                 var sheets = parseInt(row.querySelector('.sheets').value || '0', 10) || 0;
                 var pieces = parseInt(row.querySelector('.pieces').value || '0', 10) || 0;
                 var pps = parseInt(row.querySelector('input[name="piecesPerSheet"]').value || '0', 10) || 0;
-                row.querySelector('.total-cell').textContent = (sheets * pps) + pieces;
+                var total = (sheets * pps) + pieces;
+                var pendingPieces = parseInt(row.getAttribute('data-pending-pieces') || '0', 10) || 0;
+
+                row.querySelector('.total-cell').textContent = total;
+
+                if (pendingPieces <= 0) {
+                    row.querySelector('.balance-cell').textContent = '0';
+                } else {
+                    row.querySelector('.balance-cell').textContent = Math.max(pendingPieces - total, 0);
+                }
             }
 
             // Auto stock entry: supply sheets -> stock sheet, loose pieces -> stock stamp.
@@ -409,7 +453,7 @@
             packing.addEventListener('change', refreshPacking);
 
             Array.prototype.forEach.call(body.querySelectorAll('.item-row'), function (row) {
-                row.querySelector('.sheets').addEventListener('input', function () { updateRow(row); syncStock(row); });
+                row.querySelector('.sheets').addEventListener('input', function () { updateRow(row); syncStock(row); updatePackingQty(); });
                 row.querySelector('.pieces').addEventListener('input', function () { updateRow(row); syncStock(row); });
                 updateRow(row);
             });

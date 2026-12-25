@@ -40,8 +40,7 @@ namespace SupplyBranchWeb.Services
                     new NavItem { Text = "Office", Controller = "Office", Action = "Index", Code = "Master", Icon = "office" },
                     new NavItem { Text = "Stamp Category", Controller = "StampCategory", Action = "Index", Code = "Master", Icon = "category" },
                     new NavItem { Text = "Denomination", Controller = "Denomination", Action = "Index", Code = "Master", Icon = "money" },
-                    new NavItem { Text = "Unit Conversion", Controller = "UnitConversion", Action = "Index", Code = "Master", Icon = "convert" },
-                    new NavItem { Text = "User Management", Controller = "UserManagement", Action = "Index", Code = "Master", Icon = "users", AdminOnly = true }
+                    new NavItem { Text = "Unit Conversion", Controller = "UnitConversion", Action = "Index", Code = "Master", Icon = "convert" }
                 }
             },
             new NavSection
@@ -81,9 +80,9 @@ namespace SupplyBranchWeb.Services
                 Title = "Administration",
                 Items =
                 {
-                    new NavItem { Text = "Change Password", Controller = "Account", Action = "ChangePassword", Code = "ChangePassword", Icon = "lock" },
-                    new NavItem { Text = "Backup Database", Controller = "Administration", Action = "Backup", Code = "Backup", Icon = "backup" },
-                    new NavItem { Text = "Restore Database", Controller = "Administration", Action = "Restore", Code = "Restore", Icon = "restore", AdminOnly = true }
+                    new NavItem { Text = "User Management", Controller = "UserManagement", Action = "Index", Code = "Master", Icon = "users", AdminOnly = true },
+                    new NavItem { Text = "System Status", Controller = "SystemStatus", Action = "Index", Code = null, Icon = "status", AdminOnly = true },
+                    new NavItem { Text = "Change Password", Controller = "Account", Action = "ChangePassword", Code = "ChangePassword", Icon = "lock" }
                 }
             },
             new NavSection
@@ -119,8 +118,7 @@ namespace SupplyBranchWeb.Services
             ["report"] = "M18 20V10M12 20V4M6 20v-6",
             ["print"] = "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",
             ["lock"] = "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4",
-            ["backup"] = "M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5c0-1.66 4-3 9-3s9 1.34 9 3v14c0 1.66-4 3-9 3s-9-1.34-9-3zM3 5v14M21 5v14",
-            ["restore"] = "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12",
+            ["status"] = "M3 12h4l3-8 4 16 3-8h4",
             ["help"] = "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
             ["info"] = "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01",
             ["dot"] = "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"

@@ -166,6 +166,13 @@ namespace SupplyBranchWeb.Controllers
             return View();
         }
 
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult DatabaseBlocked()
+        {
+            Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            return View();
+        }
+
         private int CountSupplies(params string[] statusNames)
         {
             string placeholders = string.Join(",", statusNames.Select((_, index) => "@s" + index));

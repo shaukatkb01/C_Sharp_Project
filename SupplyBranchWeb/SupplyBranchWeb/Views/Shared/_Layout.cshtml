@@ -33,79 +33,79 @@
             try {
                 var theme = localStorage.getItem('sb-theme') || 'dark';
                 if (theme === 'light') document.documentElement.classList.add('theme-light-pending');
-                if (localStorage.getItem('sb-sidebar') === 'collapsed') document.documentElement.classList.add('sidebar-collapsed-pending');
+
             } catch (e) { }
         })();
     </script>
 </head>
 <body>
     <div class="app-shell" id="appShell">
-        <aside class="sidebar" id="sidebar">
-            <a class="brand" asp-controller="Home" asp-action="Index" title="Dashboard">
-                <span class="brand-logo">
-                    <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><path d="M3.3 7l8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
-                </span>
-                <span class="brand-text">
-                    <span class="brand-title">Supply Branch</span>
-                    <span class="brand-sub">Management System</span>
-                </span>
-            </a>
-
-            <div class="sidebar-scroll">
-                <div class="nav-search">
-                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
-                    <input type="text" id="navSearch" placeholder="Search menu (Ctrl+K)" autocomplete="off" />
-                </div>
-
-                @foreach (NavSection section in NavCatalog.Sections)
-                {
-                    List<NavItem> visible = section.Items
-                        .Where(item => (!item.AdminOnly || Permissions.IsAdmin) && Permissions.Can(item.Code))
-                        .ToList();
-
-                    if (visible.Count == 0)
-                        continue;
-
-                    <div class="nav-section" data-nav-section>
-                        <div class="nav-section-title">@(section.Title)</div>
-                        @foreach (NavItem item in visible)
-                        {
-                            <a class="nav-item @(IsActive(item) ? "active" : "")"
-                               asp-controller="@item.Controller"
-                               asp-action="@item.Action"
-                               data-nav-text="@item.Text.ToLowerInvariant()"
-                               title="@item.Text">
-                                <span class="nav-icon">
-                                    <svg viewBox="0 0 24 24"><path d="@IconPath(item.Icon)" /></svg>
-                                </span>
-                                <span class="nav-text">@item.Text</span>
-                            </a>
-                        }
-                    </div>
-                }
-            </div>
-
-            <div class="sidebar-foot">
-                <span class="avatar">@initials</span>
-                <span class="sidebar-foot-text">
-                    <span class="muted" style="display:block;font-size:10.5px;">Signed in as</span>
-                    <strong style="color:var(--text);font-size:12.5px;">@displayName</strong>
-                </span>
-            </div>
-        </aside>
-
         <div class="main">
             <header class="topbar">
-                <button type="button" class="icon-btn" id="sidebarToggle" title="Collapse sidebar (Ctrl+B)">
-                    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+                <a class="top-brand" asp-controller="Home" asp-action="Index" title="Dashboard">
+                    <span class="brand-logo">
+                        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><path d="M3.3 7l8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+                    </span>
+                    <span class="top-brand-text">
+                        <strong>Supply Branch</strong>
+                        <small>Management System</small>
+                    </span>
+                </a>
+
+                <button type="button" class="icon-btn top-nav-mobile-toggle" id="topNavMobileToggle"
+                        aria-label="Toggle navigation" aria-controls="topNavigation" aria-expanded="false">
+                    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
                 </button>
 
-                <div class="page-heading">
-                    <h1>@(ViewData["Title"] ?? "Dashboard")</h1>
-                    <p>@(ViewData["Subtitle"] ?? "Supply Branch Management System")</p>
-                </div>
+                <nav class="top-navigation" id="topNavigation" aria-label="Main navigation">
+                    @foreach (NavSection navSection in NavCatalog.Sections)
+                    {
+                        List<NavItem> visible = navSection.Items
+                            .Where(item => (!item.AdminOnly || Permissions.IsAdmin) && Permissions.Can(item.Code))
+                            .ToList();
+
+                        if (visible.Count == 0)
+                            continue;
+
+                        bool sectionActive = visible.Any(IsActive);
+
+                        if (visible.Count == 1 && string.Equals(navSection.Title, "Main", StringComparison.OrdinalIgnoreCase))
+                        {
+                            NavItem item = visible[0];
+                            <a class="top-nav-link @(IsActive(item) ? "active" : "")"
+                               aria-current="@(IsActive(item) ? "page" : null)"
+                               asp-controller="@item.Controller" asp-action="@item.Action">
+                                @item.Text
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="top-nav-dropdown @(sectionActive ? "active" : "")">
+                                <button type="button" class="top-nav-trigger" aria-expanded="false">
+                                    @navSection.Title
+                                    <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+                                </button>
+                                <div class="top-nav-menu">
+                                    @foreach (NavItem item in visible)
+                                    {
+                                        <a class="top-nav-menu-item @(IsActive(item) ? "active" : "")"
+                                           aria-current="@(IsActive(item) ? "page" : null)"
+                                           asp-controller="@item.Controller"
+                                           asp-action="@item.Action">
+                                            <svg viewBox="0 0 24 24"><path d="@IconPath(item.Icon)" /></svg>
+                                            <span>@item.Text</span>
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </nav>
 
                 <div class="topbar-right">
+                    <button type="button" class="icon-btn top-nav-search-toggle" id="topNavSearchToggle" title="Search menu (Ctrl+K)" aria-label="Search menu" aria-expanded="false">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+                    </button>
                     <button type="button" class="icon-btn" id="themeToggle" title="Toggle theme">
                         <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
                     </button>
@@ -126,6 +126,11 @@
                     </form>
                 </div>
             </header>
+
+            <div class="top-nav-search" id="topNavSearch">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                <input type="text" id="navSearch" placeholder="Search menu" autocomplete="off" />
+            </div>
 
             <main class="page">
                 @if (TempData["Success"] != null)

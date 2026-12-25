@@ -130,11 +130,18 @@ namespace SupplyBranchWeb.Helpers
                         C("TotalSupply (Pieces)", "SupplyTotalPieces", 0.89584, "right", "int"),
                         C("Balance sheets", "BalanceSheets", 0.85417, "right", "int")
                     });
-                    d.SortFields.AddRange(new[]
+                    if (reportType == "supply-register")
                     {
-                        "OfficeName", "IndentNo", "IndentDate", "SupplyNo", "SupplyDate",
-                        "CategoryName", "Denomination"
-                    });
+                        d.SortFields.Add("SupplyNo");
+                    }
+                    else
+                    {
+                        d.SortFields.AddRange(new[]
+                        {
+                            "OfficeName", "IndentNo", "IndentDate", "SupplyNo", "SupplyDate",
+                            "CategoryName", "Denomination"
+                        });
+                    }
                     break;
 
                 case "indent-register":
@@ -215,15 +222,13 @@ namespace SupplyBranchWeb.Helpers
                 case "invoice-register":
                     d.Title = "Invoice Registor";
                     d.Landscape = true;
-                    d.Groups.Add(new ReportGroup { Label = "Supply ID", Field = "SupplyID", Format = "int" });
                     d.Columns.AddRange(new[]
                     {
-                        C("Office", "OfficeName", 2.30208),
-                        C("Category", "CategoryName", 2.05208),
-                        C("Supply No", "SupplyNo", 2.0625),
-                        C("Invoice No", "InvoiceNo", 2.04167)
+                        C("Office", "OfficeName", 2.8),
+                        C("Supply No", "SupplyNo", 2.5),
+                        C("Invoice No", "InvoiceNo", 2.5)
                     });
-                    d.SortFields.AddRange(new[] { "SupplyID", "CategoryName", "Denomination" });
+                    d.SortFields.Add("SupplyNo");
                     break;
 
                 case "index-register":

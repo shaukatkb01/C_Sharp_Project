@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Data.SqlClient;
 using SupplyBranchWeb.DataAccess;
 using SupplyBranchWeb.Helpers;
 using SupplyBranchWeb.Services;
@@ -26,7 +28,6 @@ builder.Services.AddScoped<SupplyDAL>();
 builder.Services.AddScoped<SaleReturnDAL>();
 builder.Services.AddScoped<ReportDAL>();
 builder.Services.AddScoped<SupplyNumberGenerator>();
-builder.Services.AddScoped<DatabaseBackupService>();
 
 // Auth / permissions
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
@@ -42,8 +43,9 @@ builder.Services
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.Cookie.MaxAge = null;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
-        options.SlidingExpiration = true;
+        options.SlidingExpiration = false;
     });
 
 builder.Services.AddAuthorization(options =>
@@ -55,13 +57,59 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 
-if (!app.Environment.IsDevelopment())
+var forwardedOptions = new ForwardedHeadersOptions
 {
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedOptions.KnownNetworks.Clear();
+forwardedOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedOptions);
+
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        int migratedPasswords = scope.ServiceProvider
+            .GetRequiredService<UserDAL>()
+            .MigrateLegacyPasswords();
+        if (migratedPasswords > 0)
+            app.Logger.LogInformation("Upgraded {Count} legacy user passwords to secure hashes.", migratedPasswords);
+    }
+    catch (SqlException ex) when (ex.Number == 40615)
+    {
+        app.Logger.LogError(
+            ex,
+            "Azure SQL firewall blocked startup database access. Add the current client/outbound IP to the SQL server firewall rules.");
+    }
 }
 
-app.UseHttpsRedirection();
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var exceptionFeature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
+        var exception = exceptionFeature?.Error;
+
+        while (exception?.InnerException != null)
+            exception = exception.InnerException;
+
+        if (exception is SqlException sqlException && sqlException.Number == 40615)
+        {
+            app.Logger.LogError(sqlException, "Azure SQL firewall blocked a database request.");
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            context.Response.Redirect("/Home/DatabaseBlocked");
+            return;
+        }
+
+        app.Logger.LogError(exception, "Unhandled exception while processing {Method} {Path}.", context.Request.Method, context.Request.Path);
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        context.Response.Redirect("/Home/Error");
+    });
+});
+
+// Somee.com HTTP testing ke liye off; pakka HTTPS enable hone par wapas on karein:
+// app.UseHttpsRedirection();
+
 app.UseStaticFiles();
 app.UseRouting();
 

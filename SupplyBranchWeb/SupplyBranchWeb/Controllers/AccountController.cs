@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using SupplyBranchWeb.DataAccess;
 using SupplyBranchWeb.Helpers;
 using SupplyBranchWeb.Models;
@@ -17,14 +18,12 @@ namespace SupplyBranchWeb.Controllers
         private readonly UserDAL _userDal;
         private readonly ICurrentUserService _currentUser;
         private readonly ILogger<AccountController> _logger;
-        private readonly DatabaseBackupService _databaseBackup;
 
-        public AccountController(UserDAL userDal, ICurrentUserService currentUser, ILogger<AccountController> logger, DatabaseBackupService databaseBackup)
+        public AccountController(UserDAL userDal, ICurrentUserService currentUser, ILogger<AccountController> logger)
         {
             _userDal = userDal;
             _currentUser = currentUser;
             _logger = logger;
-            _databaseBackup = databaseBackup;
         }
 
         [HttpGet]
@@ -79,6 +78,14 @@ namespace SupplyBranchWeb.Controllers
 
                 return RedirectToAction("Index", "Home");
             }
+            catch (SqlException ex) when (ex.Number == 40615)
+            {
+                _logger.LogError(ex, "Azure SQL firewall blocked a login database request.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Database access is blocked by the Azure SQL firewall. Add this computer's current public IP to the firewall rules for supplybranch-sql-pk01, then wait up to five minutes and try again.");
+                return View(model);
+            }
             catch (InvalidOperationException ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
@@ -95,53 +102,16 @@ namespace SupplyBranchWeb.Controllers
         [HttpGet]
         public IActionResult Logout()
         {
-            if (_databaseBackup.IsConfigured || !string.Equals(_currentUser.UserName, "admin", StringComparison.OrdinalIgnoreCase))
-                return RedirectToAction("Index", "Home");
-
-            ViewBag.BackupFolder = _databaseBackup.GetDefaultFolder();
-            return View();
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpPost]
+        [ActionName(nameof(Logout))]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Logout(string? backupFolder)
+        public async Task<IActionResult> LogoutPost()
         {
-            if (!_databaseBackup.IsConfigured && !string.Equals(_currentUser.UserName, "admin", StringComparison.OrdinalIgnoreCase))
-            {
-                _logger.LogWarning("User {UserName} logged out before an admin configured automatic database backups.", _currentUser.UserName);
-                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-                return RedirectToAction(nameof(Login));
-            }
-
-            try
-            {
-                if (!_databaseBackup.IsConfigured)
-                {
-                    if (!string.IsNullOrWhiteSpace(backupFolder))
-                        _databaseBackup.SetFolder(backupFolder);
-
-                    if (!_databaseBackup.IsConfigured)
-                    {
-                        ModelState.AddModelError(string.Empty, "Choose a backup folder to finish the one-time setup.");
-                        ViewBag.BackupFolder = _databaseBackup.GetDefaultFolder();
-                        return View("Logout");
-                    }
-                }
-
-                string backupPath = _databaseBackup.CreateBackup("SupplyDB_Logout", overwriteExisting: true);
-                _logger.LogInformation("Automatic logout backup created at {BackupPath} for user {UserName}", backupPath, _currentUser.UserName);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Automatic logout backup failed for user {UserName}", _currentUser.UserName);
-                ModelState.AddModelError(string.Empty, "Logout cancelled because the database backup could not be completed: " + ex.Message);
-                ViewBag.BackupFolder = _databaseBackup.IsConfigured
-                    ? _databaseBackup.GetConfiguredFolder()
-                    : _databaseBackup.GetDefaultFolder();
-                return View("Logout");
-            }
-
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            _logger.LogInformation("User {UserName} signed out.", _currentUser.UserName);
             return RedirectToAction(nameof(Login));
         }
 

@@ -38,51 +38,63 @@
 <nav class="dashboard-actions" aria-label="Dashboard quick actions">
     @if (Permissions.Can("IndentEntryer"))
     {
-        <a class="btn btn-primary" asp-controller="Indent" asp-action="Create">New Indent</a>
+        <a class="btn btn-primary" asp-controller="Indent" asp-action="Create"><span class="action-icon">+</span>New Indent</a>
     }
     @if (Permissions.Can("SupplySearch"))
     {
-        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Index">Generate Draft</a>
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Index"><span class="action-icon">&#9638;</span>Generate Draft</a>
     }
     @if (Permissions.Can("DraftSearch"))
     {
-        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Drafts">Draft Supplies</a>
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Drafts"><span class="action-icon">&#9633;</span>Draft Supplies</a>
     }
     @if (Permissions.Can("GeneralReport"))
     {
-        <a class="btn btn-secondary" asp-controller="Reports" asp-action="Index">Reports</a>
+        <a class="btn btn-secondary" asp-controller="Reports" asp-action="Index"><span class="action-icon">&#9636;</span>Reports</a>
     }
     @if (Permissions.Can("StockBalance"))
     {
-        <a class="btn btn-secondary" asp-controller="Stock" asp-action="Balance">Stock Balance</a>
+        <a class="btn btn-secondary" asp-controller="Stock" asp-action="Balance"><span class="action-icon">&#9634;</span>Stock Balance</a>
     }
     @if (Permissions.Can("SupplySearch"))
     {
-        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Index">Blank Performa</a>
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Performa" asp-route-id="0" target="_blank"><span class="action-icon">&#9635;</span>Blank Performa</a>
     }
 </nav>
 
 <div class="stat-grid dashboard-stat-grid">
-    <a class="stat-card" asp-controller="Supply" asp-action="Index">
-        <div class="label">Pending indents</div>
-        <div class="value">@Model.PendingIndents</div>
-        <div class="hint">Awaiting supply</div>
-    </a>
-    <a class="stat-card success" asp-controller="Stock" asp-action="Balance">
-        <div class="label">Stock items</div>
-        <div class="value">@Model.StockItems</div>
-        <div class="hint">Available in balance</div>
-    </a>
-    <a class="stat-card warning" asp-controller="Supply" asp-action="Drafts">
-        <div class="label">Draft supplies</div>
-        <div class="value">@Model.DraftSupplies</div>
-        <div class="hint">In progress</div>
-    </a>
-    <a class="stat-card success" asp-controller="Supply" asp-action="Index">
-        <div class="label">Approved supplies</div>
-        <div class="value">@Model.ApprovedSupplies</div>
-        <div class="hint">Ready to dispatch</div>
-    </a>
+    @if (Permissions.CanAny("SupplySearch", "IndentCorrection"))
+    {
+        <a class="stat-card" asp-controller="Supply" asp-action="Index">
+            <div class="label">Pending indents</div>
+            <div class="value">@Model.PendingIndents</div>
+            <div class="hint">Awaiting supply</div>
+        </a>
+    }
+    @if (Permissions.Can("StockBalance"))
+    {
+        <a class="stat-card success" asp-controller="Stock" asp-action="Balance">
+            <div class="label">Stock items</div>
+            <div class="value">@Model.StockItems</div>
+            <div class="hint">Available in balance</div>
+        </a>
+    }
+    @if (Permissions.Can("DraftSearch"))
+    {
+        <a class="stat-card warning" asp-controller="Supply" asp-action="Drafts">
+            <div class="label">Draft supplies</div>
+            <div class="value">@Model.DraftSupplies</div>
+            <div class="hint">In progress</div>
+        </a>
+    }
+    @if (Permissions.Can("SupplySearch"))
+    {
+        <a class="stat-card success" asp-controller="Supply" asp-action="Index">
+            <div class="label">Approved supplies</div>
+            <div class="value">@Model.ApprovedSupplies</div>
+            <div class="hint">Ready to dispatch</div>
+        </a>
+    }
 </div>
 
 <div class="dashboard-work-area">
@@ -179,6 +191,8 @@
         }
     </section>
 
+    @if (Permissions.Can("GeneralReport"))
+    {
     <section class="card dashboard-chart-card">
         <div class="card-head dashboard-chart-head">
             <div>
@@ -191,9 +205,12 @@
             </div>
         </div>
 
-        <div class="dashboard-chart-legend">
-            <span><i class="legend-swatch legend-last"></i>Last FY (@Model.LastFinancialYear)</span>
-            <span><i class="legend-swatch legend-current"></i>Current FY (@Model.CurrentFinancialYear)</span>
+        <div class="comparison-chart-toolbar">
+            <div class="dashboard-chart-legend">
+                <span><i class="legend-swatch legend-last"></i>Last FY (@Model.LastFinancialYear)</span>
+                <span><i class="legend-swatch legend-current"></i>Current FY (@Model.CurrentFinancialYear)</span>
+            </div>
+            <span class="comparison-scale" data-chart-scale>Highest: 0</span>
         </div>
 
         @if (Model.CategorySupplyComparison.Rows.Count == 0)
@@ -217,15 +234,22 @@
                          data-current-sheets="@currentSheets.ToString(CultureInfo.InvariantCulture)"
                          data-last-value="@lastValue.ToString(CultureInfo.InvariantCulture)"
                          data-current-value="@currentValue.ToString(CultureInfo.InvariantCulture)">
-                        <div class="comparison-category">@row["CategoryName"]</div>
+                        <div class="comparison-category-row">
+                            <div class="comparison-category" title="@row["CategoryName"]">@row["CategoryName"]</div>
+                            <span class="comparison-trend" data-trend>0%</span>
+                        </div>
                         <div class="comparison-series">
                             <span class="comparison-series-label">@Model.LastFinancialYear</span>
-                            <div class="comparison-track"><span class="comparison-bar comparison-bar-last"></span></div>
+                            <div class="comparison-track" title="Last FY: @lastSheets.ToString("N0")">
+                                <span class="comparison-bar comparison-bar-last" data-bar="last"></span>
+                            </div>
                             <span class="comparison-number" data-number="last">@lastSheets.ToString("N0")</span>
                         </div>
                         <div class="comparison-series">
                             <span class="comparison-series-label">@Model.CurrentFinancialYear</span>
-                            <div class="comparison-track"><span class="comparison-bar comparison-bar-current"></span></div>
+                            <div class="comparison-track" title="Current FY: @currentSheets.ToString("N0")">
+                                <span class="comparison-bar comparison-bar-current" data-bar="current"></span>
+                            </div>
                             <span class="comparison-number" data-number="current">@currentSheets.ToString("N0")</span>
                         </div>
                     </div>
@@ -233,6 +257,7 @@
             </div>
         }
     </section>
+    }
 </div>
 
 @section Scripts {
@@ -254,12 +279,30 @@
                 for (const row of rows) {
                     const last = Number(row.dataset[lastKey]) || 0;
                     const current = Number(row.dataset[currentKey]) || 0;
-                    row.querySelector('.comparison-bar-last').style.width = maxValue ? `${last / maxValue * 100}%` : '0%';
-                    row.querySelector('.comparison-bar-current').style.width = maxValue ? `${current / maxValue * 100}%` : '0%';
+                    const lastBar = row.querySelector('[data-bar="last"]');
+                    const currentBar = row.querySelector('[data-bar="current"]');
+
+                    lastBar.style.width = maxValue ? `${Math.max(last ? 2 : 0, last / maxValue * 100)}%` : '0%';
+                    currentBar.style.width = maxValue ? `${Math.max(current ? 2 : 0, current / maxValue * 100)}%` : '0%';
+                    lastBar.parentElement.title = `Last FY: ${metric === 'value' ? 'Rs. ' : ''}${formatNumber.format(last)}`;
+                    currentBar.parentElement.title = `Current FY: ${metric === 'value' ? 'Rs. ' : ''}${formatNumber.format(current)}`;
                     row.querySelector('[data-number="last"]').textContent = metric === 'value' ? `Rs. ${formatNumber.format(last)}` : formatNumber.format(last);
                     row.querySelector('[data-number="current"]').textContent = metric === 'value' ? `Rs. ${formatNumber.format(current)}` : formatNumber.format(current);
+
+                    const trend = last > 0 ? ((current - last) / last * 100) : (current > 0 ? 100 : 0);
+                    const trendElement = row.querySelector('[data-trend]');
+                    const trendDirection = trend > 0 ? 'up' : (trend < 0 ? 'down' : 'neutral');
+                    trendElement.textContent = trendDirection === 'neutral'
+                        ? '— 0.0%'
+                        : `${trendDirection === 'up' ? '▲' : '▼'} ${Math.abs(trend).toFixed(1)}%`;
+                    trendElement.className = `comparison-trend trend-${trendDirection}`;
+                    trendElement.title = trendDirection === 'up'
+                        ? 'Increase over last FY'
+                        : (trendDirection === 'down' ? 'Decrease over last FY' : 'No change over last FY');
                 }
 
+                const scaleElement = chart.closest('.dashboard-chart-card').querySelector('[data-chart-scale]');
+                scaleElement.textContent = `Highest: ${metric === 'value' ? 'Rs. ' : ''}${formatNumber.format(maxValue)}`;
                 chart.dataset.metric = metric;
                 buttons.forEach(button => {
                     const selected = button.dataset.chartMetric === metric;

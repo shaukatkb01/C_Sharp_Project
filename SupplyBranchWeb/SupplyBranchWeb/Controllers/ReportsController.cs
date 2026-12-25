@@ -96,9 +96,14 @@ namespace SupplyBranchWeb.Controllers
                     break;
 
                 case "category-wise-supply":
-                case "invoice-register":
                 case "index-register":
                     data = _reportDal.GetSupplyRegister(filter);
+                    break;
+
+                case "invoice-register":
+                    data = _reportDal.GetSupplyRegister(filter)
+                        .DefaultView
+                        .ToTable(true, "OfficeName", "SupplyNo", "InvoiceNo");
                     break;
 
                 case "indent-register":
