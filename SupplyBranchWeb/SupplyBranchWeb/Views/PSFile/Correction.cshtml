@@ -1,0 +1,118 @@
+@model SupplyBranchWeb.Models.PSFileEditViewModel
+@using System.Data
+@{
+    ViewData["Title"] = "Edit / Update File";
+    ViewData["Subtitle"] = "PS Branch - File Index";
+    bool hasSelection = Model.Id > 0;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Edit / Update File</h2>
+            <p>Select a file to load its current details</p>
+        </div>
+        <form method="get" asp-controller="PSFile" asp-action="Correction" class="mb-0" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+            <div class="field" style="min-width:260px;">
+                <label for="filePicker">Select File (File Number)</label>
+                <select id="filePicker" name="id">
+                    <option value="">-- Select file --</option>
+                    @foreach (DataRow row in Model.Files.Rows)
+                    {
+                        int id = Convert.ToInt32(row["Id"]);
+                        <option value="@id" selected="@(Model.Id == id ? "selected" : null)">@row["FileNo"]</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">Load</button>
+        </form>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <span>@Html.ValidationSummary(true, "", new { @class = "mb-0" })</span>
+        </div>
+    }
+
+    @if (!hasSelection)
+    {
+        <div class="empty-state">
+            <strong>No file selected</strong>
+            Choose a file number from the list above and press Load to edit its details.
+        </div>
+    }
+    else
+    {
+        <form method="post" asp-controller="PSFile" asp-action="Correction" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@Model.Id" />
+
+            @if (Model.IsRestricted)
+            {
+                <input type="hidden" name="FileType" value="@Model.FileType" />
+                <div class="alert" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:inherit;">
+                    <span><strong>System Restriction:</strong> This is an auto-numbered file. Its File Number and File Type cannot be changed here &mdash; only the subject and remark can be updated.</span>
+                </div>
+            }
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="FileNo">File Number</label>
+                    <input type="text" name="FileNo" id="FileNo" value="@Model.FileNo" maxlength="150"
+                           readonly="@(Model.IsRestricted ? "readonly" : null)" />
+                </div>
+
+                <div class="field">
+                    <label for="FileType">File Type</label>
+                    <select name="FileType" id="FileType" disabled="@(Model.IsRestricted ? "disabled" : null)">
+                        @foreach (DataRow row in Model.FileTypes.Rows)
+                        {
+                            int id = Convert.ToInt32(row["Id"]);
+                            <option value="@id" selected="@(Model.FileType == id ? "selected" : null)">@row["FileType"]</option>
+                        }
+                    </select>
+                </div>
+
+                @if (Model.DateOfCreation.HasValue)
+                {
+                    <div class="field">
+                        <label>Date of Creation</label>
+                        <input type="text" value="@Model.DateOfCreation.Value.ToString("dd-MM-yyyy")" readonly />
+                    </div>
+                }
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+                <label for="FileSubject">File Subject / Details <span class="req">*</span></label>
+                <textarea name="FileSubject" id="FileSubject" rows="4" maxlength="255" required>@Model.FileSubject</textarea>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+                <label for="Remark">Remark</label>
+                <textarea name="Remark" id="Remark" rows="2" maxlength="255">@Model.Remark</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a class="btn btn-secondary" asp-controller="PSFile" asp-action="Correction">Clear</a>
+                <a class="btn btn-secondary" asp-controller="PSFile" asp-action="Search">Search File</a>
+            </div>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var picker = document.getElementById('filePicker');
+            if (!picker) return;
+
+            picker.addEventListener('change', function () {
+                if (picker.value) {
+                    window.location.href = '@Url.Action("Correction", "PSFile")?id=' + encodeURIComponent(picker.value);
+                }
+            });
+        })();
+    </script>
+}

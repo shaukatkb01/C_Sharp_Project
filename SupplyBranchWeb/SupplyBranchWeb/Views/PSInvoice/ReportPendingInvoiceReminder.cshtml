@@ -1,0 +1,129 @@
+@model SupplyBranchWeb.Models.PSInvoiceReminderReportViewModel
+@using System.Globalization
+@using SupplyBranchWeb.Helpers
+@{
+    Layout = null;
+    var inv = CultureInfo.InvariantCulture;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pending Invoice Reminder</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 13px; }
+        .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm 15mm 12mm; background: #fff; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .letterhead { text-align: center; line-height: 1.35; }
+        .letterhead .l1 { font-size: 15px; font-weight: 700; }
+        .letterhead .l2 { font-size: 14px; font-weight: 700; }
+        .letterhead .l3 { font-size: 12px; }
+        .reminder-no { text-align: right; font-size: 14px; font-weight: 700; margin-top: 6px; }
+        .ref-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; }
+        .subject { margin: 16px 0 8px; font-weight: 700; text-decoration: underline; letter-spacing: .03em; }
+        .para { white-space: pre-wrap; text-align: justify; line-height: 1.6; margin: 8px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-size: 12px; }
+        th, td { border: 1px solid #111; padding: 4px 6px; vertical-align: top; }
+        th { text-align: center; }
+        td.num { text-align: center; width: 34px; }
+        td.amt { text-align: right; white-space: nowrap; }
+        td.nowrap { white-space: nowrap; }
+        tfoot td { font-weight: 700; }
+        .to-block { margin-top: 14px; line-height: 1.45; }
+        .sig-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 34px; }
+        .sig { text-align: right; font-weight: 600; }
+        .copy-to { margin-top: 26px; font-size: 12.5px; }
+        .office-copy { margin-top: 6px; font-size: 12.5px; }
+        tr { page-break-inside: avoid; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 12mm 13mm 10mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        <div class="letterhead">
+            <div class="l1">PAKISTAN POST</div>
+            <div class="l2">OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+            <div class="l3">St3,Sector-26, Korangi Industrial Area, Karachi</div>
+        </div>
+
+        <div class="reminder-no">Reminder-@Html.Raw(Model.ReminderOrdinal)</div>
+
+        <div class="ref-row">
+            <span>@PSInvoiceLegacy.ReminderReferenceNo</span>
+            <span>Date:- @Model.LetterDate.ToString("dd-MMMM-yyyy", inv)</span>
+        </div>
+
+        <div class="subject">SUB: @PSInvoiceLegacy.ReminderSubject</div>
+
+        <div class="para">@Model.SubTop</div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:34px;">Sr#</th>
+                    <th style="width:92px;">Invoice No</th>
+                    <th style="width:90px;">Reference NO</th>
+                    <th style="width:72px;">Issue Date</th>
+                    <th>Subject</th>
+                    <th style="width:82px;">Totalamount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int sr = 0; }
+                @foreach (var row in Model.Rows)
+                {
+                    sr++;
+                    <tr>
+                        <td class="num">@sr</td>
+                        <td>@row.InvoiceNo</td>
+                        <td>@row.FileDisplayNo</td>
+                        <td class="nowrap">@(row.IssueDate?.ToString("dd-MM-yy", inv) ?? string.Empty)</td>
+                        <td>@row.FileSubject</td>
+                        <td class="amt">@row.Totalamount.ToString("N2", inv)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="amt">Grand Total:-</td>
+                    <td class="amt">@Model.GrandTotal.ToString("N2", inv)</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="para">@Model.SubBot</div>
+
+        <div class="to-block">
+            <div>To:-</div>
+            <div>@Model.AddressLine1</div>
+            <div>@Model.AddressLine2</div>
+        </div>
+
+        <div class="sig-row">
+            <div></div>
+            <div class="sig">@Model.Signature</div>
+        </div>
+
+        <div class="copy-to">Copy to:- @Model.PmgsRefer</div>
+        <div class="office-copy">Office Copy.</div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

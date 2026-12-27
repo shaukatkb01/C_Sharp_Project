@@ -1,0 +1,96 @@
+@model SupplyBranchWeb.Models.PostalStampDashboardViewModel
+@using System.Data
+@{
+    ViewData["Title"] = "Postal Stamp";
+    ViewData["Subtitle"] = "Philatelic and stationery operations";
+    string search = ViewBag.Search as string ?? string.Empty;
+    DataTable fileTypes = ViewBag.FileTypes as DataTable ?? new DataTable();
+
+    string StatusBadge(string status) => status switch
+    {
+        "Issued" => "badge-issued",
+        "Pending" => "badge-draft",
+        _ => "badge-open"
+    };
+}
+
+<section class="dashboard-heading">
+    <div>
+        <h2>PS Branch</h2>
+        <p>Postal Stamp Branch &mdash; data from the existing SupplyDB database</p>
+    </div>
+</section>
+
+<nav class="dashboard-actions" aria-label="PS Branch quick actions">
+    <a class="btn btn-primary" asp-controller="PSFile" asp-action="Add"><span class="action-icon">+</span>Add New File</a>
+    <a class="btn btn-secondary" asp-controller="PSFile" asp-action="Search"><span class="action-icon">&#9906;</span>Search File</a>
+    <a class="btn btn-secondary" asp-controller="PSFile" asp-action="Correction"><span class="action-icon">&#9998;</span>Edit / Update File</a>
+</nav>
+
+<div class="stat-grid dashboard-stat-grid">
+    <div class="stat-card"><div class="label">File index</div><div class="value">@Model.FileIndexCount</div><div class="hint">Registered files</div></div>
+    <div class="stat-card success"><div class="label">Invoices</div><div class="value">@Model.InvoiceCount</div><div class="hint">Registered invoices</div></div>
+    <div class="stat-card warning"><div class="label">Comm. stamps</div><div class="value">@Model.CommStampCount</div><div class="hint">Issue records</div></div>
+    <div class="stat-card"><div class="label">Pending invoices</div><div class="value">@Model.PendingInvoiceCount</div><div class="hint">Awaiting acknowledgement</div></div>
+    <div class="stat-card success"><div class="label">Philatelic supplies</div><div class="value">@Model.PhilatelicSupplyCount</div><div class="hint">Supply records</div></div>
+    <div class="stat-card warning"><div class="label">Stationery transactions</div><div class="value">@Model.StationeryTransactionCount</div><div class="hint">Transaction records</div></div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>File Index</h2>
+            <p>Search records migrated from the Postal Stamp system</p>
+        </div>
+    </div>
+
+    <form method="get" asp-controller="PostalStamp" asp-action="Index" class="toolbar">
+        <div class="field" style="flex:1 1 320px;">
+            <label for="postalStampSearch">Search file</label>
+            <input id="postalStampSearch" type="text" name="q" value="@search" maxlength="200" placeholder="File number, subject, type or remarks" />
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    @if (Model.RecentFiles.Rows.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>No file records found</strong>
+            Try a different search term.
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th style="width:80px;">ID</th>
+                        <th>File No.</th>
+                        <th>Subject</th>
+                        <th>Type</th>
+                        <th style="width:120px;">Created</th>
+                        <th style="width:150px;">Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DataRow row in Model.RecentFiles.Rows)
+                    {
+                        DateTime? created = row["DateOfCreation"] == DBNull.Value ? null : Convert.ToDateTime(row["DateOfCreation"]);
+                        string statusName = Convert.ToString(row["StatusName"]) ?? string.Empty;
+                        <tr>
+                            <td>@row["Id"]</td>
+                            <td><strong>@row["FileNo"]</strong></td>
+                            <td>@row["FileSubject"]</td>
+                            <td>@row["FileTypeName"]</td>
+                            <td class="nowrap">@(created.HasValue ? created.Value.ToString("dd MMM yyyy") : "-")</td>
+                            <td><span class="badge @StatusBadge(statusName)">@statusName</span></td>
+                            <td>@row["Remark"]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

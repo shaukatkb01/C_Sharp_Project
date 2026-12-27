@@ -1,0 +1,113 @@
+@model SupplyBranchWeb.Models.PSCommSearchReportViewModel
+@{
+    Layout = null;
+    string printedOn = DateTime.Now.ToString("dd-MM-yyyy hh:mm tt");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report on Commemorative Stamp Issues</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px; font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; font-size: 12px; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 14px; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .report-head { text-align: center; margin-bottom: 12px; }
+        .report-head h1 { margin: 0; font-size: 16px; letter-spacing: .03em; }
+        .report-head h2 { margin: 5px 0 0; font-size: 12.5px; font-weight: 600; }
+        .report-meta { display: flex; justify-content: space-between; font-size: 11px; margin: 10px 0 6px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #333; padding: 4px 6px; text-align: left; vertical-align: top; word-break: break-word; }
+        th { background: #e5e7eb; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+        td.num, th.num { text-align: center; width: 44px; }
+        .num-col { text-align: right; white-space: nowrap; }
+        .foot { margin-top: 10px; font-size: 10.5px; color: #444; display: flex; justify-content: space-between; }
+        tr { page-break-inside: avoid; }
+        .no-rows { text-align: center; padding: 26px; color: #555; border: 1px solid #333; border-top: 0; }
+        @@media print {
+            @@page { size: A4 landscape; margin: 10mm 8mm; }
+            body { padding: 0; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        @if (Model.HasSearched)
+        {
+            <button type="button" onclick="window.print()">Print</button>
+        }
+    </div>
+
+    @if (!Model.HasSearched)
+    {
+        <div class="report-head">
+            <h1>Report on Commemorative Stamp Issues</h1>
+        </div>
+        <div class="no-rows">Pehle search karein taake data grid mein aa jaye.</div>
+    }
+    else
+    {
+        <div class="report-head">
+            <h1>Report on Commemorative Stamp Issues</h1>
+            <h2>Filtered by "@Model.SearchCriteria" - Period: @Model.FromDate to @Model.ToDate</h2>
+        </div>
+        <div class="report-meta">
+            <span>Printed on: @printedOn</span>
+            <span>Total records: @Model.Rows.Count</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th class="num">Sr#</th>
+                    <th style="width:9%;">Issue No</th>
+                    <th style="width:12%;">File Number</th>
+                    <th style="width:10%;">Date Of Issue</th>
+                    <th>File Subject</th>
+                    <th style="width:9%;">Stamp Price</th>
+                    <th style="width:9%;">Souvenir Price</th>
+                    <th style="width:18%;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int sr = 0; }
+                @foreach (PSCommSearchRow row in Model.Rows)
+                {
+                    sr++;
+                    <tr>
+                        <td class="num">@sr</td>
+                        <td>@row.IssueNo</td>
+                        <td>@row.FileNumber</td>
+                        <td style="white-space:nowrap;">@row.DateOfIssue.ToString("dd,MM,yy")</td>
+                        <td>@row.FileSubject</td>
+                        <td class="num-col">@(row.StampPrice.HasValue ? row.StampPrice.Value.ToString("0.00") : "")</td>
+                        <td class="num-col">@(row.SouvenirPrice.HasValue ? row.SouvenirPrice.Value.ToString("0.00") : "")</td>
+                        <td>@row.Remarks</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="no-rows">No records found for the selected search criteria.</div>
+        }
+
+        <div class="foot">
+            <span>Pakistan Post - Postal Stamp Branch</span>
+            <span>Supply Branch Management System</span>
+        </div>
+    }
+
+    @if (Model.HasSearched)
+    {
+        <script>
+            window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+        </script>
+    }
+</body>
+</html>

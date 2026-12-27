@@ -1,0 +1,196 @@
+@model SupplyBranchWeb.Models.PSPrintOrderViewModel
+@{
+    Layout = null;
+    bool stampOnly = Model.FileType == 1 || Model.FileType == 3;
+    bool combined = Model.FileType == 2;
+    bool souvenirOnly = Model.FileType == 4;
+    string stampTitle = "NSPC Print Order - " + Model.FileNo;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@stampTitle</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 12pt; }
+        .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm 16mm 14mm; background: #fff; line-height: 1.4; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .immediate { text-align: center; font-weight: 700; text-decoration: underline; }
+        .sensitive { text-align: center; font-weight: 700; margin-bottom: 6px; }
+        .head { text-align: center; line-height: 1.35; margin-bottom: 6px; }
+        .head .org2 { font-weight: 700; }
+        .ref-line { margin: 4px 0 8px; }
+        .subject { margin: 0 0 4px; font-weight: 700; }
+        .subject .u { text-decoration: underline; }
+        .ref { margin: 0 0 8px; font-weight: 700; }
+        .ref .val { font-weight: 400; text-decoration: underline; }
+        p { margin: 0 0 8px; text-align: justify; }
+        .indent { padding-left: 34px; }
+        .encl { margin: 6px 0 0; }
+        .sig { margin: 26px 0 4px; padding-left: 170px; font-weight: 700; }
+        .to { margin: 0; font-weight: 700; }
+        .to .to-block { padding-left: 34px; }
+        .to .u { text-decoration: underline; }
+        .copy { margin-top: 12px; font-size: 10.5pt; line-height: 1.38; }
+        .copy .title { margin-bottom: 4px; }
+        .copy ol { margin: 0; padding-left: 24px; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 11mm 15mm 12mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        <div class="immediate">Most Immediate</div>
+        <div class="sensitive">Time Sensitive Task</div>
+
+        <div class="head">
+            <div>PAKISTAN POST</div>
+            <div class="org2">OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+            <div>St-3, Sector-26 Korangi Industrial Area, Karachi</div>
+        </div>
+
+        <div class="ref-line">@Model.FileNo &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dated the @Model.GeneratedDdMmmYyyy</div>
+
+        <div class="subject">SUB: -<span class="u">@Model.FileSubjectUpper</span></div>
+
+        <div class="ref">Ref: - <span class="val">@Model.DgReference</span></div>
+
+        @if (stampOnly)
+        {
+            <p class="indent">
+                Kindly find enclosed a folder containing the design option "<b>@Model.StampOption</b>" of the subject
+                <b>Commemorative Postage Stamp,</b> prepared and supplied by your office vide Job Order ,
+                <b><u>@Model.JoborderNo</u></b> approved by the competent authority.
+            </p>
+
+            <p class="indent">
+                The stamp will be issued in the denomination of Rs.<b>@Model.StampPriceInt/-</b> printed in the quantity of stamps
+                <b>@Model.StampQtyText</b> (<b>@Model.StampQtyWordsWithOnly</b>) . The date of issue of the under reference is
+                <b><u>@Model.DateOfIssueShort</u></b>
+            </p>
+
+            <p class="indent">
+                Therefore, the supply of the above-noted quantity of Stamps should be completed @Model.DeliveryDate.
+                Moreover, the Competent Authority requires a CD containing a soft copy of the design option
+                "<b>@Model.StampOption</b>" to celebrate the event being held on issue date.
+            </p>
+
+            <p class="indent">
+                It is therefore requested that 1% or 5000 Stamps whichever is more may be arranged on a complimentary basis
+                at the earliest for further necessary action.
+            </p>
+
+            <p class="indent">Your cooperation in the matter is highly appreciated. Kindly acknowledge receipt.</p>
+
+            <div class="encl">Encl: (One approved color folder)</div>
+        }
+        else if (combined)
+        {
+            <p class="indent">Kindly find enclosed folders containing:</p>
+
+            <p class="indent">
+                Design option "<b>@Model.StampOption</b>" of the Commemorative Postage Stamp prepared and supplied by your
+                office vide Job Order <b>@Model.JoborderNo</b>
+            </p>
+
+            <p class="indent">
+                Design option "<b>@Model.SouvenirOption</b>" of the Souvenir Sheet prepared and supplied by your office vide
+                Job Order <b>@Model.SouvenirJoborderNo</b>
+            </p>
+
+            <p class="indent">
+                The above-mentioned designs have been reviewed and approved by the competent authority for further necessary
+                action. Please ensure compliance with the stipulated guidelines and proceed accordingly.
+            </p>
+
+            <p class="indent">
+                The Stamp will be issued in the denomination of Rs.<b>@Model.StampPriceInt/-</b> printed in the quantity
+                <b>@Model.StampQtyText</b> (=<u>@Model.StampQtyWordsWithOnly</u>) and Souvenir Sheet denomination of
+                Rs.<u><b>@Model.SouvenirPriceInt/-</b></u> printed in the quantity <u><b>@Model.SouvenirQtyText</b></u>
+                (<u><b>@Model.SouvenirQtyWordsWithOnly</b></u>). The date of issue of the under reference is
+                <b>@Model.DateOfIssueShort</b>.
+            </p>
+
+            <p class="indent">
+                Therefore, the supply of the above-noted quantity of Stamps and Souvenir Sheet should be completed
+                @Model.DeliveryDate. Moreover, the Competent Authority requires a CD containing a soft copy of the Stamps
+                design option "<b>@Model.StampOption</b>" and Souvenir Sheet design option "<b>@Model.SouvenirOption</b>"
+                to celebrate the event being held on issue date.
+            </p>
+
+            <p class="indent">
+                It is therefore requested that 1% or 5000 Stamps whichever is more may be arranged on a complimentary basis
+                at the earliest for further necessary action.
+            </p>
+
+            <p class="indent">Your cooperation in the matter is highly appreciated. Kindly acknowledge receipt.</p>
+
+            <div class="encl">Encl: (Two approved color folder)</div>
+        }
+        else if (souvenirOnly)
+        {
+            <p class="indent">
+                Kindly find enclosed a folder containing the design option "<b>@Model.SouvenirOption</b>" of the Souvenir Sheet,
+                of the subject <b>Souvenir Sheet,</b> prepared and supplied by your office vide job order
+                <b>@Model.SouvenirJoborderNo</b> , approved by the competent authority.
+            </p>
+
+            <p class="indent">
+                The Souvenir Sheet will be issued in the denomination of Rs.<b>@Model.SouvenirPriceInt/-</b>,
+                <b><u>@Model.SouvenirQtyText</u></b> (<b><u>@Model.SouvenirQtyWordsWithOnly</u></b>) printed in the quantity
+                of Souvenir Sheet. The date of issue of the under reference is <b><u>@Model.DateOfIssueRaw</u></b>.
+            </p>
+
+            <p class="indent">
+                Therefore, the supply of the above-noted quantity of stamps should be completed @Model.DeliveryDate
+                Moreover, the Competent Authority requires a CD containing a soft copy of the design option
+                "<b>@Model.SouvenirOption</b>" to celebrate the event being held on issue date.
+            </p>
+
+            <p class="indent">Your cooperation in the matter is highly appreciated. Kindly acknowledge receipt.</p>
+
+            <div class="encl">Encl: (Two approved color folder)</div>
+        }
+
+        <div class="sig">@Model.SignatureAuthority</div>
+
+        <div class="to">
+            <div>To,</div>
+            <div class="to-block">Mr. Naveed Ahmed Khawaja</div>
+            <div class="to-block">Director (Supply Chain)</div>
+            <div class="to-block">Pakistan Security Printing Corporation,</div>
+            <div class="to-block">Jinnah Avenue, Malir Halt,</div>
+            <div class="to-block"><span class="u">Karachi.</span></div>
+        </div>
+
+        <div class="copy">
+            <div class="title">Copy forwarded to: -</div>
+            <ol>
+                <li>The Director (International Postal Services), Dte-General, Pakistan Post Islamabad with reference to his office letter No. quoted above for your kind information.</li>
+                <li>The Junior Accountant % the Chief Controller of Stamps Karachi.</li>
+                <li>The Store Keeper, Central Stamps Store office of the Chief Controller of Stamps Karachi.</li>
+                <li>The Asstt Supdt. (Stamps) (General Branch) % the Chief Controller of Stamps Karachi.</li>
+                <li>The Asstt. Supdt. (Stamps) % the CCS deputed at Pakistan Security Printing Corporation Karachi, for information and necessary compliance on his part.</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

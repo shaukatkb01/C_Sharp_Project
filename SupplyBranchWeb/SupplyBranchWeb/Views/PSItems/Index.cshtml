@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Add New Items";
+    ViewData["Subtitle"] = "PS Branch - Items";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Add / Update Items</h2>
+            <p>Choose the lookup list you want to maintain. These are the same two windows opened by the desktop "Add New Items" form.</p>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Signature Authority</h2>
+                    <p>Signatory designations and names used by Issue Printing and the officer address print.</p>
+                </div>
+            </div>
+            <a class="btn btn-primary" asp-controller="PSAddress" asp-action="Signature">Open Signature Authority</a>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Dispatch Type</h2>
+                    <p>Dispatch modes (By Surface, By Air, By Hand, ...) used by Invoice Entry and Invoice Print.</p>
+                </div>
+            </div>
+            <a class="btn btn-primary" asp-controller="PSAddress" asp-action="DispatchType">Open Dispatch Type</a>
+        </div>
+    </div>
+</div>

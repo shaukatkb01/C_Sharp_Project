@@ -1,0 +1,97 @@
+@model SupplyBranchWeb.Models.PSDispatchTypePageViewModel
+@{
+    ViewData["Title"] = "Dispatch Type";
+    ViewData["Subtitle"] = "PS Branch - Address Book";
+    bool editMode = Model.Form.Id > 0;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Add / Update Dispatch Type</h2>
+            <p>@Model.Items.Count dispatch type(s) from dbo.DispatchType, ordered by ID</p>
+        </div>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>No dispatch types found</strong>
+            Use the form below to add the first dispatch type.
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th style="width:70px;">ID</th>
+                        <th>Dispatch Type</th>
+                        <th>Remarks</th>
+                        <th style="width:170px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items)
+                    {
+                        bool isEditing = editMode && Model.Form.Id == row.Id;
+                        <tr style="@(isEditing ? "background:rgba(37,99,235,.08);" : null)">
+                            <td>@row.Id</td>
+                            <td>@row.DispatchType</td>
+                            <td>@(row.Remarks ?? string.Empty)</td>
+                            <td>
+                                <a class="btn btn-secondary btn-sm" asp-controller="PSAddress" asp-action="DispatchType" asp-route-editId="@row.Id">@(isEditing ? "Editing" : "Edit")</a>
+                                <form method="post" asp-controller="PSAddress" asp-action="DeleteDispatchType" class="mb-0" style="display:inline;" data-confirm="Are you sure you want to delete this dispatch type?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@row.Id" />
+                                    <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <div class="card-head">
+        <div>
+            <h2>@(editMode ? "Update Dispatch Type" : "Add Dispatch Type")</h2>
+            <p>@(editMode ? $"Updating dispatch type ID {Model.Form.Id}. The ID is assigned automatically for new rows." : "A new ID is allocated automatically (MAX(ID) + 1 inside a locked transaction).")</p>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSAddress" asp-action="SaveDispatchType" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@Model.Form.Id" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(false, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="DispatchType">Dispatch Type <span class="req">*</span></label>
+                <input type="text" name="DispatchType" id="DispatchType" value="@Model.Form.DispatchType" maxlength="50" required placeholder="DispatchType" />
+            </div>
+            <div class="field">
+                <label for="Remarks">Remarks</label>
+                <input type="text" name="Remarks" id="Remarks" value="@Model.Form.Remarks" maxlength="500" placeholder="Remark" />
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@(editMode ? "Update" : "Add")</button>
+            @if (editMode)
+            {
+                <a class="btn btn-secondary" asp-controller="PSAddress" asp-action="DispatchType">Cancel / New</a>
+            }
+        </div>
+    </form>
+</div>

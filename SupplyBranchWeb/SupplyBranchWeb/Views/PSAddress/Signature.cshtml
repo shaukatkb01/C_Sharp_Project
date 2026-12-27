@@ -1,0 +1,103 @@
+@model SupplyBranchWeb.Models.PSSignaturePageViewModel
+@{
+    ViewData["Title"] = "Signature Authority";
+    ViewData["Subtitle"] = "PS Branch - Address Book";
+    bool editMode = Model.Form.Id.HasValue && Model.Form.Id.Value > 0;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Add / Update Signature Authority</h2>
+            <p>@Model.Items.Count signature authority record(s) from dbo.SignatureAuthority, ordered by Id</p>
+        </div>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>No signature authorities found</strong>
+            Use the form below to add the first designation.
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th style="width:70px;">Id</th>
+                        <th>Signature Authority</th>
+                        <th>Name</th>
+                        <th>Remark</th>
+                        <th style="width:170px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items)
+                    {
+                        bool isEditing = editMode && Model.Form.Id == row.Id;
+                        <tr style="@(isEditing ? "background:rgba(37,99,235,.08);" : null)">
+                            <td>@row.Id</td>
+                            <td>@row.Designation</td>
+                            <td>@(row.Name ?? string.Empty)</td>
+                            <td>@(row.Remark ?? string.Empty)</td>
+                            <td>
+                                <a class="btn btn-secondary btn-sm" asp-controller="PSAddress" asp-action="Signature" asp-route-editId="@row.Id">@(isEditing ? "Editing" : "Edit")</a>
+                                <form method="post" asp-controller="PSAddress" asp-action="DeleteSignature" class="mb-0" style="display:inline;" data-confirm="Are you sure you want to delete this record?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@row.Id" />
+                                    <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <div class="card-head">
+        <div>
+            <h2>@(editMode ? "Update Signature Authority" : "Add Signature Authority")</h2>
+            <p>@(editMode ? $"Updating signature authority Id {Model.Form.Id}." : "Authority is required; Name and Remark are optional (each limited to 100 characters).")</p>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSAddress" asp-action="SaveSignature" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@(Model.Form.Id.HasValue ? Model.Form.Id.Value.ToString() : string.Empty)" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(false, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="Designation">Authority <span class="req">*</span></label>
+                <input type="text" name="Designation" id="Designation" value="@Model.Form.Designation" maxlength="100" required placeholder="Authority" />
+            </div>
+            <div class="field">
+                <label for="Name">Name</label>
+                <input type="text" name="Name" id="Name" value="@Model.Form.Name" maxlength="100" placeholder="Name" />
+            </div>
+            <div class="field">
+                <label for="Remark">Remark</label>
+                <input type="text" name="Remark" id="Remark" value="@Model.Form.Remark" maxlength="100" placeholder="Remark" />
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@(editMode ? "Update" : "Add")</button>
+            @if (editMode)
+            {
+                <a class="btn btn-secondary" asp-controller="PSAddress" asp-action="Signature">Cancel / New</a>
+            }
+        </div>
+    </form>
+</div>

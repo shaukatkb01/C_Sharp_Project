@@ -1,0 +1,149 @@
+@model SupplyBranchWeb.Models.PSDgQtyReportViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DG Quantity Circular / Postal Notice</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 12pt; }
+        .sheet { width: 210mm; margin: 0 auto; }
+        .page { width: 210mm; min-height: 297mm; padding: 13mm 14mm 14mm; background: #fff; line-height: 1.45; page-break-after: always; }
+        .page.last { page-break-after: auto; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .head { text-align: center; line-height: 1.35; margin-bottom: 8px; }
+        .head .org { font-weight: 700; }
+        .notice-no { text-align: center; font-weight: 700; margin-top: 12px; }
+        .dated { text-align: center; font-weight: 700; margin-bottom: 14px; }
+        .subject { margin: 0 0 10px; font-weight: 700; }
+        .subject .u { text-decoration: underline; }
+        .b { font-weight: 700; }
+        p { margin: 0 0 10px; text-align: justify; }
+        .indent { padding-left: 34px; }
+        .salient-title { text-align: center; font-weight: 700; text-decoration: underline; margin: 4px 0 8px; }
+        .salient { font-family: "Courier New", Courier, monospace; font-size: 10.5pt; line-height: 1.45; white-space: pre-wrap; margin: 0 0 12px; padding: 0 8mm; min-height: 120px; }
+        .sig { margin: 26px 0 6px; padding-left: 38%; font-weight: 700; }
+        .file-line { margin: 6px 0 12px; font-weight: 700; }
+        .big { font-size: 14pt; font-weight: 700; }
+        .to { margin-top: 6px; }
+        .to .b2 { font-weight: 700; text-decoration: underline; }
+        .copy-title { margin: 18px 0 6px; }
+        .advance { font-size: 11pt; line-height: 1.42; }
+        .advance div { margin-bottom: 4px; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; margin: 0; }
+            .page { width: auto; min-height: 0; margin: 0; padding: 12mm 13mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        @for (int i = 0; i < Model.Rows.Count; i++)
+        {
+            var row = Model.Rows[i];
+            bool isLastRow = i == Model.Rows.Count - 1;
+
+            @* ---------------- Postal Notice (page 1 of each set) ---------------- *@
+            <section class="page notice">
+                <div class="head">
+                    <div class="org">PAKISTAN POST</div>
+                    <div class="org">OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+                    <div class="org">St-3, Sector-26 Korangi Industrial Area, Karachi</div>
+                </div>
+
+                <div class="notice-no">Postal Notice_______________________</div>
+                <div class="dated">Islamabad dated_____________________ @Model.NowYear.</div>
+
+                <div class="subject">SUB: &nbsp;&nbsp; <span class="u">@row.FileSubjectUpper.</span></div>
+
+                <p>
+                    Pakistan Post is issuing a Commemorative Postage Stamp of Rs. <b>@row.StampPriceInt/-</b> denomination
+                    "<b>@(row.TrimmedSubject).</b>" The Salient Features and description of the Commemorative Postage Stamp are as under.
+                </p>
+
+                <div class="salient-title">SALIENT FEATURES</div>
+                <div class="salient">@row.SalientFeatures</div>
+
+                <p>
+                    This Commemorative Postage Stamp will be available for sale on <b>@row.DateOfIssueDdMmYyyy</b> at all important
+                    Post Offices in Pakistan. The first day issue covers and Leaflets @@ Rs.<b>@row.FdcPriceInt/-</b> and
+                    Rs.<b>@row.LeafletPriceInt/-</b> respectively are also being brought out.
+                </p>
+
+                <p class="indent">
+                    A special postmark will be used for service regarding the first day issue cover at the Philatelic Bureau, Karachi,
+                    Lahore, Multan, Bahawalpur, Khairpur, Faisalabad, Hyderabad, Rawalpindi, Gujrat, Gujranwala, Sialkot, Sargodha,
+                    Peshawar, Mardan, Sukkur, Murree, Quetta GPOs, Post Mall Gulberg Lahore and National Philatelic Bureau, Islamabad.
+                </p>
+
+                <div class="sig">@row.SignatureAuthority</div>
+                <div class="file-line">@row.FileNo &nbsp;&nbsp;&nbsp;&nbsp; Karachi dated &nbsp; @Model.GeneratedDdMmmmYyyy</div>
+            </section>
+
+            @* ---------------- Covering letter (page 2 of each set) ---------------- *@
+            <section class="page letter @(isLastRow ? "last" : "")">
+                <div class="head">
+                    <div class="org">PAKISTAN POST</div>
+                    <div class="org">OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+                    <div class="org">St-3, Sector-26 Korangi Industrial Area, Karachi</div>
+                </div>
+
+                <div class="file-line">@row.FileNo &nbsp;&nbsp;&nbsp;&nbsp; Karachi dated &nbsp; @Model.GeneratedDdMmmmYyyy</div>
+
+                <div class="subject">SUB: &nbsp;&nbsp; <span class="u">@row.FileSubjectUpper.</span></div>
+
+                <p class="indent">
+                    ____<span class="big">@row.FdcQty</span>______First day issue cover and ____<span class="big">@row.LeafletQty</span>___
+                    Leaflets on the above subject are sent herewith. The price of the First day of issue covers and Leaflets is
+                    Rs. <b>@row.FdcPriceInt/-</b> and Rs. <b>@row.LeafletPriceInt/-</b> respectively. On the first day of issue covers
+                    and leaflets may be put on sale immediately on receipt and may continue to be sold till there is no demand by the
+                    public according to the prescribed sale procedure.
+                </p>
+
+                <p class="indent">
+                    The sale of the first day covers and leaflets may be recovered in cash and credited to the Govt. account under the
+                    head "UNCLASSIFIED RECEIPT" as and when any quantity is sold to the public. Statement showing the balance along with
+                    the certificate of sold items may be submitted to the Chief Controller of Stamps, Karachi every fortnightly till the
+                    stock is exhausted.
+                </p>
+
+                <p class="indent">Receipt of the material may kindly be acknowledged.</p>
+
+                <div class="sig">@row.SignatureAuthority</div>
+
+                <div class="to">
+                    <div>To,</div>
+                    <div>@row.BureauLine1</div>
+                    <div class="b2">@row.BureauLine2</div>
+                </div>
+
+                <div class="copy-title">Copy along with distribution list of the first-day covers and leaflets forwarded to the: -</div>
+                <div class="advance">
+                    <div>All Postmaster General, for information and necessary action.</div>
+                    <div>All Regional Deputy Postmaster General, for information and necessary action.</div>
+                    <div>Chief Postmaster Karachi GPO, Lahore GPO, Peshawar GPO, Quetta GPO, Gujrat GPO, Gujranwala GPO, Sialkot GPO, Sargodha GPO, Khairpur GPO, Faisalabad GPO, Hyderabad GPO, Multan GPO, Rawalpindi GPO, Bahawalpur GPO, Sukkur GPO, Murree GPO Mardan Islamabad GPO for information and necessary action.</div>
+                </div>
+            </section>
+        }
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

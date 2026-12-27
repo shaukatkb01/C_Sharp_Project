@@ -1,0 +1,115 @@
+@model SupplyBranchWeb.Models.PSFileAddViewModel
+@using System.Data
+@{
+    ViewData["Title"] = "Add New File";
+    ViewData["Subtitle"] = "PS Branch - File Index";
+}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Add New File</h2>
+                <p>Register a new file in the File Index</p>
+            </div>
+        </div>
+
+        <form method="post" asp-controller="PSFile" asp-action="Add" autocomplete="off">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <span>@Html.ValidationSummary(true, "", new { @class = "mb-0" })</span>
+                </div>
+            }
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="FileType">File Type <span class="req">*</span></label>
+                    <select name="FileType" id="FileType" required>
+                        <option value="">Select file type</option>
+                        @foreach (DataRow row in Model.FileTypes.Rows)
+                        {
+                            int id = Convert.ToInt32(row["Id"]);
+                            <option value="@id" selected="@(Model.FileType == id ? "selected" : null)">@row["FileType"]</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="FileNo">File Number <span class="req">*</span></label>
+                    <input type="text" name="FileNo" id="FileNo" value="@Model.FileNo"
+                           maxlength="150" readonly="@(Model.IsAutoNumbered ? "readonly" : null)"
+                           placeholder="Auto generated for Commemorative / Special / Souvenir files" />
+                    <small class="muted">
+                        @if (Model.IsAutoNumbered)
+                        {
+                            <text>Generated automatically (Ps.3-n/yyyy) - cannot be edited.</text>
+                        }
+                        else if (Model.FileType.HasValue)
+                        {
+                            <text>Enter the file number manually for General / Other files.</text>
+                        }
+                        else
+                        {
+                            <text>Auto generated for types 1-4; typed manually for General / Other.</text>
+                        }
+                    </small>
+                </div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+                <label for="FileSubject">File Subject <span class="req">*</span></label>
+                <textarea name="FileSubject" id="FileSubject" rows="3" maxlength="255" required>@Model.FileSubject</textarea>
+            </div>
+
+            <div class="form-grid" style="margin-top:14px;">
+                <div class="field">
+                    <label for="DateOfCreation">Date of Creation</label>
+                    <input type="date" name="DateOfCreation" id="DateOfCreation" value="@Model.DateOfCreation.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <div class="field">
+                    <label for="Remark">Remark</label>
+                    <input type="text" name="Remark" id="Remark" value="@Model.Remark" maxlength="255" placeholder="Optional remarks" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add File</button>
+                <a class="btn btn-secondary" asp-controller="PSFile" asp-action="Search">Go to Search File</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>File numbering rules</h2>
+                <p>Same rules as the desktop File Index application</p>
+            </div>
+        </div>
+        <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+            <li><strong>Commemorative, Commemorative with Souvenir, Special, Souvenir</strong> &mdash; file number is generated automatically in the format <code>Ps.3-n/yyyy</code> (for example <code>Ps.3-05/2026</code>) and the file is saved with status <em>Pending</em>.</li>
+            <li><strong>General, Other</strong> &mdash; file number is entered manually and the file is saved with status <em>Not relating to CommFile</em>.</li>
+            <li>Selecting a file type fills the default subject; you can still edit the subject and remark.</li>
+            <li>Commemorative / Special / Souvenir files cannot change their file number or type later from <a asp-controller="PSFile" asp-action="Correction">Edit / Update File</a>.</li>
+        </ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var typeSelect = document.getElementById('FileType');
+            if (!typeSelect) return;
+
+            typeSelect.addEventListener('change', function () {
+                var value = typeSelect.value;
+                var url = '@Url.Action("Add", "PSFile")';
+                window.location.href = value ? url + '?fileType=' + encodeURIComponent(value) : url;
+            });
+        })();
+    </script>
+}

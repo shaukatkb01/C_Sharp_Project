@@ -1,0 +1,214 @@
+@model SupplyBranchWeb.Models.PSCommSearchViewModel
+@{
+    ViewData["Title"] = "Search Comm Records";
+    ViewData["Subtitle"] = "PS Branch - Comm Details";
+    string today = DateTime.Today.ToString("yyyy-MM-dd");
+    object routeValues = new
+    {
+        q = Model.Q,
+        from = Model.SearchByDate ? Model.FromDate.ToString("yyyy-MM-dd") : null,
+        to = Model.SearchByDate ? Model.ToDate.ToString("yyyy-MM-dd") : null,
+        searchByDate = Model.SearchByDate,
+        searched = true
+    };
+    string? printUrl = Model.HasSearched ? Url.Action("SearchReport", "PSComm", routeValues) : null;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Search Commemorative Issue</h2>
+            <p>
+                @if (Model.HasSearched)
+                {
+                    <text>@Model.Rows.Count record(s) found</text>
+                }
+                else
+                {
+                    <text>Search by file number, file subject or issue number, optionally within a date range</text>
+                }
+            </p>
+        </div>
+        <div class="page-actions">
+            @if (printUrl != null)
+            {
+                <a class="btn btn-secondary" href="@printUrl" target="_blank">Print</a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary" disabled title="Pehle search karein taake data grid mein aa jaye.">Print</button>
+            }
+            <a class="btn btn-primary" asp-controller="PSComm" asp-action="Add">+ Add New Comm Details</a>
+        </div>
+    </div>
+
+    <form method="get" asp-controller="PSComm" asp-action="Search" id="commSearchForm" class="toolbar">
+        <input type="hidden" name="search" value="1" />
+        <div class="field" style="flex:1 1 320px;max-width:480px;">
+            <label for="q">Search</label>
+            <input type="text" id="q" name="q" value="@Model.Q" maxlength="200"
+                   placeholder="File number, File subject or Issue number" autocomplete="off" />
+        </div>
+
+        <div class="field" style="flex:0 0 auto;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="searchByDate" name="searchByDate" value="true" checked="@(Model.SearchByDate ? "checked" : null)" style="width:auto;" />
+                Search by Date
+            </label>
+        </div>
+
+        <div class="field">
+            <label for="from">From</label>
+            <input type="date" id="from" name="from" value="@Model.FromDate.ToString("yyyy-MM-dd")" disabled="@(Model.SearchByDate ? null : "disabled")" />
+        </div>
+
+        <div class="field">
+            <label for="to">To</label>
+            <input type="date" id="to" name="to" value="@Model.ToDate.ToString("yyyy-MM-dd")" disabled="@(Model.SearchByDate ? null : "disabled")" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a class="btn btn-secondary" asp-controller="PSComm" asp-action="Search">Reset</a>
+    </form>
+
+    <div style="margin-top:16px;">
+        @if (!Model.HasSearched)
+        {
+            <div class="empty-state">
+                <strong>Start searching</strong>
+                Type in the Search box or choose a date range and press Search.
+            </div>
+        }
+        else if (Model.Rows.Count == 0)
+        {
+            <div class="empty-state">
+                <strong>No records found</strong>
+                Try a different search term or date range.
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap" data-top-scroll>
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th style="width:52px;">Sr#</th>
+                            <th style="width:90px;">Issue No</th>
+                            <th style="width:110px;">Date of Issue</th>
+                            <th style="width:130px;">File Number</th>
+                            <th style="width:170px;">Issue Type</th>
+                            <th>File Subject</th>
+                            <th style="width:90px;">Stamp Price</th>
+                            <th style="width:100px;">Souvenir Price</th>
+                            <th style="width:180px;">Remarks</th>
+                            <th style="width:80px;">Stamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int sr = 0; }
+                        @foreach (PSCommSearchRow row in Model.Rows)
+                        {
+                            sr++;
+                            <tr>
+                                <td>@sr</td>
+                                <td><strong>@row.IssueNo</strong></td>
+                                <td class="nowrap">@row.DateOfIssue.ToString("dd-MM-yyyy")</td>
+                                <td>@row.FileNumber</td>
+                                <td>@row.IssueType</td>
+                                <td>@row.FileSubject</td>
+                                <td>@(row.StampPrice.HasValue ? row.StampPrice.Value.ToString("0.00") : "-")</td>
+                                <td>@(row.SouvenirPrice.HasValue ? row.SouvenirPrice.Value.ToString("0.00") : "-")</td>
+                                <td>@row.Remarks</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(row.StampImageUrl))
+                                    {
+                                        <img src="@row.StampImageUrl" alt="Stamp" class="ps-thumb" data-preview="@row.StampImageUrl" style="width:48px;height:48px;object-fit:contain;border:1px solid var(--border);border-radius:6px;cursor:zoom-in;background:#fff;" />
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div id="psThumbPopup" style="display:none;position:fixed;z-index:80;pointer-events:none;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:6px;">
+    <img id="psThumbPopupImg" src="" alt="Stamp preview" style="display:block;max-width:420px;max-height:300px;object-fit:contain;" />
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('commSearchForm');
+            var qInput = document.getElementById('q');
+            var cb = document.getElementById('searchByDate');
+            var fromInput = document.getElementById('from');
+            var toInput = document.getElementById('to');
+            var resetUrl = '@Url.Action("Search", "PSComm")';
+            var today = '@today';
+            var timer = null;
+
+            if (cb) {
+                cb.addEventListener('change', function () {
+                    var on = cb.checked;
+                    if (fromInput) fromInput.disabled = !on;
+                    if (toInput) toInput.disabled = !on;
+                    if (!on) {
+                        if (fromInput) fromInput.value = '1947-08-14';
+                        if (toInput) toInput.value = today;
+                    }
+                });
+            }
+
+            if (qInput && form) {
+                qInput.addEventListener('input', function () {
+                    if (timer) clearTimeout(timer);
+                    timer = setTimeout(function () {
+                        var value = (qInput.value || '').trim();
+                        if (!value) {
+                            window.location.href = resetUrl;
+                            return;
+                        }
+                        form.submit();
+                    }, 500);
+                });
+            }
+
+            // Hover preview of the stamp image (replaces the desktop picPopup PictureBox).
+            var popup = document.getElementById('psThumbPopup');
+            var popupImg = document.getElementById('psThumbPopupImg');
+            document.querySelectorAll('.ps-thumb').forEach(function (img) {
+                img.addEventListener('mouseenter', function (e) {
+                    if (!popup || !popupImg) return;
+                    popupImg.src = img.getAttribute('data-preview') || img.src;
+                    popup.style.display = 'block';
+                    positionPopup(e);
+                });
+                img.addEventListener('mousemove', positionPopup);
+                img.addEventListener('mouseleave', function () {
+                    if (popup) popup.style.display = 'none';
+                });
+            });
+
+            function positionPopup(e) {
+                if (!popup) return;
+                var w = popup.offsetWidth || 440;
+                var h = popup.offsetHeight || 320;
+                var x = e.clientX - w - 20;
+                if (x < 8) x = e.clientX + 20;
+                if (x + w > window.innerWidth - 8) x = window.innerWidth - w - 8;
+                var y = e.clientY - h / 2;
+                if (y < 8) y = 8;
+                if (y + h > window.innerHeight - 8) y = window.innerHeight - h - 8;
+                popup.style.left = x + 'px';
+                popup.style.top = y + 'px';
+            }
+        })();
+    </script>
+}

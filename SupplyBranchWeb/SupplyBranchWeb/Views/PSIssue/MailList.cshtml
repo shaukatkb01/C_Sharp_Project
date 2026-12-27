@@ -1,0 +1,100 @@
+@model SupplyBranchWeb.Models.PSIssueMailListViewModel
+@{
+    ViewData["Title"] = "Issue Mail List";
+    ViewData["Subtitle"] = "PS Branch - Issue Printing Work";
+    int idx = 0;
+}
+
+<style>
+    .ps-mail table.data th, .ps-mail table.data td { padding: 6px 8px; vertical-align: middle; }
+    .ps-mail .ps-kg { width: 88px; padding: 5px 6px; text-align: right; }
+    .ps-mail .ps-bureau { min-width: 260px; }
+    .ps-mail .ps-dispatch { min-width: 150px; padding: 5px 6px; }
+</style>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Issue Mail List</h2>
+            <p>Save the mail list quantities/dispatch types or print the mail list report</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="Printing">Issue Printing Work</a>
+            <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="SingleMail">Single Mail List</a>
+        </div>
+    </div>
+
+    <form method="post" id="mailListForm" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        <div class="toolbar" style="margin-bottom:14px;">
+            <div class="field">
+                <label for="fileId">Select IssueNo</label>
+                <select name="FileId" id="fileId">
+                    <option value="">-- Select Issue --</option>
+                    @foreach (var opt in Model.Issues)
+                    {
+                        <option value="@opt.Value" selected="@(Model.FileId.HasValue && Model.FileId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="headerDispatchTypeId">DispatchType</label>
+                <select name="HeaderDispatchTypeId" id="headerDispatchTypeId">
+                    <option value="">-- Select Dispatch Type --</option>
+                    @foreach (var opt in Model.DispatchTypes)
+                    {
+                        <option value="@opt.Value" selected="@(Model.HeaderDispatchTypeId.HasValue && Model.HeaderDispatchTypeId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field" style="flex:0 0 auto;min-width:0;flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" formaction="@Url.Action("MailListPrint", "PSIssue")">Print</button>
+                <button type="submit" class="btn btn-success" formaction="@Url.Action("MailList", "PSIssue")">Save</button>
+            </div>
+        </div>
+
+        <div class="table-wrap ps-mail">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th style="width:56px;">Sr#</th>
+                        <th class="ps-bureau">Philitelic Buearu and Office Name</th>
+                        <th style="width:100px;">KG</th>
+                        <th style="width:100px;">Gram</th>
+                        <th style="width:190px;">DispatchType</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.RowNo</td>
+                            <td class="ps-bureau">
+                                @row.BureauName
+                                <input type="hidden" name="Rows[@idx].RowNo" value="@row.RowNo" />
+                            </td>
+                            <td>
+                                <input type="number" class="ps-kg" name="Rows[@idx].K" min="0" max="255" step="1" value="@(row.K ?? 0)" />
+                            </td>
+                            <td>
+                                <input type="number" class="ps-kg" name="Rows[@idx].G" min="0" max="32767" step="1" value="@(row.G ?? 0)" />
+                            </td>
+                            <td>
+                                <select class="ps-dispatch" name="Rows[@idx].DispatchTypeId">
+                                    <option value="">-- Select --</option>
+                                    @foreach (var d in Model.DispatchTypes)
+                                    {
+                                        <option value="@d.Value" selected="@(row.DispatchTypeId.HasValue && row.DispatchTypeId.Value.ToString() == d.Value ? "selected" : null)">@d.Text</option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                        idx++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="help" style="margin-top:10px;">KG / Gram accept 0-255 / 0-32767 (IssueMaleList column limits). Dispatch Type is required for every saved row.</p>
+    </form>
+</div>

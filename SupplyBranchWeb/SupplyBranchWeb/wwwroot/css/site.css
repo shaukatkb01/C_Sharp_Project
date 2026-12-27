@@ -324,6 +324,26 @@ a:hover { text-decoration: underline; }
   stroke: currentColor;
   fill: none;
   stroke-width: 1.8;
+  flex: 0 0 auto;
+}
+/* Grouped mega menu (e.g. PS Branch sub-options) */
+.top-nav-menu-mega {
+  grid-template-columns: repeat(3, minmax(210px, 1fr));
+  gap: 6px 16px;
+  width: max-content;
+  max-width: min(92vw, 920px);
+  padding: 12px;
+}
+.top-nav-dropdown.open .top-nav-menu-mega { display: grid; }
+.top-nav-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.top-nav-group-title {
+  padding: 6px 11px 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 .top-nav-search {
   display: none;
@@ -875,6 +895,8 @@ body.light .badge-cancelled { color: #991b1b; }
   .top-nav-link, .top-nav-trigger { width: 100%; justify-content: space-between; padding: 10px 12px; }
   .top-nav-dropdown { width: 100%; }
   .top-nav-menu { position: static; width: 100%; min-width: 0; margin-top: 4px; padding: 5px; border-radius: 11px; background: var(--card-bg); box-shadow: none; animation: none; }
+  .top-nav-menu-mega { grid-template-columns: 1fr; max-width: none; padding: 5px; }
+  .top-nav-group + .top-nav-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
   .top-nav-search { margin: 8px 14px 0; }
   .top-nav-search.open input { max-width: none; }
   .page { padding: 16px; }

@@ -1,0 +1,89 @@
+@model SupplyBranchWeb.Models.PSStationeryReportViewModel
+@{
+    Layout = null;
+    int displayBalance = Model.Balance > 0 ? Model.Balance : 0;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stationery Movement Report</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px; font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; font-size: 12px; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 14px; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .report-head { text-align: center; margin-bottom: 8px; }
+        .report-head h1 { margin: 0; font-size: 16px; letter-spacing: .02em; }
+        .report-sub { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 12px; font-size: 12px; font-weight: 600; }
+        .report-sub .bal { border: 1px solid #333; padding: 3px 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #333; padding: 4px 6px; text-align: left; vertical-align: top; word-break: break-word; }
+        th { background: #e5e7eb; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+        td.num, th.num { text-align: center; width: 40px; }
+        .qty { text-align: right; white-space: nowrap; }
+        .foot { margin-top: 10px; font-size: 10.5px; color: #444; display: flex; justify-content: space-between; }
+        tr { page-break-inside: avoid; }
+        @@media print {
+            @@page { size: A4 landscape; margin: 10mm 8mm; }
+            body { padding: 0; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="report-head">
+        <h1>Stationery Movement Report</h1>
+    </div>
+
+    <div class="report-sub">
+        <span>Item Stock Ledger: @Model.ItemName</span>
+        <span>Date: @Model.GeneratedAt.ToString("dd MMMM,yyyy")</span>
+        <span class="bal">Balance @displayBalance</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="num">Sr#</th>
+                <th style="width:40%;">Address</th>
+                <th style="width:12%;">Trans Date</th>
+                <th style="width:9%;">Qty</th>
+                <th style="width:13%;">Supply Type</th>
+                <th style="width:22%;">Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int sr = 0; }
+            @foreach (var row in Model.Rows)
+            {
+                sr++;
+                <tr>
+                    <td class="num">@sr</td>
+                    <td>@row.Address</td>
+                    <td style="white-space:nowrap;">@(row.TransDate?.ToString("dd-MM-yy") ?? string.Empty)</td>
+                    <td class="qty">@row.Qty</td>
+                    <td>@row.SupplyType</td>
+                    <td>@row.Remarks</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="foot">
+        <span>Pakistan Post - Postal Stamp Branch</span>
+        <span>Supply Branch Management System</span>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

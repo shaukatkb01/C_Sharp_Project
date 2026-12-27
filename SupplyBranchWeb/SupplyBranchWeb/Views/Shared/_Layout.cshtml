@@ -80,23 +80,51 @@
                         }
                         else
                         {
+                            bool grouped = visible.Any(item => !string.IsNullOrEmpty(item.Group));
                             <div class="top-nav-dropdown @(sectionActive ? "active" : "")">
                                 <button type="button" class="top-nav-trigger" aria-expanded="false">
                                     @navSection.Title
                                     <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
                                 </button>
-                                <div class="top-nav-menu">
-                                    @foreach (NavItem item in visible)
-                                    {
-                                        <a class="top-nav-menu-item @(IsActive(item) ? "active" : "")"
-                                           aria-current="@(IsActive(item) ? "page" : null)"
-                                           asp-controller="@item.Controller"
-                                           asp-action="@item.Action">
-                                            <svg viewBox="0 0 24 24"><path d="@IconPath(item.Icon)" /></svg>
-                                            <span>@item.Text</span>
-                                        </a>
-                                    }
-                                </div>
+                                @if (grouped)
+                                {
+                                    <div class="top-nav-menu top-nav-menu-mega">
+                                        @foreach (var group in visible.GroupBy(item => item.Group ?? string.Empty))
+                                        {
+                                            <div class="top-nav-group" data-nav-group>
+                                                @if (!string.IsNullOrEmpty(group.Key))
+                                                {
+                                                    <div class="top-nav-group-title">@group.Key</div>
+                                                }
+                                                @foreach (NavItem item in group)
+                                                {
+                                                    <a class="top-nav-menu-item @(IsActive(item) ? "active" : "")"
+                                                       aria-current="@(IsActive(item) ? "page" : null)"
+                                                       asp-controller="@item.Controller"
+                                                       asp-action="@item.Action">
+                                                        <svg viewBox="0 0 24 24"><path d="@IconPath(item.Icon)" /></svg>
+                                                        <span>@item.Text</span>
+                                                    </a>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="top-nav-menu">
+                                        @foreach (NavItem item in visible)
+                                        {
+                                            <a class="top-nav-menu-item @(IsActive(item) ? "active" : "")"
+                                               aria-current="@(IsActive(item) ? "page" : null)"
+                                               asp-controller="@item.Controller"
+                                               asp-action="@item.Action">
+                                                <svg viewBox="0 0 24 24"><path d="@IconPath(item.Icon)" /></svg>
+                                                <span>@item.Text</span>
+                                            </a>
+                                        }
+                                    </div>
+                                }
                             </div>
                         }
                     }

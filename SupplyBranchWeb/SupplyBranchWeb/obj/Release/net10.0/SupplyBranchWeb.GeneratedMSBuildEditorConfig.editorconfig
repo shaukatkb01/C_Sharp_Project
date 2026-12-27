@@ -31,18 +31,6 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Account/Logout.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dvdXQuY3NodG1s
-build_metadata.AdditionalFiles.CssScope = 
-
-[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Administration/Backup.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5pc3RyYXRpb25cQmFja3VwLmNzaHRtbA==
-build_metadata.AdditionalFiles.CssScope = 
-
-[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Administration/Restore.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5pc3RyYXRpb25cUmVzdG9yZS5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
 [D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Denomination/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGVub21pbmF0aW9uXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -57,6 +45,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Home/AccessDenied.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxBY2Nlc3NEZW5pZWQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Home/DatabaseBlocked.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxEYXRhYmFzZUJsb2NrZWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Home/Error.cshtml]
@@ -99,8 +91,196 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT2ZmaWNlXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PostalStamp/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9zdGFsU3RhbXBcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PostalStationery/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9zdGFsU3RhdGlvbmVyeVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSAddress/DispatchType.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNBZGRyZXNzXERpc3BhdGNoVHlwZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSAddress/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNBZGRyZXNzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSAddress/Signature.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNBZGRyZXNzXFNpZ25hdHVyZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSAdmin/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNBZG1pblxSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSAdmin/UserRoles.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNBZG1pblxVc2VyUm9sZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSComm/Add.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNDb21tXEFkZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSComm/Correction.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNDb21tXENvcnJlY3Rpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSComm/Search.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNDb21tXFNlYXJjaC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSComm/SearchReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNDb21tXFNlYXJjaFJlcG9ydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSFile/Add.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNGaWxlXEFkZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSFile/Correction.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNGaWxlXENvcnJlY3Rpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSFile/Print.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNGaWxlXFByaW50LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSFile/Search.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNGaWxlXFNlYXJjaC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSInvoice/Acknowledge.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJbnZvaWNlXEFja25vd2xlZGdlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSInvoice/Correction.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJbnZvaWNlXENvcnJlY3Rpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSInvoice/Entry.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJbnZvaWNlXEVudHJ5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSInvoice/Pending.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJbnZvaWNlXFBlbmRpbmcuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSInvoice/Print.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJbnZvaWNlXFByaW50LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSInvoice/ReportInvoiceRegister.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJbnZvaWNlXFJlcG9ydEludm9pY2VSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSInvoice/ReportPendingInvoiceReminder.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJbnZvaWNlXFJlcG9ydFBlbmRpbmdJbnZvaWNlUmVtaW5kZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSInvoice/ReportSingleInvoice.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJbnZvaWNlXFJlcG9ydFNpbmdsZUludm9pY2UuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/Distribution.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxEaXN0cmlidXRpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/MailList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxNYWlsTGlzdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintDgCircular.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludERnQ2lyY3VsYXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintDgQty.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludERnUXR5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintFoundationOrder.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludEZvdW5kYXRpb25PcmRlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/Printing.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludGluZy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintIssueInvoice.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludElzc3VlSW52b2ljZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintMailList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludE1haWxMaXN0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintNspcOrder.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludE5zcGNPcmRlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintOfficerAddress.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludE9mZmljZXJBZGRyZXNzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintPromptOrder.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludFByb21wdE9yZGVyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintSingleMail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludFNpbmdsZU1haWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintSupply.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludFN1cHBseS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintTags.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludFRhZ3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/PrintWns02.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxQcmludFduczAyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/SingleMail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxTaW5nbGVNYWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSIssue/Wns02.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJc3N1ZVxXbnMwMi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSItems/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNJdGVtc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSPhilatelic/PrintStationery.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNQaGlsYXRlbGljXFByaW50U3RhdGlvbmVyeS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSPhilatelic/PrintSupplyDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNQaGlsYXRlbGljXFByaW50U3VwcGx5RGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSPhilatelic/StationeryIssue.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNQaGlsYXRlbGljXFN0YXRpb25lcnlJc3N1ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSPhilatelic/StationeryItems.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNQaGlsYXRlbGljXFN0YXRpb25lcnlJdGVtcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSPhilatelic/Supply.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNQaGlsYXRlbGljXFN1cHBseS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSPhilatelic/SupplyDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNQaGlsYXRlbGljXFN1cHBseURldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/PSReports/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUFNSZXBvcnRzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Reports/Demand.cshtml]
@@ -151,10 +331,6 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BdXRoTGF5b3V0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Shared/_BackupFolderPicker.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9CYWNrdXBGb2xkZXJQaWNrZXIuY3NodG1s
-build_metadata.AdditionalFiles.CssScope = 
-
 [D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -193,6 +369,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/Supply/Performa.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3VwcGx5XFBlcmZvcm1hLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/SystemStatus/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3lzdGVtU3RhdHVzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/C_Sharp_Project/SupplyBranchWeb/SupplyBranchWeb/Views/UnitConversion/Index.cshtml]

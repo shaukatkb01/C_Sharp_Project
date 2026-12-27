@@ -1,0 +1,192 @@
+@model SupplyBranchWeb.Models.PSIssueInvoicePrintViewModel
+@using System.Globalization
+@{
+    Layout = null;
+    var inv = CultureInfo.InvariantCulture;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Issue Invoices</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 12px; }
+        .sheet { width: 210mm; margin: 0 auto; }
+        .invoice-page { width: 210mm; min-height: 297mm; padding: 12mm 12mm 10mm; background: #fff; page-break-after: always; }
+        .invoice-page.last { page-break-after: auto; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .top-row { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 5px; }
+        .two-col { display: flex; justify-content: space-between; gap: 20px; }
+        .two-col .left { flex: 1 1 60%; }
+        .two-col .right { flex: 1 1 40%; text-align: left; }
+        .two-col div { margin-bottom: 4px; }
+        .two-col .mat { text-align: center; line-height: 1.35; }
+        .two-col .sig-pos { text-align: center; margin-top: 26px; }
+        table.invoice { width: 100%; border-collapse: collapse; margin-top: 10px; table-layout: fixed; }
+        table.invoice th, table.invoice td { border: 1px solid #111; padding: 4px 6px; vertical-align: top; }
+        table.invoice th { text-align: center; font-size: 11.5px; font-weight: 700; }
+        td.c { text-align: center; }
+        td.r { text-align: right; white-space: nowrap; }
+        td.n { text-align: center; white-space: nowrap; }
+        .subject { font-weight: 600; }
+        .sign-row { display: flex; justify-content: space-between; gap: 20px; margin-top: 16px; }
+        .sign-col { flex: 1 1 50%; }
+        .sign-col div { margin-bottom: 10px; }
+        .note { margin-top: 16px; font-size: 11.5px; line-height: 1.45; }
+        .note ol { margin: 4px 0 0 18px; padding: 0; }
+        .note li { margin-bottom: 4px; }
+        .certify { margin-top: 12px; text-align: justify; line-height: 1.5; }
+        .urdu { margin-top: 10px; padding-right: 18mm; text-align: right; font-size: 13pt; line-height: 1.6; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; margin: 0; }
+            .invoice-page { width: auto; min-height: 0; margin: 0; padding: 11mm 11mm 9mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        @for (int i = 0; i < Model.Rows.Count; i++)
+        {
+            var row = Model.Rows[i];
+            bool isLast = i == Model.Rows.Count - 1;
+            <section class="invoice-page @(isLast ? "last" : "")">
+                <div class="top-row">
+                    <div>InvoiceNo:- <strong><u>@row.InvoiceNo</u></strong></div>
+                    <div>@row.IssueDateDdMmmmYyyy</div>
+                </div>
+
+                <div class="two-col">
+                    <div class="left">
+                        <div>To, <strong>@row.BureauName</strong></div>
+                        <div><strong>Reference :</strong> - <strong>@row.FileNo</strong></div>
+                        <div><strong>Advices dispatch of @row.DDispatchType</strong></div>
+                        <div><strong>Enclouser:- As Noted Below:-</strong></div>
+                    </div>
+                    <div class="right">
+                        <div class="mat">Containing the following Philatelic Material by..<br />Air / Surface/Local Delivery</div>
+                        <div class="sig-pos">@row.SignatureAuthority</div>
+                    </div>
+                </div>
+
+                <table class="invoice">
+                    <colgroup>
+                        <col style="width:8%;" />
+                        <col style="width:35%;" />
+                        <col style="width:11%;" />
+                        <col style="width:11%;" />
+                        <col style="width:8%;" />
+                        <col style="width:6%;" />
+                        <col style="width:21%;" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Sr#</th>
+                            <th rowspan="2">Discription</th>
+                            <th rowspan="2">Rate</th>
+                            <th rowspan="2">Quantity</th>
+                            <th colspan="2">Value</th>
+                            <th rowspan="2">Remark</th>
+                        </tr>
+                        <tr>
+                            <th>Rs.</th>
+                            <th>Ps.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="n"><strong>i)</strong></td>
+                            <td class="subject">@row.FileSubject</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td rowspan="4"><strong>@row.Remarks</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="n"><strong>ii)</strong></td>
+                            <td><strong><u>FDC's</u></strong></td>
+                            <td class="c">@row.FdcPriceText</td>
+                            <td class="c">@row.FdcQty</td>
+                            <td class="r"><strong>@row.FdcValueInt.ToString("N0", inv)</strong></td>
+                            <td class="c"><strong>00</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="n"><strong>iii)</strong></td>
+                            <td><strong><u>Leaflets</u></strong></td>
+                            <td class="c">@row.LeafletPriceText</td>
+                            <td class="c">@row.LeafletQty</td>
+                            <td class="r"><strong>@row.LeafletValueInt.ToString("N0", inv)</strong></td>
+                            <td class="c"><strong>00</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="n"><strong>iv)</strong></td>
+                            <td><strong><u>Secial Postmark</u></strong></td>
+                            <td class="c">@row.PostmarkPriceText</td>
+                            <td class="c">@row.PostmarkQty</td>
+                            <td class="r"><strong>@row.PostmarkValueInt.ToString("N0", inv)</strong></td>
+                            <td class="c"><strong>00</strong></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="r"><strong>Total:-</strong></td>
+                            <td class="r"><strong>@row.TotalInt.ToString("N0", inv)</strong></td>
+                            <td class="c"><strong>00</strong></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="sign-row">
+                    <div class="sign-col">
+                        <div><u>Name of Post Office</u><strong> - @row.BureauLine2</strong></div>
+                        <div>Date: -_______________________</div>
+                    </div>
+                    <div class="sign-col">
+                        <div>Manager________________________</div>
+                        <div>Chief Postmaster_________________</div>
+                    </div>
+                </div>
+
+                <div class="note">
+                    <div>Note: - The two copies of this invoice are to be disposed of as follows:</div>
+                    <ol>
+                        <li>The ORIGIONAL to be retained in the Philatelic Bureau</li>
+                        <li>
+                            The Duplicate to be acknowledge and returned to the Chief Controller of Stamps Plot # St-3,
+                            Sector-26 Korangi Industrial Area, Karachi 74900 ordinarily not later than seven days and in
+                            special cases not later than fifteen after the receipt of the consignment of Philatelic Material.
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="certify">
+                    I certify that the above invoiced philatelic material has been duly checked on receipt in accordance with the
+                    rules. I have satisfied myself as to their correctness, and I hereby acknowledge the receipt in full of the
+                    quantities of philatelic material entered in this invoice amounting in value to <strong>Rupees @row.TotalInWords</strong> .
+                </div>
+
+                <div class="urdu" dir="rtl" lang="ur">
+                    <div>استعمال کے بعد واپس کر دیں شکریہ</div>
+                    <div>برائے مہربانی خالی تھیلا اور <strong>Canceller</strong></div>
+                </div>
+            </section>
+        }
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

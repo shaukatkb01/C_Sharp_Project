@@ -1,0 +1,278 @@
+@model SupplyBranchWeb.Models.PSPhilatelicSupplyDetailViewModel
+@{
+    ViewData["Title"] = "Change Phil Supply";
+    ViewData["Subtitle"] = "PS Branch - Philatelic Supply";
+    bool hasFile = Model.FileId.HasValue;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Correction in Philatelic Supply</h2>
+            <p>Select a file to view its supply rows and derived balance, click a row to edit it</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSPhilatelic" asp-action="Supply">Stamp Phil Supply</a>
+            @if (hasFile)
+            {
+                <a class="btn btn-secondary" href="@Url.Action("PrintSupplyDetail", "PSPhilatelic", new { fileId = Model.FileId })" target="_blank">Print</a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary" disabled title="Select File no first!">Print</button>
+            }
+        </div>
+    </div>
+
+    <form method="get" asp-controller="PSPhilatelic" asp-action="SupplyDetail" class="toolbar" id="fileForm">
+        <div class="field" style="flex:1 1 320px;max-width:480px;">
+            <label for="fileSelect">Select File</label>
+            <select id="fileSelect" name="fileId">
+                <option value="">-- Select File --</option>
+                @foreach (var opt in Model.Files)
+                {
+                    <option value="@opt.Value" selected="@(Model.FileId.HasValue && Model.FileId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                }
+            </select>
+        </div>
+    </form>
+
+    <div class="card" style="margin-top:14px;background:var(--card-soft);">
+        <div class="card-head" style="margin-bottom:10px;">
+            <div>
+                <h2>Balance</h2>
+                <p>@(hasFile ? "Derived stock position for the selected file" : "Select a file to view its balance")</p>
+            </div>
+        </div>
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+            <div class="field"><label for="balStamp">Stamp</label><input type="text" id="balStamp" readonly value="@(Model.Balance?.Stamp.ToString() ?? string.Empty)" /></div>
+            <div class="field"><label for="balFdc">FDC</label><input type="text" id="balFdc" readonly value="@(Model.Balance?.Fdc.ToString() ?? string.Empty)" /></div>
+            <div class="field"><label for="balLeaflet">Leaflet</label><input type="text" id="balLeaflet" readonly value="@(Model.Balance?.Leaflet.ToString() ?? string.Empty)" /></div>
+            <div class="field"><label for="balFdcc">FDC (Cancelled)</label><input type="text" id="balFdcc" readonly value="@(Model.Balance?.Fdcc.ToString() ?? string.Empty)" /></div>
+            <div class="field"><label for="balPostmark">Postmark</label><input type="text" id="balPostmark" readonly value="@(Model.Balance?.Postmark.ToString() ?? string.Empty)" /></div>
+        </div>
+    </div>
+</div>
+
+@if (!hasFile)
+{
+    <div class="card">
+        <div class="empty-state">
+            <strong>No file selected</strong>
+            Choose a file above to load its philatelic supply records.
+        </div>
+    </div>
+}
+else
+{
+    <div class="card" id="editCard" style="opacity:.55;">
+        <div class="card-head">
+            <div>
+                <h2>Edit Supply Row</h2>
+                <p id="editHint">Click a row in the grid below to load it for editing.</p>
+            </div>
+        </div>
+
+        <form method="post" asp-controller="PSPhilatelic" asp-action="UpdateSupplyDetail" autocomplete="off" id="editForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="editId" value="0" />
+            <input type="hidden" name="FileId" value="@Model.FileId" />
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="editAddress">Address</label>
+                    <select name="AddressId" id="editAddress" class="ps-edit" disabled>
+                        <option value="">-- Select Address --</option>
+                        @foreach (var opt in Model.Addresses)
+                        {
+                            <option value="@opt.Value">@opt.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="editSupplyType">Supply Type</label>
+                    <select name="SupplyTypeId" id="editSupplyType" class="ps-edit" disabled>
+                        <option value="">-- Select Supply Type --</option>
+                        @foreach (var st in Model.SupplyTypes)
+                        {
+                            <option value="@st.Id">@st.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="editSupplyDate">Date</label>
+                    <input type="date" name="SupplyDate" id="editSupplyDate" class="ps-edit" disabled />
+                </div>
+                <div class="field">
+                    <label for="editStamps">Stamp</label>
+                    <input type="number" name="StampsQty" id="editStamps" class="ps-edit" min="0" max="32767" step="1" disabled />
+                </div>
+                <div class="field">
+                    <label for="editFdc">FDC</label>
+                    <input type="number" name="FDCQty" id="editFdc" class="ps-edit" min="0" max="32767" step="1" disabled />
+                </div>
+                <div class="field">
+                    <label for="editLeaflet">Leaflet</label>
+                    <input type="number" name="LeafletQty" id="editLeaflet" class="ps-edit" min="0" max="32767" step="1" disabled />
+                </div>
+                <div class="field">
+                    <label for="editFdcc">FDC (Caned)</label>
+                    <input type="number" name="FDCCQty" id="editFdcc" class="ps-edit" min="0" max="32767" step="1" disabled />
+                </div>
+                <div class="field">
+                    <label for="editPostmark">Postmark</label>
+                    <input type="number" name="PostmarkQty" id="editPostmark" class="ps-edit" min="0" max="32767" step="1" disabled />
+                </div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+                <label for="editRemark">Remark</label>
+                <textarea name="Remark" id="editRemark" class="ps-edit" rows="3" maxlength="500" placeholder="Insert Remark if any" disabled></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btnSave" disabled>Save</button>
+                <button type="button" class="btn btn-secondary" id="btnCancelEdit">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Philatelic Supply Rows</h2>
+                <p>@Model.FileSubject</p>
+            </div>
+            <span class="badge badge-open">@Model.Rows.Count row(s)</span>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="empty-state">
+                <strong>No supply rows</strong>
+                This file has no philatelic supply records yet.
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap table-scroll-top-wrap" data-top-scroll>
+                <table class="data" id="rowsTable">
+                    <thead>
+                        <tr>
+                            <th style="width:52px;">Sr#</th>
+                            <th>BureauAddress</th>
+                            <th style="width:130px;">Supply Type</th>
+                            <th style="width:110px;">Supply_Date</th>
+                            <th>StampsQty</th>
+                            <th>FDCQty</th>
+                            <th>LeafletQty</th>
+                            <th>FDCCQty</th>
+                            <th>PostmarkQty</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int sr = 0; }
+                        @foreach (var row in Model.Rows)
+                        {
+                            sr++;
+                            <tr class="ps-row"
+                                style="cursor:pointer;"
+                                data-id="@row.Id"
+                                data-address-id="@row.AddressId"
+                                data-supply-type-id="@row.SupplyTypeId"
+                                data-supply-date="@row.SupplyDate.ToString("yyyy-MM-dd")"
+                                data-stamps="@row.StampsQty"
+                                data-fdc="@row.FDCQty"
+                                data-leaflet="@row.LeafletQty"
+                                data-fdcc="@row.FDCCQty"
+                                data-postmark="@row.PostmarkQty"
+                                data-remark="@(row.Remark ?? string.Empty)">
+                                <td>@sr</td>
+                                <td>@row.BureauName</td>
+                                <td>@row.SupplyTypeName</td>
+                                <td class="nowrap">@row.SupplyDate.ToString("dd-MM-yyyy")</td>
+                                <td>@row.StampsQty</td>
+                                <td>@row.FDCQty</td>
+                                <td>@row.LeafletQty</td>
+                                <td>@row.FDCCQty</td>
+                                <td>@row.PostmarkQty</td>
+                                <td>@row.Remark</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var fileSelect = document.getElementById('fileSelect');
+            var detailUrl = '@Url.Action("SupplyDetail", "PSPhilatelic")';
+            if (fileSelect) {
+                fileSelect.addEventListener('change', function () {
+                    window.location.href = detailUrl + (fileSelect.value ? '?fileId=' + encodeURIComponent(fileSelect.value) : '');
+                });
+            }
+
+            var editCard = document.getElementById('editCard');
+            var editId = document.getElementById('editId');
+            var editHint = document.getElementById('editHint');
+            var btnSave = document.getElementById('btnSave');
+            var btnCancel = document.getElementById('btnCancelEdit');
+            var fields = Array.prototype.slice.call(document.querySelectorAll('.ps-edit'));
+            var table = document.getElementById('rowsTable');
+
+            function setEnabled(enabled) {
+                fields.forEach(function (f) { f.disabled = !enabled; });
+                if (btnSave) btnSave.disabled = !enabled;
+                if (editCard) editCard.style.opacity = enabled ? '1' : '.55';
+            }
+
+            function resetForm() {
+                if (editId) editId.value = '0';
+                document.getElementById('editAddress').value = '';
+                document.getElementById('editSupplyType').value = '';
+                document.getElementById('editSupplyDate').value = '';
+                document.getElementById('editStamps').value = '0';
+                document.getElementById('editFdc').value = '0';
+                document.getElementById('editLeaflet').value = '0';
+                document.getElementById('editFdcc').value = '0';
+                document.getElementById('editPostmark').value = '0';
+                document.getElementById('editRemark').value = '';
+                setEnabled(false);
+                if (editHint) editHint.textContent = 'Click a row in the grid below to load it for editing.';
+                if (table) table.querySelectorAll('tr.ps-row').forEach(function (tr) { tr.style.background = ''; });
+            }
+
+            if (table) {
+                table.querySelectorAll('tr.ps-row').forEach(function (tr) {
+                    tr.addEventListener('click', function () {
+                        table.querySelectorAll('tr.ps-row').forEach(function (r) { r.style.background = ''; });
+                        tr.style.background = 'rgba(56,189,248,.12)';
+                        var d = tr.dataset;
+                        editId.value = d.id;
+                        document.getElementById('editAddress').value = d.addressId || '';
+                        document.getElementById('editSupplyType').value = d.supplyTypeId || '';
+                        document.getElementById('editSupplyDate').value = d.supplyDate || '';
+                        document.getElementById('editStamps').value = d.stamps;
+                        document.getElementById('editFdc').value = d.fdc;
+                        document.getElementById('editLeaflet').value = d.leaflet;
+                        document.getElementById('editFdcc').value = d.fdcc;
+                        document.getElementById('editPostmark').value = d.postmark;
+                        document.getElementById('editRemark').value = d.remark || '';
+                        setEnabled(true);
+                        if (editHint) editHint.textContent = 'Editing row #' + d.id + ' — change the values and press Save.';
+                        if (editCard) editCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+            }
+
+            if (btnCancel) btnCancel.addEventListener('click', resetForm);
+            resetForm();
+        })();
+    </script>
+}

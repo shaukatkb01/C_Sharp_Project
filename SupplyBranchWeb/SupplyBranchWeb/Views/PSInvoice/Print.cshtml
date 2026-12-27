@@ -1,0 +1,73 @@
+@model SupplyBranchWeb.Models.PSInvoicePrintViewModel
+@{
+    ViewData["Title"] = "Print Invoice";
+    ViewData["Subtitle"] = "PS Branch - Invoice Work";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Print Invoice Register</h2>
+            <p>Print a single invoice, or print the invoice register for a status type</p>
+        </div>
+    </div>
+
+    <form method="post" autocomplete="off" id="printForm">
+        @Html.AntiForgeryToken()
+
+        <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Single Invoice</h3>
+        <div class="form-grid">
+            <div class="field">
+                <label for="invoiceId">Select Invoice No <span class="req">*</span></label>
+                <select name="InvoiceId" id="invoiceId">
+                    <option value="">-- Select Invoice No --</option>
+                    @foreach (var opt in Model.Invoices)
+                    {
+                        <option value="@opt.Value">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="dispatchTypeId">DispatchType <span class="req">*</span></label>
+                <select name="DispatchTypeId" id="dispatchTypeId">
+                    <option value="">-- Select DispatchType --</option>
+                    @foreach (var opt in Model.DispatchTypes)
+                    {
+                        <option value="@opt.Value">@opt.Text</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-actions" style="margin-top:10px;">
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintSingle", "PSInvoice")" target="_blank">Print Single</button>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:22px 0;" />
+
+        <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Invoice Register</h3>
+        <div class="form-grid">
+            <div class="field">
+                <label for="acknowledgeTypeId">SupplyType (Acknowledge Type) <span class="req">*</span></label>
+                <select name="AcknowledgeTypeId" id="acknowledgeTypeId">
+                    <option value="">-- Select Type --</option>
+                    @foreach (var opt in Model.AcknowledgeTypes)
+                    {
+                        <option value="@opt.Value">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="fromDate">From</label>
+                <input type="date" name="FromDate" id="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="field">
+                <label for="toDate">To</label>
+                <input type="date" name="ToDate" id="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" />
+            </div>
+        </div>
+        <p style="margin:10px 0 0;font-size:12px;color:var(--muted);">From / To dates are printed in the report header (legacy behaviour: the register lists all matching invoices).</p>
+        <div class="form-actions" style="margin-top:10px;">
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintRegister", "PSInvoice")" target="_blank">Print Register</button>
+        </div>
+    </form>
+</div>

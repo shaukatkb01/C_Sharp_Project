@@ -1,0 +1,66 @@
+@model SupplyBranchWeb.Models.PSOfficerAddressReportViewModel
+@{
+    Layout = null;
+    int sr = 0;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Officer Address</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 12pt; }
+        .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm 14mm; background: #fff; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .label-block { width: 8.5cm; margin: 0 auto 8mm; overflow: hidden; page-break-inside: avoid; }
+        .label-block:last-child { margin-bottom: 0; }
+        .name-row { display: flex; justify-content: space-between; align-items: flex-start; min-height: 7mm; }
+        .name { font-size: 14pt; }
+        .bps { font-size: 7pt; text-align: center; min-width: 26mm; padding-top: 2px; }
+        .addr { font-size: 14pt; font-weight: 700; padding-left: 10mm; line-height: 1.35; }
+        .addr div { min-height: 1.15em; white-space: pre-line; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 10mm 12mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        @foreach (var row in Model.Rows)
+        {
+            sr++;
+            string addr = row.Address ?? string.Empty;
+            string[] parts = addr.Split(',');
+            <div class="label-block">
+                <div class="name-row">
+                    <div class="name">@(Model.ShowName ? (row.Name ?? string.Empty) : string.Empty)</div>
+                    <div class="bps">@row.Bps</div>
+                </div>
+                <div class="addr">
+                    @foreach (var part in parts)
+                    {
+                        <div>@part</div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

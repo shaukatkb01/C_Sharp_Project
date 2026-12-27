@@ -1,0 +1,188 @@
+@model SupplyBranchWeb.Models.PSCommEditViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Edit / Update Comm";
+    ViewData["Subtitle"] = "PS Branch - Comm Details";
+    bool hasSelection = Model.IssueId.HasValue && Model.IssueId.Value > 0;
+    Func<decimal, string> money = v => v.ToString("0.##", CultureInfo.InvariantCulture);
+    string souvenirDisabled = Model.IsSouvenirType ? null : "disabled";
+    long cacheBust = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Correction in Issue Details</h2>
+            <p>@(hasSelection ? "Update the selected issue; File Number and Issue Number cannot be changed." : "Select an issue to load its current details")</p>
+        </div>
+        <form method="get" asp-controller="PSComm" asp-action="Correction" class="mb-0" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+            <div class="field" style="min-width:220px;">
+                <label for="issuePicker">Issue No</label>
+                <select id="issuePicker" name="issueId">
+                    <option value="">-- Select issue --</option>
+                    @foreach (PSCommIssueOption option in Model.IssueOptions)
+                    {
+                        <option value="@option.IssueId" selected="@(Model.IssueId == option.IssueId ? "selected" : null)">@option.IssueNo</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">Load</button>
+        </form>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <span>@Html.ValidationSummary(true, "", new { @class = "mb-0" })</span>
+        </div>
+    }
+
+    @if (!hasSelection)
+    {
+        <div class="empty-state">
+            <strong>No issue selected</strong>
+            Choose an issue number from the list above and press Load to edit its details.
+        </div>
+    }
+    else
+    {
+        <form method="post" asp-controller="PSComm" asp-action="Correction" enctype="multipart/form-data" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="IssueId" value="@Model.IssueId" />
+
+            <div class="form-grid">
+                <div class="field">
+                    <label>File No</label>
+                    <input type="text" value="@Model.FileNo" readonly />
+                </div>
+                <div class="field">
+                    <label>Issue No</label>
+                    <input type="text" value="@Model.IssueNo" readonly />
+                </div>
+                <div class="field">
+                    <label for="DateOfIssue">Date of Issue <span class="req">*</span></label>
+                    <input type="date" name="DateOfIssue" id="DateOfIssue" value="@Model.DateOfIssue.ToString("yyyy-MM-dd")" required />
+                </div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+                <label for="FileSubject">File Subject</label>
+                <textarea name="FileSubject" id="FileSubject" rows="2" maxlength="510">@Model.FileSubject</textarea>
+            </div>
+
+            <h3 style="margin:22px 0 10px;font-size:13px;font-weight:700;">Design &amp; Prices</h3>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="StampDesignNo">Stamp Design No</label>
+                    <input type="number" name="StampDesignNo" id="StampDesignNo" min="0" max="255" step="1" value="@Model.StampDesignNo" />
+                </div>
+                <div class="field">
+                    <label for="SouvenirDesignNo">Souvenir Design No</label>
+                    <input type="number" name="SouvenirDesignNo" id="SouvenirDesignNo" class="ps-souvenir" min="0" max="255" step="1" value="@Model.SouvenirDesignNo" disabled="@souvenirDisabled" />
+                </div>
+                <div class="field">
+                    <label for="StampPrice">Stamp Price</label>
+                    <input type="number" name="StampPrice" id="StampPrice" min="0" max="10000" step="0.01" value="@money(Model.StampPrice)" />
+                </div>
+                <div class="field">
+                    <label for="SouvenirPrice">Souvenir Price</label>
+                    <input type="number" name="SouvenirPrice" id="SouvenirPrice" class="ps-souvenir" min="0" max="10000" step="0.01" value="@money(Model.SouvenirPrice)" disabled="@souvenirDisabled" />
+                </div>
+                <div class="field">
+                    <label for="FDCPrice">FDC Price</label>
+                    <input type="number" name="FDCPrice" id="FDCPrice" min="0" max="10000" step="0.01" value="@money(Model.FDCPrice)" />
+                </div>
+                <div class="field">
+                    <label for="LeafletPrice">Leaflet Price</label>
+                    <input type="number" name="LeafletPrice" id="LeafletPrice" min="0" max="10000" step="0.01" value="@money(Model.LeafletPrice)" />
+                </div>
+                <div class="field">
+                    <label for="PostmarkPrice">Postmark Price</label>
+                    <input type="number" name="PostmarkPrice" id="PostmarkPrice" min="0" max="10000" step="0.01" value="@money(Model.PostmarkPrice)" />
+                </div>
+            </div>
+
+            <h3 style="margin:22px 0 10px;font-size:13px;font-weight:700;">Quantities</h3>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="StampFCQty">Stamp FOC Qty</label>
+                    <input type="number" name="StampFCQty" id="StampFCQty" min="0" max="1000000" step="1" value="@Model.StampFCQty" />
+                </div>
+                <div class="field">
+                    <label for="StampQty">Stamp Qty</label>
+                    <input type="number" name="StampQty" id="StampQty" min="0" max="1000000" step="1" value="@Model.StampQty" />
+                </div>
+                <div class="field">
+                    <label for="SouvenirQty">Souvenir Qty</label>
+                    <input type="number" name="SouvenirQty" id="SouvenirQty" class="ps-souvenir" min="0" max="1000000" step="1" value="@Model.SouvenirQty" disabled="@souvenirDisabled" />
+                </div>
+                <div class="field">
+                    <label for="FDCQty">FDC Qty</label>
+                    <input type="number" name="FDCQty" id="FDCQty" min="0" max="1000000" step="1" value="@Model.FDCQty" />
+                </div>
+                <div class="field">
+                    <label for="LeafletQty">Leaflet Qty</label>
+                    <input type="number" name="LeafletQty" id="LeafletQty" min="0" max="1000000" step="1" value="@Model.LeafletQty" />
+                </div>
+                <div class="field">
+                    <label for="PostmarkQty">Postmark Qty</label>
+                    <input type="number" name="PostmarkQty" id="PostmarkQty" min="0" max="1000000" step="1" value="@Model.PostmarkQty" />
+                </div>
+            </div>
+
+            <h3 style="margin:22px 0 10px;font-size:13px;font-weight:700;">Images</h3>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="StampImageFile">Stamp Image (JPG / PNG)</label>
+                    @if (Model.HasStampImage && Model.IssueId.HasValue)
+                    {
+                        <img src="@Url.Action("Image", "PSComm", new { issueId = Model.IssueId, kind = "stamp", v = cacheBust })" alt="Stamp image" style="max-width:290px;max-height:140px;border:1px solid var(--border);border-radius:8px;object-fit:contain;" />
+                    }
+                    else
+                    {
+                        <small class="muted">No stamp image stored yet.</small>
+                    }
+                    <input type="file" name="StampImageFile" id="StampImageFile" accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+                    <small class="muted">Leave empty to keep the current image.</small>
+                </div>
+                <div class="field">
+                    <label for="SouvenirImageFile">Souvenir Image (JPG / PNG)</label>
+                    @if (Model.HasSouvenirImage && Model.IssueId.HasValue)
+                    {
+                        <img src="@Url.Action("Image", "PSComm", new { issueId = Model.IssueId, kind = "souvenir", v = cacheBust })" alt="Souvenir image" style="max-width:290px;max-height:140px;border:1px solid var(--border);border-radius:8px;object-fit:contain;" />
+                    }
+                    else
+                    {
+                        <small class="muted">No souvenir image stored yet.</small>
+                    }
+                    <input type="file" name="SouvenirImageFile" id="SouvenirImageFile" class="ps-souvenir" accept=".jpg,.jpeg,.png,image/jpeg,image/png" disabled="@souvenirDisabled" />
+                    <small class="muted">Enabled for File Types 2 and 4 only. Leave empty to keep the current image.</small>
+                </div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+                <label for="Remarks">Remarks</label>
+                <textarea name="Remarks" id="Remarks" rows="3" maxlength="1000">@Model.Remarks</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a class="btn btn-secondary" asp-controller="PSComm" asp-action="Correction">Clear</a>
+                <a class="btn btn-secondary" asp-controller="PSComm" asp-action="Search">Search Comm Records</a>
+            </div>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var picker = document.getElementById('issuePicker');
+            if (picker) {
+                picker.addEventListener('change', function () {
+                    window.location.href = '@Url.Action("Correction", "PSComm")' + (picker.value ? '?issueId=' + encodeURIComponent(picker.value) : '');
+                });
+            }
+        })();
+    </script>
+}

@@ -1,0 +1,61 @@
+@model SupplyBranchWeb.Models.PSTagReportViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tags</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; }
+        .sheet { width: 210mm; margin: 0 auto; padding: 6mm 0; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .tag { position: relative; width: 118mm; height: 95mm; margin: 0 auto 3mm; overflow: hidden; page-break-inside: avoid; break-inside: avoid; font-size: 11pt; }
+        .tag-dispatch { position: absolute; top: 1mm; left: 5mm; white-space: pre; }
+        .tag-to { position: absolute; top: 12mm; left: 8mm; font-size: 14pt; }
+        .tag-b1 { position: absolute; top: 18mm; left: 14mm; font-size: 14pt; }
+        .tag-b2 { position: absolute; top: 26mm; left: 14mm; font-size: 14pt; }
+        .tag-weight { position: absolute; top: 67mm; left: 5mm; font-size: 14pt; white-space: pre; }
+        .tag-fileno { position: absolute; top: 8mm; left: 101mm; width: 9mm; height: 64mm; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: 14pt; font-weight: 700; }
+        @@media screen {
+            .tag { outline: 1px dashed #cbd5e1; }
+        }
+        @@media print {
+            @@page { size: A4 portrait; margin: 8mm; }
+            body { padding: 0; }
+            .sheet { width: auto; margin: 0; padding: 0; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        @foreach (var row in Model.Rows)
+        {
+            <div class="tag">
+                <div class="tag-dispatch">One Special  <b>@row.DDispatchType</b></div>
+                <div class="tag-to">To,</div>
+                <div class="tag-b1">@row.BureauLine1</div>
+                <div class="tag-b2"><b><u>@row.BureauLine2</u></b></div>
+                <div class="tag-weight"><b><u>Weight    K.G                Gram                   </u></b></div>
+                <div class="tag-fileno"><u>@row.FileNo</u></div>
+            </div>
+        }
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

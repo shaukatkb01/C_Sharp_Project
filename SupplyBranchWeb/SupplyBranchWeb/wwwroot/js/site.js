@@ -97,6 +97,13 @@
                 item.style.display = query === '' || text.indexOf(query) >= 0 ? '' : 'none';
             });
 
+            document.querySelectorAll('[data-nav-group]').forEach(function (group) {
+                var anyVisible = Array.prototype.some.call(group.querySelectorAll('.top-nav-menu-item'), function (item) {
+                    return item.style.display !== 'none';
+                });
+                group.style.display = anyVisible ? '' : 'none';
+            });
+
             if (query) {
                 document.querySelectorAll('.top-nav-dropdown').forEach(function (dropdown) {
                     var visibleItem = Array.prototype.some.call(dropdown.querySelectorAll('.top-nav-menu-item'), function (item) {

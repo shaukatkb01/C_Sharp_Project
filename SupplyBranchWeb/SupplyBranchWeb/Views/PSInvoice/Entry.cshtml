@@ -1,0 +1,228 @@
+@model SupplyBranchWeb.Models.PSInvoiceEntryViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Generate Invoice";
+    ViewData["Subtitle"] = "PS Branch - Invoice Work";
+    string inv = CultureInfo.InvariantCulture.Name;
+    bool hasFile = Model.FileId.HasValue;
+    string priceText(decimal v) => hasFile ? "Rs. " + v.ToString("0.00", CultureInfo.InvariantCulture) : string.Empty;
+    string totalText = hasFile ? "Rs. " + Model.TotalAmount.ToString("N2", CultureInfo.InvariantCulture) : string.Empty;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Invoice Entry</h2>
+            <p>Generate a philatelic supply invoice for a commemorative stamp file</p>
+        </div>
+        <div class="page-actions" style="align-items:center;">
+            <span style="font-size:12px;color:var(--muted);font-weight:600;">Last Invoice No</span>
+            <span class="badge badge-issued" id="lastInvoiceNo" style="font-size:13px;">@Model.LastInvoiceNo</span>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSInvoice" asp-action="Entry" autocomplete="off" id="entryForm">
+        @Html.AntiForgeryToken()
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(true, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        <div class="grid-2">
+            <div>
+                <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Price</h3>
+                <div class="form-grid">
+                    <div class="field" style="grid-column:1/-1;">
+                        <label for="fileId">FileNo <span class="req">*</span></label>
+                        <select name="FileId" id="fileId">
+                            <option value="">-- Select File --</option>
+                            @foreach (var opt in Model.Files)
+                            {
+                                <option value="@opt.Value" selected="@(Model.FileId.HasValue && Model.FileId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="field" style="grid-column:1/-1;">
+                        <label for="bureauId">Address To <span class="req">*</span></label>
+                        <select name="BureauId" id="bureauId">
+                            <option value="">-- Select Address --</option>
+                            @foreach (var opt in Model.Bureaus)
+                            {
+                                <option value="@opt.Value" selected="@(Model.BureauId.HasValue && Model.BureauId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="fdcPrice">FDC Price</label>
+                        <input type="text" id="fdcPrice" readonly tabindex="-1" value="@priceText(Model.FdcPrice)" />
+                    </div>
+                    <div class="field">
+                        <label for="leafletPrice">Leaflet Price</label>
+                        <input type="text" id="leafletPrice" readonly tabindex="-1" value="@priceText(Model.LeafletPrice)" />
+                    </div>
+                    <div class="field">
+                        <label for="pmPrice">Postmark Price</label>
+                        <input type="text" id="pmPrice" readonly tabindex="-1" value="@priceText(Model.PostmarkPrice)" />
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Balance</h3>
+                <div class="card" style="margin:0;background:var(--card-soft);">
+                    <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+                        <div class="field">
+                            <label for="balStamp">Stamp</label>
+                            <input type="text" id="balStamp" readonly tabindex="-1" value="@(Model.Balance?.Stamp.ToString() ?? string.Empty)" />
+                        </div>
+                        <div class="field">
+                            <label for="balFdc">FDC</label>
+                            <input type="text" id="balFdc" readonly tabindex="-1" value="@(Model.Balance?.Fdc.ToString() ?? string.Empty)" />
+                        </div>
+                        <div class="field">
+                            <label for="balLeaflet">Leaflet</label>
+                            <input type="text" id="balLeaflet" readonly tabindex="-1" value="@(Model.Balance?.Leaflet.ToString() ?? string.Empty)" />
+                        </div>
+                        <div class="field">
+                            <label for="balFdcc">FDC (Cancelled)</label>
+                            <input type="text" id="balFdcc" readonly tabindex="-1" value="@(Model.Balance?.Fdcc.ToString() ?? string.Empty)" />
+                        </div>
+                        <div class="field">
+                            <label for="balPostmark">Postmark</label>
+                            <input type="text" id="balPostmark" readonly tabindex="-1" value="@(Model.Balance?.Postmark.ToString() ?? string.Empty)" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="margin:22px 0 10px;font-size:13px;font-weight:700;">Philatelic Quantity</h3>
+        <div class="form-grid">
+            <div class="field">
+                <label for="date">Date <span class="req">*</span></label>
+                <input type="date" name="Date" id="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="field">
+                <label for="stampsQty">Stamp Qty</label>
+                <input type="number" name="StampsQty" id="stampsQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.StampsQty" />
+            </div>
+            <div class="field">
+                <label for="fdcQty">FDC Qty</label>
+                <input type="number" name="FdcQty" id="fdcQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.FdcQty" />
+            </div>
+            <div class="field">
+                <label for="leafletQty">Leaflet Qty</label>
+                <input type="number" name="LeafletQty" id="leafletQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.LeafletQty" />
+            </div>
+            <div class="field">
+                <label for="fdccQty">FDC Cancelled Qty</label>
+                <input type="number" name="FdccQty" id="fdccQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.FdccQty" />
+            </div>
+            <div class="field">
+                <label for="postmarkQty">Postmark Qty</label>
+                <input type="number" name="PostmarkQty" id="postmarkQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.PostmarkQty" />
+            </div>
+            <div class="field">
+                <label for="totalAmount">Total Amount</label>
+                <input type="text" id="totalAmount" readonly tabindex="-1" value="@totalText" />
+            </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+            <label for="remarks">Remarks</label>
+            <textarea name="Remarks" id="remarks" rows="3" maxlength="100" placeholder="Remarks (optional)">@Model.Remarks</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var detailsUrl = '@Url.Action("EntryDetails", "PSInvoice")';
+            var fileSelect = document.getElementById('fileId');
+            var fdcPriceInput = document.getElementById('fdcPrice');
+            var leafletPriceInput = document.getElementById('leafletPrice');
+            var pmPriceInput = document.getElementById('pmPrice');
+            var totalInput = document.getElementById('totalAmount');
+            var qtyIds = ['stampsQty', 'fdcQty', 'leafletQty', 'fdccQty', 'postmarkQty'];
+            var balIds = ['balStamp', 'balFdc', 'balLeaflet', 'balFdcc', 'balPostmark'];
+
+            var prices = {
+                fdc: @Model.FdcPrice.ToString("0.00", CultureInfo.InvariantCulture),
+                leaflet: @Model.LeafletPrice.ToString("0.00", CultureInfo.InvariantCulture),
+                postmark: @Model.PostmarkPrice.ToString("0.00", CultureInfo.InvariantCulture)
+            };
+            var hasPrice = @(hasFile ? "true" : "false");
+
+            function num(id) {
+                var el = document.getElementById(id);
+                if (!el || el.value === '') return 0;
+                var v = parseFloat(el.value);
+                return isNaN(v) ? 0 : v;
+            }
+
+            function money(v) {
+                return 'Rs. ' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function recalcTotal() {
+                if (!totalInput) return;
+                if (!hasPrice) { totalInput.value = ''; return; }
+                var total = (num('fdcQty') * prices.fdc) + (num('leafletQty') * prices.leaflet) + (num('postmarkQty') * prices.postmark);
+                totalInput.value = money(total);
+            }
+
+            function clearDetails() {
+                hasPrice = false;
+                prices = { fdc: 0, leaflet: 0, postmark: 0 };
+                if (fdcPriceInput) fdcPriceInput.value = '';
+                if (leafletPriceInput) leafletPriceInput.value = '';
+                if (pmPriceInput) pmPriceInput.value = '';
+                balIds.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+                recalcTotal();
+            }
+
+            function loadDetails() {
+                var id = fileSelect ? fileSelect.value : '';
+                if (!id) { clearDetails(); return; }
+                fetch(detailsUrl + '?fileId=' + encodeURIComponent(id), { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (!data || data.error) { clearDetails(); return; }
+                        prices = {
+                            fdc: Number(data.fdcPrice) || 0,
+                            leaflet: Number(data.leafletPrice) || 0,
+                            postmark: Number(data.postmarkPrice) || 0
+                        };
+                        hasPrice = true;
+                        fdcPriceInput.value = money(prices.fdc);
+                        leafletPriceInput.value = money(prices.leaflet);
+                        pmPriceInput.value = money(prices.postmark);
+                        document.getElementById('balStamp').value = data.stampBalance;
+                        document.getElementById('balFdc').value = data.fdcBalance;
+                        document.getElementById('balLeaflet').value = data.leafletBalance;
+                        document.getElementById('balFdcc').value = data.fdccBalance;
+                        document.getElementById('balPostmark').value = data.postmarkBalance;
+                        recalcTotal();
+                    })
+                    .catch(function () { clearDetails(); });
+            }
+
+            if (fileSelect) fileSelect.addEventListener('change', loadDetails);
+            qtyIds.forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.addEventListener('input', recalcTotal);
+                if (el) el.addEventListener('change', recalcTotal);
+            });
+
+            recalcTotal();
+        })();
+    </script>
+}

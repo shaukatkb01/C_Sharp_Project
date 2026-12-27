@@ -1,0 +1,106 @@
+@model SupplyBranchWeb.Models.PSPrintOrderViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prompt Printers Print Order - @Model.FileNo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 12pt; }
+        .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm 16mm 16mm; background: #fff; line-height: 1.45; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .conf { text-align: center; font-weight: 700; text-decoration: underline; margin-bottom: 4px; line-height: 1.35; }
+        .head { text-align: center; line-height: 1.35; margin-bottom: 8px; }
+        .head .org2 { font-weight: 700; }
+        .ref-line { margin: 6px 0 10px; }
+        .subject { margin: 0 0 6px; font-weight: 700; }
+        .subject .u { text-decoration: underline; font-weight: 400; }
+        .ref { margin: 0 0 12px; font-weight: 700; }
+        .ref .val { font-weight: 400; text-decoration: underline; }
+        p { margin: 0 0 10px; text-align: justify; }
+        .indent { padding-left: 34px; }
+        .items { margin: 0 0 10px 40px; }
+        .items div { margin-bottom: 3px; }
+        .items .label { display: inline-block; width: 150px; }
+        .items .qty { display: inline-block; min-width: 70px; font-weight: 700; }
+        .sig { margin: 34px 0 4px; padding-left: 180px; font-weight: 700; }
+        .addr-line { margin: 0; }
+        .copy { margin-top: 18px; font-size: 10.5pt; line-height: 1.4; }
+        .copy .title { margin-bottom: 4px; }
+        .copy ol { margin: 0; padding-left: 22px; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 12mm 15mm 14mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        <div class="conf">
+            <div>"CONFIDENTIAL"</div>
+            <div>Most Immediate</div>
+            <div>MOST IMMEDIATE TASK</div>
+        </div>
+
+        <div class="head">
+            <div>PAKISTAN POST</div>
+            <div class="org2">OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+            <div>St-3, Sector-26 Korangi Industrial Area, Karachi</div>
+        </div>
+
+        <div class="ref-line">Ps.13-9/2003(Part)/2023-24 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dated the &nbsp; @Model.GeneratedDdMmmYyyy</div>
+
+        <div class="subject">
+            SUB: - <span class="u">PRINTING AND SUPPLY OF FDC'S AND LEAFLETS REGARDING @Model.FileSubjectUpper THE DATE OF ISSUE IS (@Model.DateOfIssueShort).</span>
+        </div>
+
+        <div class="ref">Ref: - <span class="val">@Model.DgReference</span></div>
+
+        <p class="indent"><u>Please print and supply FDCs and Leaflets of the above-mentioned Commemorative Postage Stamp, on the approved rates and design in the quantity as mentioned below against each: -</u></p>
+
+        <div class="items">
+            <div>1. <span class="label">FDCs</span> <span class="qty">@Model.FDCQtyText</span> 100 GSM imported paper.</div>
+            <div>2. <span class="label">Leaflets</span> <span class="qty">@Model.LeafletQtyText</span> (Three Fold) &nbsp; -do-</div>
+        </div>
+
+        <p>@Model.DeliveryDate. If any variation or delay is noticed in the bulk supply, it will be rejected without assigning any reason at your own cost, and the risk and penalty of 2% of the face value of the order will be deducted from your other routine bills.</p>
+
+        <p>The relevant material to the printing of FDCs and Leaflets stands handed over to you. After doing the needful the same may please be returned to this office at the earliest.</p>
+
+        <div class="sig">@Model.SignatureAuthority</div>
+
+        <div class="addr">
+            <div class="addr-line"><b>M/s. Prompt Printers</b></div>
+            <div class="addr-line">1st Floor, Imam Manzil,</div>
+            <div class="addr-line">Campbell Road,</div>
+            <div class="addr-line"><u>Karachi</u></div>
+        </div>
+
+        <div class="copy">
+            <div class="title">Copy to: -</div>
+            <ol>
+                <li>The Junior Accountant % C.C.S Karachi for information and necessary action.</li>
+                <li>Commemorative Issue File No. Ps.3-44/2024for record.</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

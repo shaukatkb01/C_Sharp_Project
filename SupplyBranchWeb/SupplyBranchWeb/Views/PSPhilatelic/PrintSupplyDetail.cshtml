@@ -1,0 +1,106 @@
+@model SupplyBranchWeb.Models.PSPhilDetailReportViewModel
+@{
+    Layout = null;
+    string printedOn = DateTime.Now.ToString("dd-MM-yyyy hh:mm tt");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Position of @Model.Subject</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px; font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; font-size: 12px; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 14px; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .report-head { text-align: center; margin-bottom: 12px; }
+        .report-head h1 { margin: 0; font-size: 16px; letter-spacing: .02em; }
+        .balance-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+        .balance-strip .item { flex: 1 1 130px; border: 1px solid #333; padding: 5px 8px; display: flex; justify-content: space-between; gap: 10px; }
+        .balance-strip .lbl { font-weight: 700; }
+        .report-meta { display: flex; justify-content: space-between; font-size: 11px; margin: 6px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #333; padding: 4px 6px; text-align: left; vertical-align: top; word-break: break-word; }
+        th { background: #e5e7eb; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+        td.num, th.num { text-align: center; width: 40px; }
+        .qty { text-align: right; white-space: nowrap; }
+        .foot { margin-top: 10px; font-size: 10.5px; color: #444; display: flex; justify-content: space-between; }
+        tr { page-break-inside: avoid; }
+        @@media print {
+            @@page { size: A4 landscape; margin: 10mm 8mm; }
+            body { padding: 0; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="report-head">
+        <h1>Stock Position of @Model.Subject</h1>
+    </div>
+
+    <div class="balance-strip">
+        <div class="item"><span class="lbl">Stamp</span><span>@Model.Balance.Stamp</span></div>
+        <div class="item"><span class="lbl">FDC</span><span>@Model.Balance.Fdc</span></div>
+        <div class="item"><span class="lbl">Leaflet</span><span>@Model.Balance.Leaflet</span></div>
+        <div class="item"><span class="lbl">FDC (Cancelle)</span><span>@Model.Balance.Fdcc</span></div>
+        <div class="item"><span class="lbl">Postmark</span><span>@Model.Balance.Postmark</span></div>
+    </div>
+
+    <div class="report-meta">
+        <span>Printed on: @printedOn</span>
+        <span>Total records: @Model.Rows.Count</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="num">Sr#</th>
+                <th style="width:30%;">Address</th>
+                <th style="width:9%;">Supply Date</th>
+                <th style="width:10%;">Type</th>
+                <th style="width:8%;">Stamps Qty</th>
+                <th style="width:7%;">FDC Qty</th>
+                <th style="width:8%;">Leaflet Qty</th>
+                <th style="width:8%;">FDCC Qty</th>
+                <th style="width:8%;">Postmark Qty</th>
+                <th style="width:16%;">Remark</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int sr = 0; }
+            @foreach (var row in Model.Rows)
+            {
+                sr++;
+                <tr>
+                    <td class="num">@sr</td>
+                    <td>@row.BureauName</td>
+                    <td style="white-space:nowrap;">@row.SupplyDate.ToString("dd,MM,yy")</td>
+                    <td>@row.SupplyTypeName</td>
+                    <td class="qty">@row.StampsQty</td>
+                    <td class="qty">@row.FDCQty</td>
+                    <td class="qty">@row.LeafletQty</td>
+                    <td class="qty">@row.FDCCQty</td>
+                    <td class="qty">@row.PostmarkQty</td>
+                    <td>@row.Remark</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="foot">
+        <span>Pakistan Post - Postal Stamp Branch</span>
+        <span>Supply Branch Management System</span>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

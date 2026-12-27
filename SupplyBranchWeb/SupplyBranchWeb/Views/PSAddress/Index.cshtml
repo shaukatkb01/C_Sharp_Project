@@ -1,0 +1,113 @@
+@model SupplyBranchWeb.Models.PSAddressPageViewModel
+@{
+    ViewData["Title"] = "Add / Edit Address";
+    ViewData["Subtitle"] = "PS Branch - Address Book";
+    bool editMode = Model.Form.Id > 0;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Address Book - Add / Edit Address</h2>
+            <p>@Model.Addresses.Count address(es) in PhilitelicBuearu, newest first (BPS list ordered by BPSID descending)</p>
+        </div>
+    </div>
+
+    @if (Model.Addresses.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>No addresses found</strong>
+            Use the form below to add the first postal address.
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th style="display:none;">Id</th>
+                        <th>Name</th>
+                        <th>City</th>
+                        <th>Address</th>
+                        <th>BPS</th>
+                        <th>BPS Value</th>
+                        <th style="width:96px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Addresses)
+                    {
+                        bool isEditing = editMode && Model.Form.Id == row.Id;
+                        <tr style="@(isEditing ? "background:rgba(37,99,235,.08);" : null)">
+                            <td style="display:none;">@row.Id</td>
+                            <td>@row.Name</td>
+                            <td>@(row.City ?? string.Empty)</td>
+                            <td>@row.Address</td>
+                            <td>@row.Bps</td>
+                            <td>@(row.BpsValue.HasValue ? row.BpsValue.Value.ToString() : string.Empty)</td>
+                            <td>
+                                <a class="btn btn-secondary btn-sm" asp-controller="PSAddress" asp-action="Index" asp-route-editId="@row.Id">@(isEditing ? "Editing" : "Edit")</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <div class="card-head">
+        <div>
+            <h2>@(editMode ? "Edit Address" : "Add Address")</h2>
+            <p>@(editMode ? $"Updating address Id {Model.Form.Id}; press Cancel / New to return to Add mode." : "All fields are required (Name, City, Address and BPS).")</p>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSAddress" asp-action="SaveAddress" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Id" value="@Model.Form.Id" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(false, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="Name">Name <span class="req">*</span></label>
+                <input type="text" name="Name" id="Name" value="@Model.Form.Name" maxlength="500" required placeholder="Name" />
+            </div>
+            <div class="field">
+                <label for="City">City <span class="req">*</span></label>
+                <input type="text" name="City" id="City" value="@Model.Form.City" maxlength="255" required placeholder="City" />
+            </div>
+            <div class="field">
+                <label for="Bps">BPS <span class="req">*</span></label>
+                <select name="Bps" id="Bps" required>
+                    <option value="">-- Select BPS --</option>
+                    @foreach (var option in Model.BpsOptions)
+                    {
+                        <option value="@option.BpsId" selected="@(Model.Form.Bps == option.BpsId ? "selected" : null)">@option.Bps</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+            <label for="Address">Address <span class="req">*</span></label>
+            <textarea name="Address" id="Address" rows="3" required placeholder="Address">@Model.Form.Address</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@(editMode ? "Update" : "Add")</button>
+            @if (editMode)
+            {
+                <a class="btn btn-secondary" asp-controller="PSAddress" asp-action="Index">Cancel / New</a>
+            }
+        </div>
+    </form>
+</div>

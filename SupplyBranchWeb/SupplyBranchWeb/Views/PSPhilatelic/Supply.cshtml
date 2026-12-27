@@ -1,0 +1,179 @@
+@model SupplyBranchWeb.Models.PSPhilatelicSupplyViewModel
+@{
+    ViewData["Title"] = "Stamp Phil Supply";
+    ViewData["Subtitle"] = "PS Branch - Philatelic Supply";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Philatelic Supply</h2>
+            <p>Add a philatelic supply record (Receive / Supply) for a commemorative stamp file</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSPhilatelic" asp-action="SupplyDetail">Change Phil Supply</a>
+            <a class="btn btn-secondary" asp-controller="PSPhilatelic" asp-action="StationeryIssue">Stationery Issue</a>
+            <a class="btn btn-secondary" asp-controller="PSPhilatelic" asp-action="StationeryItems">Add Stationery Items</a>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSPhilatelic" asp-action="Supply" autocomplete="off" id="supplyForm">
+        @Html.AntiForgeryToken()
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(true, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        <div class="grid-2">
+            <div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="fileNo">Select File <span class="req">*</span></label>
+                        <select name="FileNo" id="fileNo">
+                            <option value="">-- Select File --</option>
+                            @foreach (var opt in Model.Files)
+                            {
+                                <option value="@opt.Value" selected="@(Model.FileNo.HasValue && Model.FileNo.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="supplyType">Supply Type <span class="req">*</span></label>
+                        <select name="SupplyType" id="supplyType">
+                            <option value="">-- Select Supply Type --</option>
+                            @foreach (var opt in Model.SupplyTypes)
+                            {
+                                <option value="@opt.Id" selected="@(Model.SupplyType == opt.Id ? "selected" : null)">@opt.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="supplyDate">Date <span class="req">*</span></label>
+                        <input type="date" name="SupplyDate" id="supplyDate" value="@Model.SupplyDate.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="field" style="grid-column:1/-1;">
+                        <label for="addressId">Address <span class="req">*</span></label>
+                        <select name="AddressId" id="addressId" style="width:100%;">
+                            <option value="">-- Select Address --</option>
+                            @foreach (var opt in Model.Addresses)
+                            {
+                                <option value="@opt.Value" selected="@(Model.AddressId.HasValue && Model.AddressId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <h3 style="margin:22px 0 10px;font-size:13px;font-weight:700;">Quantities</h3>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="stampsQty">Stamp</label>
+                        <input type="number" name="StampsQty" id="stampsQty" min="0" max="32767" step="1" value="@Model.StampsQty" />
+                    </div>
+                    <div class="field">
+                        <label for="fdcQty">FDC</label>
+                        <input type="number" name="FDCQty" id="fdcQty" min="0" max="32767" step="1" value="@Model.FDCQty" />
+                    </div>
+                    <div class="field">
+                        <label for="leafletQty">Leaflet</label>
+                        <input type="number" name="LeafletQty" id="leafletQty" min="0" max="32767" step="1" value="@Model.LeafletQty" />
+                    </div>
+                    <div class="field">
+                        <label for="fdccQty">FDC (Caned)</label>
+                        <input type="number" name="FDCCQty" id="fdccQty" min="0" max="32767" step="1" value="@Model.FDCCQty" />
+                    </div>
+                    <div class="field">
+                        <label for="postmarkQty">Postmark</label>
+                        <input type="number" name="PostmarkQty" id="postmarkQty" min="0" max="32767" step="1" value="@Model.PostmarkQty" />
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top:14px;">
+                    <label for="remark">Remark</label>
+                    <textarea name="Remark" id="remark" rows="4" maxlength="500" placeholder="Insert Remark if any">@Model.Remark</textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="card" style="margin:0;background:var(--card-soft);">
+                    <div class="card-head" style="margin-bottom:10px;">
+                        <div>
+                            <h2>Balance</h2>
+                            <p>Derived stock position for the selected file</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid" style="grid-template-columns:1fr;">
+                        <div class="field">
+                            <label for="balStamp">Stamp</label>
+                            <input type="text" id="balStamp" readonly value="@(Model.Balance?.Stamp.ToString() ?? string.Empty)" />
+                        </div>
+                        <div class="field">
+                            <label for="balFdc">FDC</label>
+                            <input type="text" id="balFdc" readonly value="@(Model.Balance?.Fdc.ToString() ?? string.Empty)" />
+                        </div>
+                        <div class="field">
+                            <label for="balLeaflet">Leaflet</label>
+                            <input type="text" id="balLeaflet" readonly value="@(Model.Balance?.Leaflet.ToString() ?? string.Empty)" />
+                        </div>
+                        <div class="field">
+                            <label for="balFdcc">FDC (Cancelled)</label>
+                            <input type="text" id="balFdcc" readonly value="@(Model.Balance?.Fdcc.ToString() ?? string.Empty)" />
+                        </div>
+                        <div class="field">
+                            <label for="balPostmark">Postmark</label>
+                            <input type="text" id="balPostmark" readonly value="@(Model.Balance?.Postmark.ToString() ?? string.Empty)" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var fileSelect = document.getElementById('fileNo');
+            var balanceUrl = '@Url.Action("FileBalance", "PSPhilatelic")';
+            var boxes = {
+                stamp: document.getElementById('balStamp'),
+                fdc: document.getElementById('balFdc'),
+                leaflet: document.getElementById('balLeaflet'),
+                fdcc: document.getElementById('balFdcc'),
+                postmark: document.getElementById('balPostmark')
+            };
+
+            function clearBalance() {
+                Object.keys(boxes).forEach(function (k) { if (boxes[k]) boxes[k].value = ''; });
+            }
+
+            function loadBalance() {
+                var id = fileSelect ? fileSelect.value : '';
+                if (!id) { clearBalance(); return; }
+                fetch(balanceUrl + '?fileId=' + encodeURIComponent(id), { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (!data || data.error) { clearBalance(); return; }
+                        boxes.stamp.value = data.stamp;
+                        boxes.fdc.value = data.fdc;
+                        boxes.leaflet.value = data.leaflet;
+                        boxes.fdcc.value = data.fdcc;
+                        boxes.postmark.value = data.postmark;
+                    })
+                    .catch(function () { clearBalance(); });
+            }
+
+            if (fileSelect) fileSelect.addEventListener('change', loadBalance);
+        })();
+    </script>
+}

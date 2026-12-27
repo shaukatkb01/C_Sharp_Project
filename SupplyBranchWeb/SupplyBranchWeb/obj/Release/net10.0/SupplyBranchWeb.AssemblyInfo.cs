@@ -11,10 +11,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("SupplyBranchWeb-5A96C371-6B53-4F39-9C9C-8E42D5AB49F2")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("SupplyBranchWeb")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8f206309b50542dc7b89220789b0b320fd2deefa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1405e1bcf48fbb59ca78c7eabfbccfe87fb65d1d")]
 [assembly: System.Reflection.AssemblyProductAttribute("SupplyBranchWeb")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SupplyBranchWeb")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

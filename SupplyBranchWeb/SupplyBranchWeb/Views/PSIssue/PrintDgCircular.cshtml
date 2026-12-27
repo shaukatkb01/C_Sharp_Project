@@ -1,0 +1,202 @@
+@model SupplyBranchWeb.Models.PSDgCircularReportViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Director General Circular - @Model.FileNo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 12pt; }
+        .sheet { width: 210mm; margin: 0 auto; }
+        .page { width: 210mm; min-height: 297mm; padding: 13mm 14mm 14mm; background: #fff; line-height: 1.45; page-break-after: always; }
+        .page.last { page-break-after: auto; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .center { text-align: center; }
+        .org { font-weight: 700; }
+        .b { font-weight: 700; }
+        .press-title { font-weight: 700; text-decoration: underline; }
+        .subject { margin: 0 0 8px; font-weight: 700; }
+        .subject .u { text-decoration: underline; }
+        p { margin: 0 0 10px; text-align: justify; }
+        .indent { padding-left: 34px; }
+        .dots { margin: 4px 0 10px; }
+        .sig { margin: 22px 0 6px; padding-left: 38%; font-weight: 700; }
+        .file-line { margin: 8px 0 14px; font-weight: 700; }
+        .advance-title { margin: 10px 0 6px; }
+        .advance { font-size: 11pt; line-height: 1.42; }
+        .advance div { margin-bottom: 4px; }
+        .list { margin: 6px 0 10px; }
+        .list .row { display: grid; grid-template-columns: 34px 1fr 70px; column-gap: 6px; margin-bottom: 3px; }
+        .list .row .do { display: inline-block; min-width: 280px; }
+        .list .row .qty { text-align: right; }
+        .to-block { margin-top: 10px; }
+        .copy-title { margin: 16px 0 4px; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; margin: 0; }
+            .page { width: auto; min-height: 0; margin: 0; padding: 12mm 13mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        @* ---------------- Page 1: Director General Circular ---------------- *@
+        <section class="page">
+            <div class="center org">PAKISTAN POST</div>
+            <div class="center b">Director General Circular No.____________________</div>
+            <div class="center b">Islamabad Dated. ______________________.@Model.NowYear</div>
+            <div class="dots">.......................................</div>
+
+            <p>
+                Pakistan Post is issuing a Commemorative Postage Stamp of Rs.@Model.StampPriceInt/- denomination
+                <b>"@Model.TrimmedSubject"</b> Salient Features and a description of the Commemorative Postage Stamp are included in the POSTAL NOTICE.
+            </p>
+
+            <p>
+                The Commemorative Postage Stamp will be available for sale from <b>@Model.DateOfIssueDdMmYyyy</b> at all the important
+                Post Offices in Pakistan. It should be carefully noted that the Commemorative Postage Stamp is not to be put on sale
+                before the date of issue under any circumstances.
+            </p>
+
+            <p>
+                The first day issue cover and leaflet priced at Rs. <b>@Model.FdcPriceInt/-</b> and Rs.<b>@Model.LeafletPriceInt/-</b>
+                per item respectively, are also brought out. The price of the first day of issue covers and leaflets will be recovered
+                in cash in addition to the value of the stamps required to be affixed on the first day of issue covers (without stamp).
+                The leaflets may not be put on sale before the date of the actual release of the Commemorative Postage Stamp.
+            </p>
+
+            <p>
+                A special postmark will be used for service regarding the first day of issue cover at the Philatelic Bureau, Karachi,
+                Lahore, Multan, Bahawalpur, Khairpur, Faisalabad, Hyderabad, Rawalpindi, Gujrat, Gujranwala, Sialkot, Sargodha,
+                Peshawar, Mardan, Sukkur, Murree, Quetta GPOs, Post Mall Gulbarg Lahore and National Philatelic Bureau, Islamabad.
+            </p>
+
+            <div class="sig">@Model.SignatureAuthority</div>
+            <div class="file-line">@Model.FileNo &nbsp;&nbsp;&nbsp;&nbsp; Karachi dated &nbsp; @Model.GeneratedDdMmmmYyyy</div>
+
+            <div class="advance-title">An advance copy of the circulars forwarded for information and necessary action: -</div>
+            <div class="advance">
+                <div>The Director General, Pak. Post Islamabad.</div>
+                <div>All the Postmasters General, for information and necessary instructions in the matter, may kindly be issued to all concerned offices under their jurisdictions, please.</div>
+                <div>The Director, Postal Staff College, Islamabad.</div>
+                <div>The Principal, Postal Training Centre, Karachi, Lahore, Islamabad.</div>
+                <div>The Director (Inland Mail), Dte-General, Pakistan Post, Islamabad, for processing and issuance at Dte. General level.</div>
+                <div>All Chief/Senior, Postmasters for information and necessary action. It should be ensured that the Commemorative Postage Stamp will not be sold to the Public by any Post Office before the prescribed date.</div>
+                <div>The Manager, Philatelic Bureau Karachi, Lahore, Rawalpindi, Peshawar, Mardan, Multan, Bahawalpur, Sialkot, Gujrat, Gujranwala, Sargodha, Faisalabad, Khairpur, Hyderabad, Quetta, Sukkur, Murree, Post Mall Gulberg Lahore and National Philatelic Bureau, Islamabad.</div>
+                <div>Deputy Controller of Stamps, Karachi % the Chief Controller of Stamps Karachi.</div>
+                <div>Store Keeper Central Stamps Store, Karachi.</div>
+                <div>The Supdt. (Procurement) Branch, Dte-General, Pak. Post Islamabad for arranging publication in the DG's Circular in the D.G gazette w.r.t. D.G.P.P.O Islamabad letter No. Dy. D.G(R)/43/2010 dated 17-6-2010.</div>
+                <div>A.S.S General Branch, % the Chief Controller of Stamps Karachi.</div>
+            </div>
+        </section>
+
+        @* ---------------- Page 2: Press Note ---------------- *@
+        <section class="page">
+            <div class="center org">PAKISTAN POST</div>
+            <div class="center press-title">PRESS NOTE</div>
+
+            <div class="subject">SUB: &nbsp;&nbsp; <span class="u">@Model.FileSubjectUpper</span></div>
+
+            <p>
+                Pakistan Post is issuing a Commemorative Postage Stamp of Rs.<b>@Model.StampPriceInt/-</b> denomination
+                <b>"@Model.TrimmedSubject"</b> The Commemorative Postage Stamp will be available for sale from the above-mentioned date
+                at all the important Post Offices in the country.
+            </p>
+
+            <p class="indent">
+                A special postmark will be used for service regarding the first day of issue cover at the Philatelic Bureau, Karachi,
+                Lahore, Multan, Bahawalpur, Khairpur, Faisalabad, Hyderabad, Rawalpindi, Gujrat, Gujranwala, Sialkot, Sargodha,
+                Peshawar, Mardan, Sukkur, Murree, Quetta GPOs, Post Mall Gulbarg Lahore and National Philatelic Bureau, Islamabad.
+            </p>
+
+            <div class="sig">@Model.SignatureAuthority</div>
+            <div class="file-line">@Model.FileNo &nbsp;&nbsp;&nbsp;&nbsp; Karachi dated @Model.GeneratedDdMmmmYyyy</div>
+
+            <div class="advance-title">Copy forwarded to the: -</div>
+            <div class="advance">
+                <div>The Director General, International Bureau, Universal Postal Union, Berne, Switzerland.</div>
+                <div>All the Group Officers, through Director (IM) % the Dte-General, Pakistan Post, Islamabad.</div>
+                <div>Postmasters General, Karachi, Multan, Lahore, Rawalpindi, Peshawar, Quetta, Islamabad, and Azad Jammu &amp; Kashmir.</div>
+                <div>Store Keeper, Central Stamps Store, Karachi.</div>
+                <div>A.S.S General Branch % Chief Controller of Stamps, Karachi.</div>
+                <div>Manager, Philatelic Bureau Karachi, Lahore, Multan, Faisalabad, Khairpur, Bahawalpur, Rawalpindi, Gujrat, Gujranwala, Sialkot, Sargodha, Hyderabad, Mardan, Sukkur, Murree, Peshawar, Quetta, Post Mall Gulberg Lahore and National Philatelic Bureau, Islamabad.</div>
+                <div>Director General, External Publicity Wing, Ministry of Information and Broadcasting, Islamabad for arranging publicity through Pak. Embassies and Diplomatic Mission, abroad.</div>
+                <div>Director General (Information) Press Information Department Govt. of Pakistan Islamabad and Karachi for the favor of giving adequate publicity in the News Papers and other media of the country.</div>
+                <div>Director Press Information Departments, Govt. of Sindh, Karachi, Govt. of Punjab, Lahore, Govt. of Khyber Pakhtunkhwa, Peshawar and Govt. of Baluchistan, Quetta for the favor of News.</div>
+                <div>All Regional Deputy Postmaster General for information and to issue necessary instructions in the matter may kindly be issued to all concerned.</div>
+                <div>Office Copy.</div>
+            </div>
+        </section>
+
+        @* ---------------- Page 3: Office of the Chief Controller of Stamps ---------------- *@
+        <section class="page last">
+            <div class="center org">PAKISTAN POST</div>
+            <div class="center org">OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+            <div class="center org">St-3, Sector-26 Korangi Industrial Area, Karachi</div>
+
+            <div class="file-line">@Model.FileNo &nbsp;&nbsp;&nbsp;&nbsp; Karachi dated &nbsp; @Model.GeneratedDdMmmmYyyy</div>
+
+            <div class="subject">SUB: &nbsp;&nbsp; <span class="u">@Model.FileSubjectUpper</span></div>
+
+            <p>
+                Pakistan Post is issuing a Commemorative Postage Stamp of Rs.@Model.StampPriceInt/- denomination
+                <b>@Model.TrimmedSubject.</b> A special postmark will be used on the day of issue at the following Philatelic Bureaus,
+                to service the first day of issue covers.
+            </p>
+
+            <div class="list">
+                <div class="row"><div>1.</div><div class="do">Philatelic Bureau Karachi</div><div class="qty">2 (One without bundle)</div></div>
+                <div class="row"><div>2.</div><div><span class="do">do</span> Lahore</div><div class="qty">1</div></div>
+                <div class="row"><div>3.</div><div><span class="do">do</span> Rawalpindi</div><div class="qty">1</div></div>
+                <div class="row"><div>4.</div><div><span class="do">do</span> Peshawar</div><div class="qty">1</div></div>
+                <div class="row"><div>5.</div><div><span class="do">do</span> Quetta</div><div class="qty">1</div></div>
+                <div class="row"><div>6.</div><div><span class="do">do</span> Mardan</div><div class="qty">1</div></div>
+                <div class="row"><div>7.</div><div><span class="do">do</span> Multan</div><div class="qty">1</div></div>
+                <div class="row"><div>8.</div><div><span class="do">do</span> Bahawalpur</div><div class="qty">1</div></div>
+                <div class="row"><div>9.</div><div><span class="do">do</span> Murree</div><div class="qty">1</div></div>
+                <div class="row"><div>10.</div><div><span class="do">do</span> Faisalabad</div><div class="qty">1</div></div>
+                <div class="row"><div>11.</div><div><span class="do">do</span> Gujrat</div><div class="qty">1</div></div>
+                <div class="row"><div>12.</div><div><span class="do">do</span> Gujranwala</div><div class="qty">1</div></div>
+                <div class="row"><div>13.</div><div><span class="do">do</span> Sialkot</div><div class="qty">1</div></div>
+                <div class="row"><div>14.</div><div><span class="do">do</span> Sargodha</div><div class="qty">1</div></div>
+                <div class="row"><div>15.</div><div><span class="do">do</span> Hyderabad</div><div class="qty">1</div></div>
+                <div class="row"><div>16.</div><div><span class="do">do</span> Sukkur</div><div class="qty">1</div></div>
+                <div class="row"><div>17.</div><div><span class="do">do</span> Khairpur</div><div class="qty">1</div></div>
+                <div class="row"><div>18.</div><div>Post Mall, Gulberg Lahore</div><div class="qty">1</div></div>
+                <div class="row"><div>19.</div><div>National Philatelic Bureau, Islamabad, GPO.</div><div class="qty">1</div></div>
+            </div>
+
+            <p>The special postmarks mentioned above after doing the needful may be returned to this office.</p>
+
+            <div class="sig">@Model.SignatureAuthority</div>
+
+            <div class="to-block">
+                <div>The Manager,</div>
+                <div>Philatelic Bureau,</div>
+                <div>Karachi, Lahore, Quetta, Peshawar, Mardan, Faisalabad, Bahawalpur, Rawalpindi, Khairpur, Hyderabad, Multan, Gujrat, Gujranwala, Sargodha, Sialkot, Sukkur, Murree GPOs, Post Mall Gulberg Lahore, and National Philatelic Bureau, Islamabad.</div>
+            </div>
+
+            <div class="copy-title">Copy to the: -</div>
+            <div>All Postmaster General, for information and necessary instructions in the matter, may kindly be issued to all concerned.</div>
+        </section>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

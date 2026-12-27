@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "Postal Stamp Reports";
+    ViewData["Subtitle"] = "PS Branch - Reports";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Postal Stamp Reports</h2>
+            <p>The desktop ReportViewer (RDLC) reports are available as browser print / PDF views on the module pages below.</p>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>File Index</h2>
+                    <p>File register / file search print (rptFileSearch).</p>
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top:0;">
+                <a class="btn btn-primary" asp-controller="PSFile" asp-action="Print">File Register Print</a>
+                <a class="btn btn-secondary" asp-controller="PSFile" asp-action="Search">Search File</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Comm Details</h2>
+                    <p>Commemorative stamp records search and report print.</p>
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top:0;">
+                <a class="btn btn-primary" asp-controller="PSComm" asp-action="Search">Search Comm Records</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Issue Printing Work</h2>
+                    <p>Supply distribution, prompt / foundation / NSPC orders, DG circular, DG quantity, tags, issue invoices, officer addresses, mail lists and WNS02.</p>
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top:0;">
+                <a class="btn btn-primary" asp-controller="PSIssue" asp-action="Printing">Open Issue Printing Work</a>
+                <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="Wns02">WNS02 Form</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Philatelic Supply</h2>
+                    <p>Philatelic supply detail and stationery issue / balance prints.</p>
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top:0;">
+                <a class="btn btn-primary" asp-controller="PSPhilatelic" asp-action="SupplyDetail">Change Phil Supply</a>
+                <a class="btn btn-secondary" asp-controller="PSPhilatelic" asp-action="StationeryIssue">Stationery Issue</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Invoice Work</h2>
+                    <p>Single invoice print, invoice register and pending invoice reminder.</p>
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top:0;">
+                <a class="btn btn-primary" asp-controller="PSInvoice" asp-action="Print">Print Invoice</a>
+                <a class="btn btn-secondary" asp-controller="PSInvoice" asp-action="Pending">Pending Invoice</a>
+            </div>
+        </div>
+    </div>
+</div>

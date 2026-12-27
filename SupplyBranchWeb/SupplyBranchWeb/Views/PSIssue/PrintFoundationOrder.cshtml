@@ -1,0 +1,103 @@
+@model SupplyBranchWeb.Models.PSPrintOrderViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pakistan Post Foundation Print Order - @Model.FileNo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 12pt; }
+        .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm 16mm 16mm; background: #fff; line-height: 1.45; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .top-urgent { text-align: right; font-weight: 700; text-decoration: underline; margin-bottom: 4px; }
+        .head { text-align: center; line-height: 1.35; margin-bottom: 8px; }
+        .head .org2 { font-weight: 700; }
+        .ref-line { margin: 6px 0 10px; }
+        .subject { margin: 0 0 6px; font-weight: 700; }
+        .subject .u { text-decoration: underline; }
+        .ref { margin: 0 0 12px; font-weight: 700; }
+        .ref .val { font-weight: 400; text-decoration: underline; }
+        p { margin: 0 0 10px; text-align: justify; }
+        .indent { padding-left: 34px; }
+        .numbered { padding-left: 34px; }
+        .sig { margin: 34px 0 6px; padding-left: 150px; font-weight: 700; }
+        .to { margin: 0; }
+        .to .to-block { padding-left: 34px; font-weight: 700; }
+        .to .u { text-decoration: underline; }
+        .copy { margin-top: 24px; font-size: 11pt; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 12mm 15mm 14mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        <div class="top-urgent">MOST IMMEDIATE TASK</div>
+
+        <div class="head">
+            <div>PAKISTAN POST</div>
+            <div class="org2">OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+            <div>St-3, Sector-26 Korangi Industrial Area, Karachi</div>
+        </div>
+
+        <div class="ref-line">@Model.FileNo &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dated the &nbsp; @Model.GeneratedDdMmmYyyy</div>
+
+        <div class="subject">SUB: - <span class="u">@Model.FileSubjectUpper</span></div>
+
+        <div class="ref">Ref: - <span class="val">@Model.DgReference</span></div>
+
+        <p class="indent">
+            The competent authority has been pleased to order the manufacturing of (<b>@Model.PostmarkQtyInt</b>)
+            <b>@Model.PostmarkQtyWords</b> Special Postmarks/Cancellers for all Pakistan Philatelic Bureaus i.e.,
+            Lahore, Multan, Quetta, Faisalabad, Khairpur, Peshawar, Mardan, Rawalpindi, Bahawalpur, Hyderabad,
+            Sargodha, Gujranwala, Gujrat, Sialkot, Sukkur, Murree, National Philatelic Bureau Islamabad, two for
+            Karachi GPO's (one without handle and other with handle) and Post Mall Gulberg Lahore.
+        </p>
+
+        <p class="numbered">
+            2. Kindly provide a specimen of the negatives for proof-reading before manufacturing of
+            Special Postmarks/Cancellers, by and all physical cancellers by immediate.
+        </p>
+
+        <p class="numbered">
+            3. It is, therefore, requested the Special Postmarks/Cancellers after approval may be completed
+            and supplied to this office @Model.DeliveryDate.
+        </p>
+
+        <p class="indent"><u>Date of issue is <b>@Model.DateOfIssueFull</b></u></p>
+
+        <div class="sig">@Model.SignatureAuthority</div>
+
+        <div class="to">
+            <div>To,</div>
+            <div class="to-block">The General Manager,</div>
+            <div class="to-block">Pakistan Post Foundation (P.D),</div>
+            <div class="to-block"><span class="u">Karachi.</span></div>
+        </div>
+
+        <div class="copy">
+            <div>Copy to; -</div>
+            <div>The Junior Accountant o/o the Chief Controller of Stamps Karachi.</div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

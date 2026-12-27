@@ -12,6 +12,16 @@ DBHelper.Configure(builder.Configuration);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
+// In-memory session: keeps the last Issue Printing Work form values while the user prints / navigates back.
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(8);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
 
 // Data access (same DAL classes / SQL as the desktop application).
 builder.Services.AddScoped<DBHelper>();
@@ -27,6 +37,14 @@ builder.Services.AddScoped<IndentDAL>();
 builder.Services.AddScoped<SupplyDAL>();
 builder.Services.AddScoped<SaleReturnDAL>();
 builder.Services.AddScoped<ReportDAL>();
+builder.Services.AddScoped<PostalStampDAL>();
+builder.Services.AddScoped<PSFileDAL>();
+builder.Services.AddScoped<PSCommDAL>();
+builder.Services.AddScoped<PSPhilatelicDAL>();
+builder.Services.AddScoped<PSInvoiceDAL>();
+builder.Services.AddScoped<PSIssueDAL>();
+builder.Services.AddScoped<PSAddressDAL>();
+builder.Services.AddScoped<PSAdminDAL>();
 builder.Services.AddScoped<SupplyNumberGenerator>();
 
 // Auth / permissions
@@ -74,6 +92,21 @@ using (var scope = app.Services.CreateScope())
             .MigrateLegacyPasswords();
         if (migratedPasswords > 0)
             app.Logger.LogInformation("Upgraded {Count} legacy user passwords to secure hashes.", migratedPasswords);
+
+        scope.ServiceProvider
+            .GetRequiredService<ModuleDAL>()
+            .EnsureModule("POSTALSTAMP", "Postal Stamp Branch", 80);
+
+        // PS Branch schema patches (StampImage table, Design.DesignRemark width). Non-fatal if the
+        // database login lacks DDL rights: the app logs a warning and continues.
+        try
+        {
+            scope.ServiceProvider.GetRequiredService<PSCommDAL>().EnsureSchema();
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogWarning(ex, "PS Comm schema check did not complete.");
+        }
     }
     catch (SqlException ex) when (ex.Number == 40615)
     {
@@ -113,6 +146,7 @@ app.UseExceptionHandler(errorApp =>
 app.UseStaticFiles();
 app.UseRouting();
 
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 

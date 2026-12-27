@@ -1,0 +1,87 @@
+@model SupplyBranchWeb.Models.PSRegisterViewModel
+@{
+    ViewData["Title"] = "Register User";
+    ViewData["Subtitle"] = "PS Branch - Administration";
+}
+
+<div class="card" style="max-width:640px;">
+    <div class="card-head">
+        <div>
+            <h2>Register Now</h2>
+            <p>Create a new web login. The password is stored as a secure hash and the account is active immediately.</p>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <span>
+            The user can sign in after registration, but sees no modules until access is granted in
+            <a asp-controller="UserManagement" asp-action="Index">User Management</a> (for PS Branch grant the <strong>POSTALSTAMP</strong> module).
+            The optional legacy role below is bookkeeping only.
+        </span>
+    </div>
+
+    <form method="post" asp-controller="PSAdmin" asp-action="Register" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(false, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        <div class="form-grid">
+            <div class="field" style="grid-column:1/-1;">
+                <label for="FullName">Full Name <span class="req">*</span></label>
+                <input type="text" name="FullName" id="FullName" value="@Model.FullName" maxlength="50" required autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="UserName">User Name <span class="req">*</span></label>
+                <input type="text" name="UserName" id="UserName" value="@Model.UserName" maxlength="50" required autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="Email">Email <span class="req">*</span></label>
+                <input type="email" name="Email" id="Email" value="@Model.Email" maxlength="50" required autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="Password">Password <span class="req">*</span></label>
+                <input type="password" name="Password" id="Password" required autocomplete="new-password" />
+            </div>
+            <div class="field">
+                <label for="ConfirmPassword">Confirm Password <span class="req">*</span></label>
+                <input type="password" name="ConfirmPassword" id="ConfirmPassword" required autocomplete="new-password" />
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+                <label for="LegacyRoleId">Legacy Role (optional, bookkeeping only)</label>
+                <select name="LegacyRoleId" id="LegacyRoleId">
+                    <option value="">-- None --</option>
+                    @foreach (var role in Model.Roles)
+                    {
+                        <option value="@role.RoleId" selected="@(Model.LegacyRoleId == role.RoleId ? "selected" : null)">@role.RoleName</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+            <label for="AcceptTerms" style="display:flex;align-items:flex-start;gap:8px;font-weight:600;">
+                <input type="checkbox" name="AcceptTerms" id="AcceptTerms" value="true" checked="@(Model.AcceptTerms ? "checked" : null)" required style="width:auto;margin-top:3px;" />
+                <span>I agree to the Terms &amp; Conditions</span>
+            </label>
+            <div class="alert alert-info" style="margin-top:10px;">
+                <span style="white-space:pre-line;">Terms of Service:
+
+1. Data will be stored in SQL Server.
+2. User is responsible for password security.
+3. Unauthorized access is prohibited.
+
+Do you accept these terms?</span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Register</button>
+            <a class="btn btn-secondary" asp-controller="UserManagement" asp-action="Index">Open User Management</a>
+        </div>
+    </form>
+</div>

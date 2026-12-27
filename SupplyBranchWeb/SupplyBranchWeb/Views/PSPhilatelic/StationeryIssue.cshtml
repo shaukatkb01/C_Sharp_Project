@@ -1,0 +1,228 @@
+@model SupplyBranchWeb.Models.PSStationeryIssueViewModel
+@{
+    ViewData["Title"] = "Stationery Issue";
+    ViewData["Subtitle"] = "PS Branch - Philatelic Supply";
+
+    string balText = "–";
+    string balClass = "badge-open";
+    if (Model.Balance.HasValue)
+    {
+        int b = Model.Balance.Value;
+        balText = (b > 0 ? b : 0).ToString();
+        balClass = b <= 0 ? "badge-cancelled" : (b < 10 ? "badge-draft" : "badge-approved");
+    }
+    int filterItemId = Model.SelectedItemId ?? 0;
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Add Edit Stationery</h2>
+            <p>Record stationery stock movements (Receive / Supply), select an item to filter and see its derived balance</p>
+        </div>
+        <div class="page-actions">
+            @if (Model.SelectedItemId.HasValue)
+            {
+                <a class="btn btn-secondary" href="@Url.Action("PrintStationery", "PSPhilatelic", new { itemId = Model.SelectedItemId })" target="_blank">Print</a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary" disabled title="Select an item first.">Print</button>
+            }
+            <a class="btn btn-secondary" asp-controller="PSPhilatelic" asp-action="StationeryItems">Add Stationery Items</a>
+            <a class="btn btn-secondary" asp-controller="PSPhilatelic" asp-action="Supply">Stamp Phil Supply</a>
+        </div>
+    </div>
+
+    <form method="post" autocomplete="off" id="stationeryForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="TransId" id="transId" value="0" />
+        <input type="hidden" name="ItemId" id="itemIdHidden" value="@(Model.SelectedItemId?.ToString() ?? string.Empty)" />
+        <input type="hidden" name="FilterItemId" id="filterItemId" value="@filterItemId" />
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="itemSelect">Select Item</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <select id="itemSelect" style="flex:1 1 auto;">
+                        <option value="">-- All Items --</option>
+                        @foreach (var opt in Model.Items)
+                        {
+                            <option value="@opt.Value" selected="@(Model.SelectedItemId.HasValue && Model.SelectedItemId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                        }
+                    </select>
+                    <span class="badge @balClass" id="balanceBadge" title="Derived balance for the selected item">Balance: @balText</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="addressId">Address</label>
+                <select name="AddressId" id="addressId">
+                    <option value="">-- Select Address --</option>
+                    @foreach (var opt in Model.Addresses)
+                    {
+                        <option value="@opt.Value">@opt.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="transDate">Date</label>
+                <input type="date" name="TransDate" id="transDate" value="@Model.Form.TransDate.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="field">
+                <label for="supplyTypeId">Supply Type</label>
+                <select name="SupplyTypeId" id="supplyTypeId">
+                    <option value="">-- Select Supply Type --</option>
+                    @foreach (var st in Model.SupplyTypes)
+                    {
+                        <option value="@st.Id">@st.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="qtyInput">Qty. Out</label>
+                <input type="number" name="Qty" id="qtyInput" min="0" max="10000" step="1" value="0" />
+            </div>
+
+            <div class="field" style="grid-column:1/-1;">
+                <label for="remarksInput">Remark</label>
+                <textarea name="Remarks" id="remarksInput" rows="3" maxlength="255" placeholder="Remark"></textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnAdd" formaction="@Url.Action("AddStationeryTransaction", "PSPhilatelic")">Add</button>
+            <button type="submit" class="btn btn-success" id="btnUpdate" formaction="@Url.Action("UpdateStationeryTransaction", "PSPhilatelic")" disabled>Update</button>
+            <button type="button" class="btn btn-secondary" id="btnCancel" style="display:none;">Cancel</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Stationery Movements</h2>
+            <p>@(Model.SelectedItemId.HasValue ? "Showing transactions for the selected item" : "Showing all stationery transactions")</p>
+        </div>
+        <span class="badge badge-open">@Model.Rows.Count row(s)</span>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>No transactions</strong>
+            @(Model.SelectedItemId.HasValue ? "This item has no stationery transactions yet." : "No stationery transactions have been recorded yet.")
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap" data-top-scroll>
+            <table class="data" id="txTable">
+                <thead>
+                    <tr>
+                        <th style="width:52px;">Sr#</th>
+                        <th style="width:180px;">Item Name</th>
+                        <th>Address</th>
+                        <th style="width:120px;">Supply Date</th>
+                        <th style="width:80px;">Qty</th>
+                        <th style="width:120px;">Supply Type</th>
+                        <th style="width:200px;">Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int sr = 0; }
+                    @foreach (var row in Model.Rows)
+                    {
+                        sr++;
+                        <tr class="ps-tx-row" style="cursor:pointer;"
+                            data-trans-id="@row.TransId"
+                            data-item-id="@row.ItemId"
+                            data-address-id="@row.AddressId"
+                            data-trans-date="@(row.TransDate?.ToString("yyyy-MM-dd") ?? string.Empty)"
+                            data-qty="@row.Qty"
+                            data-supply-type-id="@row.SupplyTypeId"
+                            data-remarks="@row.Remarks">
+                            <td>@sr</td>
+                            <td>@row.ItemName</td>
+                            <td>@row.Address</td>
+                            <td class="nowrap">@(row.TransDate?.ToString("dd-MM-yyyy") ?? string.Empty)</td>
+                            <td>@row.Qty</td>
+                            <td>@row.SupplyType</td>
+                            <td>@row.Remarks</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var itemSelect = document.getElementById('itemSelect');
+            var itemIdHidden = document.getElementById('itemIdHidden');
+            var filterItemId = document.getElementById('filterItemId');
+            var transId = document.getElementById('transId');
+            var addressId = document.getElementById('addressId');
+            var transDate = document.getElementById('transDate');
+            var supplyTypeId = document.getElementById('supplyTypeId');
+            var qtyInput = document.getElementById('qtyInput');
+            var remarksInput = document.getElementById('remarksInput');
+            var btnAdd = document.getElementById('btnAdd');
+            var btnUpdate = document.getElementById('btnUpdate');
+            var btnCancel = document.getElementById('btnCancel');
+            var table = document.getElementById('txTable');
+            var issueUrl = '@Url.Action("StationeryIssue", "PSPhilatelic")';
+            var initialItemId = '@(Model.SelectedItemId?.ToString() ?? string.Empty)';
+            var initialFilterItemId = '@filterItemId';
+
+            if (itemSelect) {
+                itemSelect.addEventListener('change', function () {
+                    window.location.href = issueUrl + (itemSelect.value ? '?itemId=' + encodeURIComponent(itemSelect.value) : '');
+                });
+            }
+
+            function resetMode() {
+                transId.value = '0';
+                itemIdHidden.value = initialItemId;
+                filterItemId.value = initialFilterItemId;
+                if (itemSelect) itemSelect.disabled = false;
+                addressId.value = '';
+                supplyTypeId.value = '';
+                qtyInput.value = '0';
+                remarksInput.value = '';
+                btnAdd.disabled = false;
+                btnUpdate.disabled = true;
+                btnCancel.style.display = 'none';
+                if (table) table.querySelectorAll('tr.ps-tx-row').forEach(function (r) { r.style.background = ''; });
+            }
+
+            if (table) {
+                table.querySelectorAll('tr.ps-tx-row').forEach(function (tr) {
+                    tr.addEventListener('click', function () {
+                        table.querySelectorAll('tr.ps-tx-row').forEach(function (r) { r.style.background = ''; });
+                        tr.style.background = 'rgba(56,189,248,.12)';
+                        var d = tr.dataset;
+                        transId.value = d.transId;
+                        itemIdHidden.value = d.itemId;
+                        if (itemSelect) { itemSelect.value = d.itemId; itemSelect.disabled = true; }
+                        addressId.value = d.addressId || '';
+                        if (d.transDate) transDate.value = d.transDate;
+                        qtyInput.value = d.qty;
+                        supplyTypeId.value = d.supplyTypeId || '';
+                        remarksInput.value = d.remarks || '';
+                        btnAdd.disabled = true;
+                        btnUpdate.disabled = false;
+                        btnCancel.style.display = '';
+                    });
+                });
+            }
+
+            btnCancel.addEventListener('click', resetMode);
+        })();
+    </script>
+}

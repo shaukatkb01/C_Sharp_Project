@@ -1,0 +1,92 @@
+@model SupplyBranchWeb.Models.PSFileSearchViewModel
+@using System.Data
+@using SupplyBranchWeb.Helpers
+@{
+    ViewData["Title"] = "Search File";
+    ViewData["Subtitle"] = "PS Branch - File Index";
+
+    string StatusBadge(string status) => status switch
+    {
+        "Issued" => "badge-issued",
+        "Pending" => "badge-draft",
+        _ => "badge-open"
+    };
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Search File</h2>
+            <p>@Model.Results.Rows.Count record(s) found &mdash; search by file number, subject, type, status or remark</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSFile" asp-action="Print"
+               asp-route-q="@Model.Query" asp-route-status="@Model.Status" target="_blank">Print / Export</a>
+            <a class="btn btn-primary" asp-controller="PSFile" asp-action="Add">+ Add New File</a>
+        </div>
+    </div>
+
+    <form method="get" asp-controller="PSFile" asp-action="Search" class="toolbar">
+        <div class="field" style="flex:1 1 320px;">
+            <label for="q">Search</label>
+            <input type="text" id="q" name="q" value="@Model.Query" maxlength="200"
+                   placeholder="File number, subject, type, status or remark" />
+        </div>
+        <div class="field">
+            <label for="status">File Status</label>
+            <select id="status" name="status" data-autosubmit>
+                <option value="">All statuses</option>
+                @foreach (PostalStampLegacy.StatusOption option in PostalStampLegacy.Statuses)
+                {
+                    <option value="@option.Id" selected="@(Model.Status == option.Id ? "selected" : null)">@option.Name</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a class="btn btn-secondary" asp-controller="PSFile" asp-action="Search">Reset</a>
+    </form>
+
+    <div style="margin-top:16px;">
+        @if (Model.Results.Rows.Count == 0)
+        {
+            <div class="empty-state">
+                <strong>No file records found</strong>
+                Try a different search term or status filter.
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap" data-top-scroll>
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th style="width:64px;">ID</th>
+                            <th style="width:130px;">File Number</th>
+                            <th>Subject / Details</th>
+                            <th style="width:190px;">Type</th>
+                            <th style="width:110px;">Created</th>
+                            <th style="width:150px;">Status</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow row in Model.Results.Rows)
+                        {
+                            DateTime? created = row["DateOfCreation"] == DBNull.Value ? null : Convert.ToDateTime(row["DateOfCreation"]);
+                            string statusName = Convert.ToString(row["Status"]) ?? string.Empty;
+                            <tr>
+                                <td>@row["Id"]</td>
+                                <td><strong>@row["FileNo"]</strong></td>
+                                <td>@row["FileSubject"]</td>
+                                <td>@row["FileType"]</td>
+                                <td class="nowrap">@(created.HasValue ? created.Value.ToString("dd-MM-yyyy") : "-")</td>
+                                <td><span class="badge @StatusBadge(statusName)">@statusName</span></td>
+                                <td>@row["Remark"]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

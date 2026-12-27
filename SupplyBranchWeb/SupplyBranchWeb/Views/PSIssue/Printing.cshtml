@@ -1,0 +1,217 @@
+@model SupplyBranchWeb.Models.PSIssuePrintingViewModel
+@{
+    ViewData["Title"] = "Issue Printing Work";
+    ViewData["Subtitle"] = "PS Branch - Issue Printing Work";
+}
+
+<style>
+    .ps-print-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .ps-print-buttons { display: grid; grid-template-columns: repeat(3, minmax(170px, 1fr)); gap: 10px; margin-top: 18px; }
+    .ps-print-buttons .btn { width: 100%; justify-content: center; padding: 13px 12px; text-align: center; }
+    .ps-salient { font-family: "Courier New", Consolas, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre; }
+    .ps-inline-check { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+    .ps-inline-check input[type="checkbox"] { width: 16px; height: 16px; }
+    .ps-salient-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    @@media (max-width: 720px) { .ps-print-buttons { grid-template-columns: 1fr; } }
+</style>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Issue Printing Work</h2>
+            <p>Select the Issue No / Signature / BPS options and print the required letter or report</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="Distribution">Add Supply Distribution</a>
+            <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="MailList">Issue Mail List</a>
+        </div>
+    </div>
+
+    <form method="post" id="printingForm" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        <div class="ps-print-grid">
+            <div class="field">
+                <label for="issueId">Issue No:-</label>
+                <select name="IssueId" id="issueId">
+                    <option value="">-- Select Issue --</option>
+                    @foreach (var opt in Model.Issues)
+                    {
+                        <option value="@opt.Value" selected="@(Model.IssueId.HasValue && opt.Value == Model.IssueId.Value.ToString() ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="signatureId">Signature</label>
+                <select name="SignatureId" id="signatureId">
+                    <option value="">-- Select Signature --</option>
+                    @foreach (var opt in Model.Signatures)
+                    {
+                        <option value="@opt.Value" selected="@(Model.SignatureId.HasValue && opt.Value == Model.SignatureId.Value.ToString() ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="bpsId">BPS</label>
+                <select name="BpsId" id="bpsId">
+                    <option value="">-- Select BPS --</option>
+                    @foreach (var opt in Model.BpsOptions)
+                    {
+                        <option value="@opt.Value" selected="@(Model.BpsId.HasValue && opt.Value == Model.BpsId.Value.ToString() ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="addressOption">Officer Address Type</label>
+                <select name="AddressOption" id="addressOption">
+                    <option value="WithNameAddress" selected="@(Model.AddressOption == "WithNameAddress" ? "selected" : null)">NameWithAddress</option>
+                    <option value="OnlyAddress" selected="@(Model.AddressOption == "OnlyAddress" ? "selected" : null)">OnlyAddress</option>
+                    <option value="Tag" selected="@(Model.AddressOption == "Tag" ? "selected" : null)">Tag</option>
+                </select>
+                <span class="help">Used only by Print Officer address.</span>
+            </div>
+        </div>
+
+        <div class="ps-print-grid" style="margin-top:14px;">
+            <div class="field">
+                <label for="dgRefer">DG Office Letter Reference</label>
+                <input type="text" name="DgRefer" id="dgRefer" value="@Model.DgRefer" placeholder="DG office letter Refrence" />
+            </div>
+            <div class="field">
+                <label for="stampOption">Stamp option</label>
+                <input type="text" name="StampOption" id="stampOption" value="@Model.StampOption" placeholder="Stamp option" />
+            </div>
+            <div class="field">
+                <label for="souvenirOption">Souvenir Option</label>
+                <input type="text" name="SouvenirOption" id="souvenirOption" value="@Model.SouvenirOption" placeholder="Souvenir Option" disabled="@(Model.SouvenirEnabled ? null : "disabled")" />
+            </div>
+            <div class="field">
+                <label for="joborder">Joborder Stamp</label>
+                <input type="text" name="Joborder" id="joborder" value="@Model.Joborder" placeholder="Joborder Stamp" />
+            </div>
+            <div class="field">
+                <label for="joborderSouv">Souvenir Joborder</label>
+                <input type="text" name="JoborderSouv" id="joborderSouv" value="@Model.JoborderSouv" placeholder="Souvenir Joborder " disabled="@(Model.SouvenirEnabled ? null : "disabled")" />
+            </div>
+            <div class="field">
+                <label for="deliveryDate">Delivery Date</label>
+                <input type="date" name="DeliveryDate" id="deliveryDate" value="@Model.DeliveryDate.ToString("yyyy-MM-dd")" disabled="@(Model.DeliveryChecked ? null : "disabled")" />
+                <label class="ps-inline-check" for="deliveryChecked">
+                    <input type="checkbox" name="DeliveryChecked" id="deliveryChecked" value="true" checked="@(Model.DeliveryChecked ? "checked" : null)" />
+                    <span>Dilver Date</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+            <div class="ps-salient-head">
+                <label for="salient">Salient Features</label>
+                <button type="button" id="salientAutoFill" class="btn btn-secondary btn-sm">Auto-fill from Issue</button>
+            </div>
+            <textarea name="Salient" id="salient" rows="13" class="ps-salient" spellcheck="false" data-default-salient="@SupplyBranchWeb.Helpers.PSIssueLegacy.DefaultSalientText">@Model.SalientText</textarea>
+            <span class="help">Used by Print DG Circular and Print Quantity DG Circular. Date of Issue, Denomination, Quantity of Stamp and Printers are filled from the database for the selected Issue No; the other lines keep the standard template values. Edit at least one line before printing DG Circular or Quantity DG Circular. Any edits you make are kept when you print and come back.</span>
+        </div>
+
+        <div class="ps-print-buttons">
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintInvoices", "PSIssue")">Print Invoices</button>
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintDgQty", "PSIssue")">Print Quantity DG Circular</button>
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintOfficerAddress", "PSIssue")">Print Officer address</button>
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintDistribution", "PSIssue")">Print Distribution</button>
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintNspcOrder", "PSIssue")">NSPC PrintOrder</button>
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintTags", "PSIssue")">Print Tags</button>
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintPromptOrder", "PSIssue")">PromtPrinter PrintOrder</button>
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintDgCircular", "PSIssue")">Print DG Circular</button>
+            <button type="submit" class="btn btn-primary" formaction="@Url.Action("PrintFoundationOrder", "PSIssue")">Foundation PrintOrder</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+            var issueSelect = document.getElementById('issueId');
+            var souvenirOption = document.getElementById('souvenirOption');
+            var joborderSouv = document.getElementById('joborderSouv');
+            var deliveryChecked = document.getElementById('deliveryChecked');
+            var deliveryDate = document.getElementById('deliveryDate');
+            var salient = document.getElementById('salient');
+            var salientAutoFill = document.getElementById('salientAutoFill');
+            var issueFileUrl = '@Url.Action("IssueFile", "PSIssue")';
+            var defaultSalient = salient.getAttribute('data-default-salient') || '';
+            var salientEdited = false;
+
+            function normalize(text) {
+                return String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            }
+
+            function setSouvenirEnabled(enabled) {
+                souvenirOption.disabled = !enabled;
+                joborderSouv.disabled = !enabled;
+            }
+
+            function applySalient(text) {
+                if (typeof text !== 'string') return;
+                salient.value = normalize(text);
+                salientEdited = false;
+            }
+
+            // opts.applySouvenir: enable/disable the souvenir inputs from the issue FileType.
+            // opts.autoSalient:   fill the Salient Features template when the user has not edited it.
+            // opts.forceSalient:  always replace the Salient Features text (Auto-fill button).
+            // opts.initialCheck:  on page load, detect a restored hand-edited text so changing the
+            //                     issue does not silently overwrite it.
+            function loadIssue(id, opts) {
+                opts = opts || {};
+                var url = issueFileUrl + '?fileId=' + encodeURIComponent(id || '0');
+                fetch(url, { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        if (opts.applySouvenir) setSouvenirEnabled(!!d.enableSouvenir);
+                        if (opts.initialCheck && !salientEdited && typeof d.salientText === 'string') {
+                            var current = normalize(salient.value).replace(/\n+$/, '');
+                            var dbTemplate = normalize(d.salientText).replace(/\n+$/, '');
+                            var legacyTemplate = normalize(defaultSalient).replace(/\n+$/, '');
+                            if (current !== dbTemplate && current !== legacyTemplate) {
+                                salientEdited = true;
+                            }
+                        }
+                        if ((opts.forceSalient || (opts.autoSalient && !salientEdited)) && typeof d.salientText === 'string') {
+                            applySalient(d.salientText);
+                        }
+                    })
+                    .catch(function () {
+                        if (opts.applySouvenir && !id) setSouvenirEnabled(true);
+                    });
+            }
+
+            salient.addEventListener('input', function () { salientEdited = true; });
+
+            issueSelect.addEventListener('change', function () {
+                var id = issueSelect.value;
+                if (!id) {
+                    setSouvenirEnabled(true);
+                    if (!salientEdited) {
+                        loadIssue('', { forceSalient: true });
+                    }
+                    return;
+                }
+                loadIssue(id, { applySouvenir: true, autoSalient: true });
+            });
+
+            salientAutoFill.addEventListener('click', function () {
+                loadIssue(issueSelect.value, { applySouvenir: issueSelect.value ? true : false, forceSalient: true });
+            });
+
+            deliveryChecked.addEventListener('change', function () {
+                deliveryDate.disabled = !deliveryChecked.checked;
+            });
+
+            // Initial state (fresh page or restored values after printing / coming back).
+            deliveryDate.disabled = !deliveryChecked.checked;
+            if (issueSelect.value) {
+                loadIssue(issueSelect.value, { applySouvenir: true, initialCheck: true });
+            }
+        })();
+    </script>
+}

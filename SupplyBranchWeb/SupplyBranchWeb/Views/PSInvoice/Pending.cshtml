@@ -1,0 +1,83 @@
+@model SupplyBranchWeb.Models.PSInvoicePendingViewModel
+@{
+    ViewData["Title"] = "Pending Invoice";
+    ViewData["Subtitle"] = "PS Branch - Invoice Work";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Pending Invoice Print</h2>
+            <p>Print the acknowledgement reminder letter for the pending invoices of a Philatelic Bureau</p>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSInvoice" asp-action="Pending" autocomplete="off" id="pendingForm">
+        @Html.AntiForgeryToken()
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(true, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        <div class="form-grid">
+            <div class="field" style="grid-column:1/-1;">
+                <label for="addressId">Select Address <span class="req">*</span></label>
+                <select name="AddressId" id="addressId">
+                    <option value="">-- Select Address --</option>
+                    @foreach (var opt in Model.Addresses)
+                    {
+                        <option value="@opt.Value" selected="@(Model.AddressId.HasValue && Model.AddressId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="reminderNo">Reminder No. <span class="req">*</span></label>
+                <input type="number" name="ReminderNo" id="reminderNo" min="1" max="100" step="1" value="@Model.ReminderNo" />
+            </div>
+            <div class="field">
+                <label for="lastReminderDate">Last Reminder Date</label>
+                <input type="date" name="LastReminderDate" id="lastReminderDate" value="@(Model.LastReminderDate?.ToString("yyyy-MM-dd") ?? string.Empty)" disabled />
+                <small style="color:var(--muted);font-size:11px;">Enabled for reminder no. 2 and above; must be before today.</small>
+            </div>
+            <div class="field">
+                <label for="signatureId">Select Signature <span class="req">*</span></label>
+                <select name="SignatureId" id="signatureId">
+                    <option value="">-- Select Signature --</option>
+                    @foreach (var opt in Model.Signatures)
+                    {
+                        <option value="@opt.Value" selected="@(Model.SignatureId.HasValue && Model.SignatureId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Print</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var reminderNo = document.getElementById('reminderNo');
+            var lastDate = document.getElementById('lastReminderDate');
+
+            function syncDate() {
+                var n = parseInt(reminderNo.value, 10);
+                var enable = !isNaN(n) && n > 1;
+                lastDate.disabled = !enable;
+                if (!enable) lastDate.value = '';
+            }
+
+            if (reminderNo && lastDate) {
+                reminderNo.addEventListener('input', syncDate);
+                reminderNo.addEventListener('change', syncDate);
+                syncDate();
+            }
+        })();
+    </script>
+}

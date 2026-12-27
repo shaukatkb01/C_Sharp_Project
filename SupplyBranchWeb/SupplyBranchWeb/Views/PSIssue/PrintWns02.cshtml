@@ -1,0 +1,164 @@
+@model SupplyBranchWeb.Models.PSWns02ReportViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WNS 02 Form</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 11.5pt; }
+        .sheet { width: 210mm; margin: 0 auto; }
+        .wns-page { position: relative; width: 210mm; min-height: 297mm; padding: 11mm 15mm 10mm; background: #fff; line-height: 1.42; page-break-after: always; }
+        .wns-page.last { page-break-after: auto; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .top-code { text-align: right; font-size: 11pt; }
+        .title { text-align: center; font-size: 20pt; font-weight: 700; margin-top: 2px; }
+        .title2 { text-align: center; font-size: 12pt; text-decoration: underline; margin-top: 3px; }
+        .subtitle { text-align: center; margin-top: 2px; }
+        .form-line { margin-top: 8px; }
+        .form-line .fill { display: inline-block; border-bottom: 1px solid #111; min-width: 320px; }
+        .country-line .fill { min-width: 220px; text-align: center; }
+        p { margin: 0 0 4px; }
+        .fields { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
+        .fields td { border: none; padding: 0 0 6px; vertical-align: top; }
+        .fields td.lbl { width: 42%; font-weight: 700; padding-left: 22px; }
+        .fields td.val { border-bottom: 1px solid #111; padding-left: 4px; padding-right: 4px; min-height: 22px; }
+        .blank-line { height: 16px; }
+        .decl { margin-top: 10px; }
+        .decl .fill { display: inline-block; border-bottom: 1px solid #111; min-width: 330px; }
+        .decl .dash { display: inline-block; border-bottom: 1px solid #111; min-width: 420px; }
+        .title-row { margin-top: 4px; }
+        .title-row span.box { display: inline-block; width: 16px; text-align: center; margin-right: 3px; }
+        .title-row .opt { margin-right: 22px; font-weight: 700; }
+        .addr-block { margin-top: 6px; line-height: 1.45; }
+        .addr-block .u { text-decoration: underline; }
+        .addr-block .line { min-height: 1.35em; }
+        .blk { font-weight: 700; }
+        .tel-fax { display: flex; gap: 22px; }
+        .tel-fax .u { text-decoration: underline; }
+        .wns-addr { margin-top: 14px; font-size: 10.5pt; line-height: 1.4; }
+        .wns-addr .indent { padding-left: 34px; }
+        .notes { margin-top: 12px; font-size: 7.5pt; line-height: 1.4; }
+        .notes .num { display: inline-block; width: 16px; vertical-align: top; }
+        .notes .txt { display: inline-block; width: 92%; }
+        .notes .short { display: inline-block; width: 160px; border-bottom: 1px solid #111; }
+        .form-code { font-size: 8pt; margin-top: 6px; padding-left: 16px; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; margin: 0; }
+            .wns-page { width: auto; min-height: 0; margin: 0; padding: 10mm 14mm 9mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        @for (int i = 0; i < Model.Rows.Count; i++)
+        {
+            var row = Model.Rows[i];
+            bool isLast = i == Model.Rows.Count - 1;
+            <section class="wns-page @(isLast ? "last" : "")">
+                <div class="top-code">WNS 02</div>
+                <div class="title">WADP Numbering System (WNS)</div>
+                <div class="title2">Official notification of stamp issues to the international Bureau of the Universal Postal Union</div>
+
+                <div class="form-line">Designated operator <span class="fill">&nbsp;</span></div>
+                <div class="form-line country-line">Country <span class="fill"><span style="text-decoration:underline;">Pakistan</span></span></div>
+                <div class="form-line">Hereby confirms the dispatch of the following official postage stamp issue</div>
+
+                <table class="fields">
+                    <tr>
+                        <td class="lbl">Date of Issue</td>
+                        <td class="val">@row.DateOfIssueDdMmYyyy</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Subject</td>
+                        <td class="val">@row.SubjectTitle</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Value</td>
+                        <td class="val">Rs.@row.StampPriceInt/-</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Number of stamps in set</td>
+                        <td class="val">Stamps</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Presentation</td>
+                        <td class="val">FDC's &amp; Leaflets</td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Printer</td>
+                        <td class="val">Pakistan Security Printing Corporation, Karachi</td>
+                    </tr>
+                </table>
+
+                <div class="decl">
+                    <p>And declares that</p>
+                    <p>This stamp issue complies with copyright and intellectual properly obligations.</p>
+                    <p>This stamp issue is on sale to the general public in the issuing country/territory.</p>
+                    <p>This stamp satisfies the obligations laid down in article 8 of the UPU Convention.</p>
+                    <div class="blank-line"></div>
+                    <p>Three copies of the original stamp and related philatelic products and information are attached.</p>
+                    <div class="blank-line"></div>
+                    <p>Date <span class="fill">@Model.GeneratedDdMmmmYyyy</span></p>
+                    <div class="blank-line"></div>
+                    <p>Signature of the authorized person: <span class="dash">&nbsp;</span></p>
+                    <div class="title-row">
+                        <span class="opt"><span class="box">@(row.IsMr ? "☑" : "☐")</span>Mr.</span>
+                        <span class="opt"><span class="box">@(row.IsMrs ? "☑" : "☐")</span>Mrs.</span>
+                        <span class="opt"><span class="box">@(row.IsMs ? "☑" : "☐")</span>Ms.</span>
+                    </div>
+                    <div class="blank-line"></div>
+                    <p>Surname, first name of authorized person: <span class="fill">@row.Name</span></p>
+                    <p>Position/title: <span class="fill">@row.Signature</span></p>
+                    <div class="blank-line"></div>
+                    <div class="addr-block">
+                        <div>Postal address: <span class="u blk">Pakistan Post O/o the Chief Controller of Stamps</span></div>
+                        <div class="line"><span class="u blk">St-3, Sector-26 Korangi Industrial Area, Karachi_</span></div>
+                        <div class="line"></div>
+                        <div class="tel-fax"><span>Tel: <span class="u">+92 99 333 603</span></span><span>Fax:</span></div>
+                        <div class="line"><span class="u">&nbsp;</span></div>
+                        <div>E-mail: <span class="u">CCSK1956@yahoo.com</span></div>
+                        <div class="line"><span class="u">&nbsp;</span></div>
+                    </div>
+                </div>
+
+                <div class="wns-addr">
+                    <div>A copy of this form should be sent by fax/e-mail and the original with its attachments by registered mail to:</div>
+                    <div class="indent">
+                        <div>WNS Project</div>
+                        <div>Markets Development Directorate</div>
+                        <div>International Bureau of the</div>
+                        <div>Universal Postal Union</div>
+                        <div>3000 BERNE 15</div>
+                        <div>Tel: +41 31 350 31 62 Fax + 41 31 351 02 66 Email: <span style="text-decoration:underline;">thivetif@upu.int</span></div>
+                    </div>
+                </div>
+
+                <div class="notes">
+                    <div><span class="num">1.</span><span class="txt">Complete one form for each official postage stamp.</span></div>
+                    <div><span class="num">2.</span><span class="txt">Sheet of <span class="short">&nbsp;x</span> Stamps, booklet, miniature sheet, self-adhesive stamp, booklet pane, etc.</span></div>
+                </div>
+                <div class="form-code">09.02.201</div>
+            </section>
+        }
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

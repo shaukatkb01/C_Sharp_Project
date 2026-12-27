@@ -24,55 +24,104 @@
         });
     }
 
-    // ---------- Sidebar ----------
-    var shell = document.getElementById('appShell');
-    var sidebarToggle = document.getElementById('sidebarToggle');
+    // ---------- Top navigation ----------
     var navSearch = document.getElementById('navSearch');
+    var navSearchBox = document.getElementById('topNavSearch');
+    var navSearchToggle = document.getElementById('topNavSearchToggle');
+    var navMobileToggle = document.getElementById('topNavMobileToggle');
+    var topNavigation = document.getElementById('topNavigation');
 
-    function setCollapsed(collapsed) {
-        if (!shell) return;
-        shell.classList.toggle('collapsed', collapsed);
-        try { localStorage.setItem('sb-sidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) { }
+    function closeNavigationDropdowns() {
+        document.querySelectorAll('.top-nav-dropdown.open').forEach(function (dropdown) {
+            dropdown.classList.remove('open');
+            var trigger = dropdown.querySelector('.top-nav-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        });
     }
 
-    if (shell && document.documentElement.classList.contains('sidebar-collapsed-pending')) {
-        shell.classList.add('collapsed');
+    document.querySelectorAll('.top-nav-dropdown').forEach(function (dropdown) {
+        var trigger = dropdown.querySelector('.top-nav-trigger');
+        if (!trigger) return;
+
+        trigger.addEventListener('click', function (event) {
+            event.stopPropagation();
+            var shouldOpen = !dropdown.classList.contains('open');
+            closeNavigationDropdowns();
+            dropdown.classList.toggle('open', shouldOpen);
+            trigger.setAttribute('aria-expanded', String(shouldOpen));
+        });
+    });
+
+    document.addEventListener('click', function () {
+        closeNavigationDropdowns();
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            var openDropdown = document.querySelector('.top-nav-dropdown.open');
+            closeNavigationDropdowns();
+            if (openDropdown) {
+                var trigger = openDropdown.querySelector('.top-nav-trigger');
+                if (trigger) trigger.focus();
+            }
+            if (navSearchBox) navSearchBox.classList.remove('open');
+            if (navSearchToggle) navSearchToggle.setAttribute('aria-expanded', 'false');
+            if (topNavigation) topNavigation.classList.remove('open');
+            if (navMobileToggle) navMobileToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    if (navMobileToggle && topNavigation) {
+        navMobileToggle.addEventListener('click', function () {
+            var isOpen = topNavigation.classList.toggle('open');
+            navMobileToggle.setAttribute('aria-expanded', String(isOpen));
+        });
     }
 
-    if (sidebarToggle) {
-        sidebarToggle.addEventListener('click', function () {
-            if (window.innerWidth <= 900) {
-                shell.classList.toggle('mobile-open');
-            } else {
-                setCollapsed(!shell.classList.contains('collapsed'));
+    if (navSearchToggle && navSearchBox) {
+        navSearchToggle.addEventListener('click', function () {
+            var isOpen = navSearchBox.classList.toggle('open');
+            navSearchToggle.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen && navSearch) {
+                navSearch.focus();
+                navSearch.select();
             }
         });
     }
 
-    // ---------- Sidebar search (Ctrl+K) ----------
     if (navSearch) {
-        navSearch.addEventListener('input', function () {
+        function filterTopNavigation() {
             var query = navSearch.value.trim().toLowerCase();
-
-            document.querySelectorAll('[data-nav-section]').forEach(function (section) {
-                var visible = 0;
-
-                section.querySelectorAll('.nav-item').forEach(function (item) {
-                    var text = item.getAttribute('data-nav-text') || '';
-                    var show = query === '' || text.indexOf(query) >= 0;
-                    item.style.display = show ? '' : 'none';
-                    if (show) visible++;
-                });
-
-                section.style.display = visible > 0 ? '' : 'none';
+            document.querySelectorAll('.top-nav-menu-item').forEach(function (item) {
+                var text = item.textContent.trim().toLowerCase();
+                item.style.display = query === '' || text.indexOf(query) >= 0 ? '' : 'none';
             });
-        });
 
+            document.querySelectorAll('[data-nav-group]').forEach(function (group) {
+                var anyVisible = Array.prototype.some.call(group.querySelectorAll('.top-nav-menu-item'), function (item) {
+                    return item.style.display !== 'none';
+                });
+                group.style.display = anyVisible ? '' : 'none';
+            });
+
+            if (query) {
+                document.querySelectorAll('.top-nav-dropdown').forEach(function (dropdown) {
+                    var visibleItem = Array.prototype.some.call(dropdown.querySelectorAll('.top-nav-menu-item'), function (item) {
+                        return item.style.display !== 'none';
+                    });
+                    dropdown.classList.toggle('open', visibleItem);
+                });
+            }
+        }
+
+        navSearch.addEventListener('input', filterTopNavigation);
         navSearch.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
                 navSearch.value = '';
-                navSearch.dispatchEvent(new Event('input'));
+                filterTopNavigation();
                 navSearch.blur();
+                if (navSearchBox) navSearchBox.classList.remove('open');
+                if (navSearchToggle) navSearchToggle.setAttribute('aria-expanded', 'false');
             }
         });
     }
@@ -83,18 +132,12 @@
 
         var key = (event.key || '').toLowerCase();
 
-        if (key === 'k' && navSearch) {
+        if (key === 'k' && navSearch && navSearchBox) {
             event.preventDefault();
-            if (shell && shell.classList.contains('collapsed')) {
-                setCollapsed(false);
-            }
+            navSearchBox.classList.add('open');
+            if (navSearchToggle) navSearchToggle.setAttribute('aria-expanded', 'true');
             navSearch.focus();
             navSearch.select();
-        }
-
-        if (key === 'b' && shell) {
-            event.preventDefault();
-            setCollapsed(!shell.classList.contains('collapsed'));
         }
     });
 

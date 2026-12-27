@@ -1,0 +1,84 @@
+@model SupplyBranchWeb.Models.PSInvoiceRegisterReportViewModel
+@using System.Globalization
+@{
+    Layout = null;
+    var inv = CultureInfo.InvariantCulture;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice Register Report</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px; font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; font-size: 12px; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 12px; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .report-title { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #333; padding: 4px 6px; text-align: left; vertical-align: top; word-break: break-word; }
+        th { background: #e5e7eb; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+        td.num, th.num { text-align: center; width: 40px; }
+        .amt { text-align: right; white-space: nowrap; }
+        .nowrap { white-space: nowrap; }
+        .foot { margin-top: 10px; font-size: 10.5px; color: #444; display: flex; justify-content: space-between; }
+        tr { page-break-inside: avoid; }
+        @@media print {
+            @@page { size: A4 landscape; margin: 10mm 8mm; }
+            body { padding: 0; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <h1 class="report-title">Inoive register report from @Model.FromDate.ToString("dd-MMMM-yyyy", inv) to @Model.ToDate.ToString("dd-MMMM-yyyy", inv)</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="num">Sr#</th>
+                <th style="width:110px;">Invoice No</th>
+                <th style="width:110px;">File No</th>
+                <th>Bureau Name</th>
+                <th style="width:90px;">Issue Date</th>
+                <th style="width:90px;">Amount</th>
+                <th style="width:80px;">Status</th>
+                <th style="width:18%;">Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int sr = 0; }
+            @foreach (var row in Model.Rows)
+            {
+                sr++;
+                <tr>
+                    <td class="num">@sr</td>
+                    <td>@row.InvoiceNo</td>
+                    <td>@row.FileNo</td>
+                    <td>@row.Address</td>
+                    <td class="nowrap">@(row.IssueDate?.ToString("dd-MM-yyyy", inv) ?? string.Empty)</td>
+                    <td class="amt">@row.Totalamount.ToString("N0", inv)</td>
+                    <td>@row.AcknowledgeType</td>
+                    <td>@row.Remarks</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="foot">
+        <span>Pakistan Post - Postal Stamp Branch</span>
+        <span>Total records: @Model.Rows.Count</span>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

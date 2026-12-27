@@ -8,6 +8,10 @@ namespace SupplyBranchWeb.Services
         public string? Code { get; init; }
         public string Icon { get; init; } = "dot";
         public bool AdminOnly { get; init; }
+        /// <summary>Optional sub-group heading when a dropdown lists many items (e.g. PS Branch).</summary>
+        public string? Group { get; init; }
+        /// <summary>Optional route values appended as query string (e.g. tab=...).</summary>
+        public string? Tab { get; init; }
     }
 
     public sealed class NavSection
@@ -68,6 +72,53 @@ namespace SupplyBranchWeb.Services
             },
             new NavSection
             {
+                // Postal Stamp Branch (legacy WinForms FileIndex) - sub-options mirror the
+                // desktop sidebar groups: File, Comm Details, Issue Printing Work,
+                // Philatelic Supply, Invoice Work, Address Book, Items, Administration.
+                Title = "PS Branch",
+                Items =
+                {
+                    new NavItem { Text = "PS Branch Home", Controller = "PostalStamp", Action = "Index", Code = "POSTALSTAMP", Icon = "dashboard", Group = "Overview" },
+
+                    new NavItem { Text = "Add New File", Controller = "PSFile", Action = "Add", Code = "POSTALSTAMP", Icon = "file", Group = "File Index" },
+                    new NavItem { Text = "Edit / Update File", Controller = "PSFile", Action = "Correction", Code = "POSTALSTAMP", Icon = "correction", Group = "File Index" },
+                    new NavItem { Text = "Search File", Controller = "PSFile", Action = "Search", Code = "POSTALSTAMP", Icon = "search", Group = "File Index" },
+
+                    new NavItem { Text = "Add New Comm Details", Controller = "PSComm", Action = "Add", Code = "POSTALSTAMP", Icon = "stamp", Group = "Comm Details" },
+                    new NavItem { Text = "Edit / Update Comm", Controller = "PSComm", Action = "Correction", Code = "POSTALSTAMP", Icon = "correction", Group = "Comm Details" },
+                    new NavItem { Text = "Search Comm Records", Controller = "PSComm", Action = "Search", Code = "POSTALSTAMP", Icon = "search", Group = "Comm Details" },
+
+                    new NavItem { Text = "Add Supply Distribution", Controller = "PSIssue", Action = "Distribution", Code = "POSTALSTAMP", Icon = "truck", Group = "Issue Printing Work" },
+                    new NavItem { Text = "Issue Printing Work", Controller = "PSIssue", Action = "Printing", Code = "POSTALSTAMP", Icon = "print", Group = "Issue Printing Work" },
+                    new NavItem { Text = "Issue Mail List", Controller = "PSIssue", Action = "MailList", Code = "POSTALSTAMP", Icon = "mail", Group = "Issue Printing Work" },
+                    new NavItem { Text = "Single Mail List", Controller = "PSIssue", Action = "SingleMail", Code = "POSTALSTAMP", Icon = "mail", Group = "Issue Printing Work" },
+                    new NavItem { Text = "WNS02 Form", Controller = "PSIssue", Action = "Wns02", Code = "POSTALSTAMP", Icon = "report", Group = "Issue Printing Work" },
+
+                    new NavItem { Text = "Stamp Phil Supply", Controller = "PSPhilatelic", Action = "Supply", Code = "POSTALSTAMP", Icon = "stationery", Group = "Philatelic Supply" },
+                    new NavItem { Text = "Change Phil Supply", Controller = "PSPhilatelic", Action = "SupplyDetail", Code = "POSTALSTAMP", Icon = "correction", Group = "Philatelic Supply" },
+                    new NavItem { Text = "Add Stationery Items", Controller = "PSPhilatelic", Action = "StationeryItems", Code = "POSTALSTAMP", Icon = "box", Group = "Philatelic Supply" },
+                    new NavItem { Text = "Stationery Issue", Controller = "PSPhilatelic", Action = "StationeryIssue", Code = "POSTALSTAMP", Icon = "print", Group = "Philatelic Supply" },
+
+                    new NavItem { Text = "Generate Invoice", Controller = "PSInvoice", Action = "Entry", Code = "POSTALSTAMP", Icon = "receipt", Group = "Invoice Work" },
+                    new NavItem { Text = "Invoice Correction", Controller = "PSInvoice", Action = "Correction", Code = "POSTALSTAMP", Icon = "correction", Group = "Invoice Work" },
+                    new NavItem { Text = "Acknowledge Invoice", Controller = "PSInvoice", Action = "Acknowledge", Code = "POSTALSTAMP", Icon = "receipt", Group = "Invoice Work" },
+                    new NavItem { Text = "Print Invoice", Controller = "PSInvoice", Action = "Print", Code = "POSTALSTAMP", Icon = "print", Group = "Invoice Work" },
+                    new NavItem { Text = "Pending Invoice", Controller = "PSInvoice", Action = "Pending", Code = "POSTALSTAMP", Icon = "draft", Group = "Invoice Work" },
+
+                    new NavItem { Text = "Add / Edit Address", Controller = "PSAddress", Action = "Index", Code = "POSTALSTAMP", Icon = "address", Group = "Address Book" },
+                    new NavItem { Text = "Dispatch Type", Controller = "PSAddress", Action = "DispatchType", Code = "POSTALSTAMP", Icon = "truck", Group = "Address Book" },
+                    new NavItem { Text = "Signature Authority", Controller = "PSAddress", Action = "Signature", Code = "POSTALSTAMP", Icon = "sign", Group = "Address Book" },
+
+                    new NavItem { Text = "Add New Items", Controller = "PSItems", Action = "Index", Code = "POSTALSTAMP", Icon = "box", Group = "Items" },
+
+                    new NavItem { Text = "Allow User (Roles)", Controller = "PSAdmin", Action = "UserRoles", Code = "POSTALSTAMP", Icon = "users", Group = "Administration", AdminOnly = true },
+                    new NavItem { Text = "Register User", Controller = "PSAdmin", Action = "Register", Code = "POSTALSTAMP", Icon = "users", Group = "Administration", AdminOnly = true },
+
+                    new NavItem { Text = "Postal Stamp Reports", Controller = "PSReports", Action = "Index", Code = "POSTALSTAMP", Icon = "report", Group = "Reports" }
+                }
+            },
+            new NavSection
+            {
                 Title = "Reports",
                 Items =
                 {
@@ -121,6 +172,14 @@ namespace SupplyBranchWeb.Services
             ["status"] = "M3 12h4l3-8 4 16 3-8h4",
             ["help"] = "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
             ["info"] = "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01",
+            ["file"] = "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7",
+            ["stamp"] = "M5 21h14M6 18h12v-3a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2zM9 13V7a3 3 0 0 1 6 0v6M9 4h6",
+            ["truck"] = "M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+            ["mail"] = "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6",
+            ["box"] = "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7l8.7 5 8.7-5M12 22V12",
+            ["receipt"] = "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM8 7h8M8 11h8M8 15h5",
+            ["address"] = "M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+            ["sign"] = "M3 17c3 0 5-12 8-12s2 12 5 12c2 0 3-2 5-2M3 21h18",
             ["dot"] = "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"
         };
     }

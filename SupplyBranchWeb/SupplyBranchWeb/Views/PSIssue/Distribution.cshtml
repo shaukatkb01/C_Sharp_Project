@@ -1,0 +1,301 @@
+@model SupplyBranchWeb.Models.PSIssueDistributionViewModel
+@{
+    ViewData["Title"] = "Add Supply Distribution";
+    ViewData["Subtitle"] = "PS Branch - Issue Printing Work";
+    bool isAdmin = Model.IsAdmin;
+    int idx = 0;
+}
+
+<style>
+    .ps-dist table.data th, .ps-dist table.data td { padding: 6px 7px; vertical-align: middle; }
+    .ps-dist .ps-qty { width: 78px; min-width: 70px; padding: 5px 6px; text-align: right; }
+    .ps-dist .ps-total { width: 92px; min-width: 84px; padding: 5px 6px; text-align: right; }
+    .ps-dist .ps-dispatch { min-width: 128px; padding: 5px 6px; }
+    .ps-dist .ps-bureau { min-width: 190px; }
+    .ps-dist .ps-caption { font-size: 11px; color: var(--muted); }
+</style>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Distribution List</h2>
+            <p>Add supply distribution for a commemorative stamp file (rows 1-26)</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="Printing">Issue Printing Work</a>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSIssue" asp-action="Distribution" id="distributionForm" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        @if (!isAdmin)
+        {
+            <div class="alert alert-warning" style="margin-bottom:14px;">
+                <span>Only Admin users can select a file and save a supply distribution.</span>
+            </div>
+        }
+
+        <div class="grid-2" style="align-items:start;margin-bottom:16px;">
+            <div class="field">
+                <label for="fileId">Select File No First <span class="req">*</span></label>
+                <select name="FileId" id="fileId" disabled="@(isAdmin ? null : "disabled")">
+                    <option value="">-- Select File --</option>
+                    @foreach (var opt in Model.Files)
+                    {
+                        <option value="@opt.Value" selected="@(Model.FileId.HasValue && Model.FileId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="card" style="margin:0;background:var(--card-soft);">
+                <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Philatelic Price</h3>
+                <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">
+                    <div class="field">
+                        <label for="textFDCPrice">FDC Price</label>
+                        <input type="text" id="textFDCPrice" readonly tabindex="-1" value="@Model.FdcPrice.ToString("0.00")" />
+                    </div>
+                    <div class="field">
+                        <label for="textLeafletPrice">Leaflet Price</label>
+                        <input type="text" id="textLeafletPrice" readonly tabindex="-1" value="@Model.LeafletPrice.ToString("0.00")" />
+                    </div>
+                    <div class="field">
+                        <label for="textPostmarkPrice">Postmark Price</label>
+                        <input type="text" id="textPostmarkPrice" readonly tabindex="-1" value="@Model.PostmarkPrice.ToString("0.00")" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin:0;background:var(--card-soft);">
+                <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Balance</h3>
+                <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));">
+                    <div class="field">
+                        <label for="balStamp">Stamp</label>
+                        <input type="text" id="balStamp" readonly tabindex="-1" value="@Model.OpeningStamp" />
+                    </div>
+                    <div class="field">
+                        <label for="balFdc">FDC</label>
+                        <input type="text" id="balFdc" readonly tabindex="-1" value="@Model.OpeningFdc" />
+                    </div>
+                    <div class="field">
+                        <label for="balLeaflet">Leaflet</label>
+                        <input type="text" id="balLeaflet" readonly tabindex="-1" value="@Model.OpeningLeaflet" />
+                    </div>
+                    <div class="field">
+                        <label for="balPostmark">Postmark</label>
+                        <input type="text" id="balPostmark" readonly tabindex="-1" value="@Model.OpeningPostmark" />
+                    </div>
+                    <div class="field">
+                        <label for="balFdcc">FDC (Can)</label>
+                        <input type="text" id="balFdcc" readonly tabindex="-1" value="0" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrap ps-dist">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Sr#</th>
+                        <th class="ps-bureau">Philitelic Buearu and Office Name</th>
+                        <th>Stamp</th>
+                        <th>FDC</th>
+                        <th>Leaflet</th>
+                        <th>Postmark</th>
+                        <th>FDC(Cancelled)</th>
+                        <th>Total Amount</th>
+                        <th>Dispatch Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.RowNo</td>
+                            <td class="ps-bureau">
+                                <div>@row.BureauName</div>
+                                <div class="ps-caption">@row.Caption</div>
+                                <input type="hidden" name="Rows[@idx].RowNo" value="@row.RowNo" />
+                            </td>
+                            <td>
+                                <input type="number" class="ps-qty" name="Rows[@idx].StampsQty" data-row="@row.RowNo" data-kind="stamps"
+                                       min="0" max="32767" step="1" value="@row.StampsQty"
+                                       disabled="@(isAdmin && row.StampsEnabled ? null : "disabled")" />
+                            </td>
+                            <td>
+                                <input type="number" class="ps-qty" name="Rows[@idx].FdcQty" data-row="@row.RowNo" data-kind="fdc"
+                                       min="0" max="32767" step="1" value="@row.FdcQty"
+                                       disabled="@(isAdmin && row.FdcEnabled ? null : "disabled")" />
+                            </td>
+                            <td>
+                                <input type="number" class="ps-qty" name="Rows[@idx].LeafletQty" data-row="@row.RowNo" data-kind="leaflet"
+                                       min="0" max="32767" step="1" value="@row.LeafletQty"
+                                       disabled="@(isAdmin && row.LeafletEnabled ? null : "disabled")" />
+                            </td>
+                            <td>
+                                <input type="number" class="ps-qty" name="Rows[@idx].PostmarkQty" data-row="@row.RowNo" data-kind="postmark"
+                                       min="0" max="32767" step="1" value="@row.PostmarkQty"
+                                       disabled="@(isAdmin && row.PostmarkEnabled ? null : "disabled")" />
+                            </td>
+                            <td>
+                                <input type="number" class="ps-qty" name="Rows[@idx].FdccQty" data-row="@row.RowNo" data-kind="fdcc"
+                                       min="0" max="32767" step="1" value="@row.FdccQty"
+                                       disabled="@(isAdmin && row.FdccEnabled ? null : "disabled")" />
+                            </td>
+                            <td>
+                                @if (row.TotalEnabled)
+                                {
+                                    <input type="text" class="ps-total" id="total_@row.RowNo" data-total-row="@row.RowNo" readonly tabindex="-1" value="" />
+                                }
+                                else
+                                {
+                                    <span class="muted">&nbsp;</span>
+                                }
+                            </td>
+                            <td>
+                                @if (row.DispatchControlPresent)
+                                {
+                                    <select class="ps-dispatch" name="Rows[@idx].DispatchTypeId" data-row="@row.RowNo" data-kind="dispatch"
+                                            disabled="@(isAdmin && row.DispatchEnabled ? null : "disabled")">
+                                        <option value="">-- Select --</option>
+                                        @foreach (var d in Model.DispatchTypes)
+                                        {
+                                            <option value="@d.Value" selected="@(row.DispatchTypeId.HasValue && row.DispatchTypeId.Value.ToString() == d.Value ? "selected" : null)">@d.Text</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    <span class="muted">&nbsp;</span>
+                                }
+                            </td>
+                        </tr>
+                        idx++;
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="saveBtn" disabled="disabled">Save</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    (function () {
+        'use strict';
+        var isAdmin = @(isAdmin ? "true" : "false");
+        var fileSelect = document.getElementById('fileId');
+        var saveBtn = document.getElementById('saveBtn');
+        var form = document.getElementById('distributionForm');
+        var fileDetailsUrl = '@Url.Action("DistributionFile", "PSIssue")';
+        var prices = { fdc: 0, leaflet: 0, postmark: 0 };
+        var opening = { sfc: 0, f: 0, l: 0, pm: 0 };
+
+        function fmt2(n) {
+            return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function qty(rowNo, kind) {
+            var el = document.querySelector('[data-row="' + rowNo + '"][data-kind="' + kind + '"]');
+            return el ? (parseInt(el.value, 10) || 0) : 0;
+        }
+
+        function setQty(rowNo, kind, value) {
+            var el = document.querySelector('[data-row="' + rowNo + '"][data-kind="' + kind + '"]');
+            if (el) el.value = value;
+        }
+
+        function setText(id, value) {
+            var el = document.getElementById(id);
+            if (el) el.value = value;
+        }
+
+        function calcRow(rowNo) {
+            var total = document.getElementById('total_' + rowNo);
+            if (!total) return;
+            var amount = qty(rowNo, 'fdc') * prices.fdc
+                + qty(rowNo, 'leaflet') * prices.leaflet
+                + qty(rowNo, 'postmark') * prices.postmark;
+            total.value = fmt2(amount);
+        }
+
+        function updateBalances() {
+            var tS = 0, tF = 0, tL = 0, tPM = 0, tFC = 0;
+            for (var i = 1; i <= 26; i++) {
+                if (i === 21 || i === 22 || i === 23) continue;
+                var s = qty(i, 'stamps');
+                var f = qty(i, 'fdc');
+                var l = qty(i, 'leaflet');
+                var pm = qty(i, 'postmark');
+                var fc = qty(i, 'fdcc');
+                if (i === 24) { tS -= s; tF -= f; tL -= l; tPM -= pm; tFC -= fc; }
+                else { tS += s; tF += f; tL += l; tPM += pm; tFC += fc; }
+            }
+            setText('balStamp', opening.sfc - tS);
+            setText('balFdc', opening.f - tF);
+            setText('balLeaflet', opening.l - tL);
+            setText('balPostmark', opening.pm - tPM);
+            // Legacy quirk: base of FDC (Can) balance is num_20_FDC, not a StockPhilQuantity column.
+            setText('balFdcc', qty(20, 'fdc') - tFC);
+        }
+
+        function recalcAllRows() {
+            for (var i = 1; i <= 26; i++) calcRow(i);
+        }
+
+        form.addEventListener('input', function (e) {
+            var target = e.target;
+            if (!target || !target.getAttribute) return;
+            if (target.getAttribute('data-kind') && target.getAttribute('data-kind') !== 'dispatch') {
+                var rowNo = parseInt(target.getAttribute('data-row'), 10);
+                if (rowNo) calcRow(rowNo);
+                updateBalances();
+            }
+        });
+
+        fileSelect.addEventListener('change', function () {
+            var id = fileSelect.value;
+            if (!id) {
+                saveBtn.disabled = true;
+                return;
+            }
+            fetch(fileDetailsUrl + '?fileId=' + encodeURIComponent(id), { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    prices.fdc = d.priceFound ? Number(d.fdcPrice) || 0 : 0;
+                    prices.leaflet = d.priceFound ? Number(d.leafletPrice) || 0 : 0;
+                    prices.postmark = d.priceFound ? Number(d.postmarkPrice) || 0 : 0;
+                    opening.sfc = d.quantityFound ? Number(d.stampFcQty) || 0 : 0;
+                    opening.f = d.quantityFound ? Number(d.fdcQty) || 0 : 0;
+                    opening.l = d.quantityFound ? Number(d.leafletQty) || 0 : 0;
+                    opening.pm = d.quantityFound ? Number(d.postmarkQty) || 0 : 0;
+
+                    setText('textFDCPrice', prices.fdc.toFixed(2));
+                    setText('textLeafletPrice', prices.leaflet.toFixed(2));
+                    setText('textPostmarkPrice', prices.postmark.toFixed(2));
+
+                    // Opening quantities are copied into the Supply Receive rows 21-23 (legacy quirk).
+                    setQty(21, 'stamps', opening.sfc);
+                    setQty(22, 'fdc', opening.f);
+                    setQty(22, 'leaflet', opening.l);
+                    setQty(23, 'postmark', opening.pm);
+
+                    recalcAllRows();
+                    updateBalances();
+                    if (isAdmin) saveBtn.disabled = false;
+                })
+                .catch(function () {
+                    if (isAdmin) saveBtn.disabled = false;
+                });
+        });
+
+        if (isAdmin) {
+            fileSelect.addEventListener('change', function () {
+                saveBtn.disabled = !fileSelect.value;
+            });
+        }
+    })();
+</script>

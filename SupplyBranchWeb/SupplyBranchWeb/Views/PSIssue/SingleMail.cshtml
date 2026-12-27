@@ -1,0 +1,158 @@
+@model SupplyBranchWeb.Models.PSSingleMailViewModel
+@{
+    ViewData["Title"] = "Single Mail List";
+    ViewData["Subtitle"] = "PS Branch - Issue Printing Work";
+}
+
+<style>
+    .ps-single .ps-row { display: grid; grid-template-columns: 42px minmax(280px, 1fr) 90px 90px 190px 86px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .ps-single .ps-row:last-child { border-bottom: none; }
+    .ps-single .ps-row-head { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .ps-single .ps-row-no { color: var(--muted); font-weight: 700; text-align: right; padding-right: 4px; }
+    .ps-single .ps-kg { width: 100%; padding: 6px 7px; text-align: right; }
+    .ps-single .ps-row select { width: 100%; min-width: 0; }
+    @@media (max-width: 900px) {
+        .ps-single .ps-row { grid-template-columns: 34px 1fr 76px 76px; }
+        .ps-single .ps-row > :nth-child(5), .ps-single .ps-row > :nth-child(6) { grid-column: 2 / span 3; }
+        .ps-single .ps-row-head { display: none; }
+    }
+</style>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Single Mail List</h2>
+            <p>Add rows with bureau, K.G / Gram and dispatch type; Print replaces the Single Mail List and opens the report</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="MailList">Issue Mail List</a>
+            <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="Printing">Issue Printing Work</a>
+        </div>
+    </div>
+
+    <form method="post" action="@Url.Action("SingleMail", "PSIssue")" id="singleMailForm" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        <div class="toolbar" style="margin-bottom:14px;">
+            <div class="field">
+                <label for="fileId">File No</label>
+                <select name="FileId" id="fileId">
+                    <option value="">-- Select File No --</option>
+                    @foreach (var opt in Model.Files)
+                    {
+                        <option value="@opt.Value" selected="@(Model.FileId.HasValue && Model.FileId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="filterDispatchTypeId">DispatchType</label>
+                <select name="FilterDispatchTypeId" id="filterDispatchTypeId">
+                    <option value="">-- Select Dispatch Type --</option>
+                    @foreach (var opt in Model.DispatchTypes)
+                    {
+                        <option value="@opt.Value" selected="@(Model.FilterDispatchTypeId.HasValue && Model.FilterDispatchTypeId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field" style="flex:0 0 auto;min-width:0;flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="button" class="btn btn-secondary" id="btnAddRow">Add</button>
+                <button type="submit" class="btn btn-primary" id="btnPrint">Print</button>
+            </div>
+        </div>
+
+        <div class="ps-single">
+            <div class="ps-row ps-row-head">
+                <div style="text-align:right;">Sr#</div>
+                <div>Philitelic Buearu / Office (Address)</div>
+                <div>KG</div>
+                <div>Gram</div>
+                <div>DispatchType</div>
+                <div></div>
+            </div>
+            <div id="rowsContainer">
+                <div class="empty-state" id="rowsEmpty">
+                    <strong>No rows added</strong>
+                    Click Add to append a row.
+                </div>
+            </div>
+        </div>
+
+        <p class="help" style="margin-top:10px;">Rows whose bureau is left unselected are skipped. K and G must be between 0 and 100, and every selected row needs a Dispatch Type.</p>
+    </form>
+</div>
+
+<template id="rowTemplate">
+    <div class="ps-row">
+        <div class="ps-row-no">1.</div>
+        <div>
+            <select name="Rows[__idx__].BureauId" class="row-bureau">
+                <option value="">-- Select Bureau --</option>
+                @foreach (var b in Model.Bureaus)
+                {
+                    <option value="@b.Value">@b.Text</option>
+                }
+            </select>
+        </div>
+        <div>
+            <input type="number" class="ps-kg" name="Rows[__idx__].K" min="0" max="100" step="1" value="0" />
+        </div>
+        <div>
+            <input type="number" class="ps-kg" name="Rows[__idx__].G" min="0" max="100" step="1" value="0" />
+        </div>
+        <div>
+            <select name="Rows[__idx__].DispatchTypeId" class="row-dispatch">
+                <option value="">-- Select --</option>
+                @foreach (var d in Model.DispatchTypes)
+                {
+                    <option value="@d.Value">@d.Text</option>
+                }
+            </select>
+        </div>
+        <div>
+            <button type="button" class="btn btn-sm btn-danger remove-row" title="Remove row">Remove</button>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+            var container = document.getElementById('rowsContainer');
+            var empty = document.getElementById('rowsEmpty');
+            var template = document.getElementById('rowTemplate');
+            var btnAdd = document.getElementById('btnAddRow');
+
+            function reindex() {
+                var rows = container.querySelectorAll('.ps-row');
+                rows.forEach(function (row, i) {
+                    row.querySelector('.ps-row-no').textContent = (i + 1) + '.';
+                    row.querySelectorAll('select, input').forEach(function (el) {
+                        if (!el.name) return;
+                        el.name = el.name.replace(/Rows\[\d+\]/, 'Rows[' + i + ']');
+                    });
+                });
+                if (empty) empty.style.display = rows.length === 0 ? '' : 'none';
+            }
+
+            btnAdd.addEventListener('click', function () {
+                var index = container.querySelectorAll('.ps-row').length;
+                var html = template.innerHTML.replace(/__idx__/g, String(index));
+                var wrapper = document.createElement('div');
+                wrapper.innerHTML = html.trim();
+                var row = wrapper.firstElementChild;
+                container.appendChild(row);
+                reindex();
+            });
+
+            container.addEventListener('click', function (e) {
+                var target = e.target;
+                if (target && target.classList && target.classList.contains('remove-row')) {
+                    var row = target.closest('.ps-row');
+                    if (row) row.remove();
+                    reindex();
+                }
+            });
+        })();
+    </script>
+}

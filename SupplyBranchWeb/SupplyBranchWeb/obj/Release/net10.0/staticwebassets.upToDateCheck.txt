@@ -1,6 +1,7 @@
-wwwroot\css\site.css
-wwwroot\favicon.ico
+wwwroot\css\if3a4uwe.4zt~
 wwwroot\js\site.js
+wwwroot\favicon.ico
+wwwroot\css\site.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
@@ -61,8 +62,6 @@ wwwroot\lib\jquery\dist\jquery.slim.js
 wwwroot\lib\jquery\dist\jquery.slim.min.js
 wwwroot\lib\jquery\dist\jquery.slim.min.map
 wwwroot\lib\jquery\LICENSE.txt
-D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\js\site.js
-D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\jquery\LICENSE.txt
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\jquery\dist\jquery.slim.min.map
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\jquery\dist\jquery.slim.min.js
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\jquery\dist\jquery.slim.js
@@ -121,5 +120,7 @@ D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\bootstrap\dist\cs
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\js\site.js
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\favicon.ico
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\css\site.css
+D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\wwwroot\lib\jquery\LICENSE.txt

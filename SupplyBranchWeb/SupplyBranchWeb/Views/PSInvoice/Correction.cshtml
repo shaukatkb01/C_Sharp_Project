@@ -1,0 +1,182 @@
+@model SupplyBranchWeb.Models.PSInvoiceCorrectionViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Invoice Correction";
+    ViewData["Subtitle"] = "PS Branch - Invoice Work";
+    bool hasInvoice = Model.HasInvoice;
+    string money(decimal v) => v.ToString("N2", CultureInfo.InvariantCulture);
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Correction in Invoice</h2>
+            <p>@(hasInvoice ? "Update the selected invoice; File No and Invoice No cannot be changed." : "Select an invoice to load its current details")</p>
+        </div>
+        <form method="get" asp-controller="PSInvoice" asp-action="Correction" class="mb-0" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+            <div class="field" style="min-width:240px;">
+                <label for="invoicePicker">Select Invoice No</label>
+                <select id="invoicePicker" name="invoiceId">
+                    <option value="">-- Select Invoice No --</option>
+                    @foreach (var opt in Model.Invoices)
+                    {
+                        <option value="@opt.Value" selected="@(Model.InvoiceId.HasValue && Model.InvoiceId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">Load</button>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.LoadError))
+    {
+        <div class="alert alert-danger">
+            <span>@Model.LoadError</span>
+        </div>
+    }
+
+    @if (!hasInvoice)
+    {
+        <div class="empty-state">
+            <strong>No invoice selected</strong>
+            Choose an Invoice No above to load its details for correction.
+        </div>
+    }
+</div>
+
+@if (hasInvoice)
+{
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>@Model.InvoiceNoDisplay</h2>
+                <p>@Model.FileNoDisplay &mdash; @Model.FileSubject</p>
+            </div>
+            <span class="badge badge-issued">Invoice #@Model.InvoiceId</span>
+        </div>
+
+        <form method="post" asp-controller="PSInvoice" asp-action="SaveCorrection" autocomplete="off" id="correctionForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="InvoiceId" value="@Model.InvoiceId" />
+
+            <div class="grid-2">
+                <div>
+                    <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Price</h3>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="fileNoDisplay">FileNo</label>
+                            <input type="text" id="fileNoDisplay" readonly tabindex="-1" value="@Model.FileNoDisplay" />
+                        </div>
+                        <div class="field">
+                            <label for="bureauId">Address To</label>
+                            <select name="BureauId" id="bureauId">
+                                <option value="">-- Select Address --</option>
+                                @foreach (var opt in Model.Bureaus)
+                                {
+                                    <option value="@opt.Value" selected="@(Model.BureauId.HasValue && Model.BureauId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="date">Date</label>
+                            <input type="date" name="IssueDate" id="date" value="@Model.IssueDate.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="field">
+                            <label for="fdcPrice">FDC Price</label>
+                            <input type="text" id="fdcPrice" readonly tabindex="-1" value="@Model.FdcPrice.ToString("0.##", CultureInfo.InvariantCulture)" />
+                        </div>
+                        <div class="field">
+                            <label for="leafletPrice">Leaflet Price</label>
+                            <input type="text" id="leafletPrice" readonly tabindex="-1" value="@Model.LeafletPrice.ToString("0.##", CultureInfo.InvariantCulture)" />
+                        </div>
+                        <div class="field">
+                            <label for="pmPrice">Postmark Price</label>
+                            <input type="text" id="pmPrice" readonly tabindex="-1" value="@Model.PostmarkPrice.ToString("0.##", CultureInfo.InvariantCulture)" />
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;">Philatelic Quantity</h3>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="stampsQty">Stamp Qty</label>
+                            <input type="number" name="StampsQty" id="stampsQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.StampsQty" />
+                        </div>
+                        <div class="field">
+                            <label for="fdcQty">FDC Qty</label>
+                            <input type="number" name="FdcQty" id="fdcQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.FdcQty" />
+                        </div>
+                        <div class="field">
+                            <label for="leafletQty">Leaflet Qty</label>
+                            <input type="number" name="LeafletQty" id="leafletQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.LeafletQty" />
+                        </div>
+                        <div class="field">
+                            <label for="fdccQty">FDC Cancelled Qty</label>
+                            <input type="number" name="FdccQty" id="fdccQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.FdccQty" />
+                        </div>
+                        <div class="field">
+                            <label for="postmarkQty">Postmark Qty</label>
+                            <input type="number" name="PostmarkQty" id="postmarkQty" class="ps-qty" min="0" max="32767" step="1" value="@Model.PostmarkQty" />
+                        </div>
+                        <div class="field">
+                            <label for="totalAmount">Total Amount</label>
+                            <input type="text" id="totalAmount" readonly tabindex="-1" style="text-align:right;" value="@money(Model.TotalAmount)" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+                <label for="remarks">Remarks</label>
+                <textarea name="Remarks" id="remarks" rows="3" maxlength="500" placeholder="Remarks">@Model.Remarks</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var picker = document.getElementById('invoicePicker');
+            var actionUrl = '@Url.Action("Correction", "PSInvoice")';
+            if (picker) {
+                picker.addEventListener('change', function () {
+                    window.location.href = actionUrl + (picker.value ? '?invoiceId=' + encodeURIComponent(picker.value) : '');
+                });
+            }
+
+            var totalInput = document.getElementById('totalAmount');
+            if (!totalInput) return;
+
+            var prices = {
+                fdc: @Model.FdcPrice.ToString("0.00", CultureInfo.InvariantCulture),
+                leaflet: @Model.LeafletPrice.ToString("0.00", CultureInfo.InvariantCulture),
+                postmark: @Model.PostmarkPrice.ToString("0.00", CultureInfo.InvariantCulture)
+            };
+            var qtyIds = ['stampsQty', 'fdcQty', 'leafletQty', 'fdccQty', 'postmarkQty'];
+
+            function num(id) {
+                var el = document.getElementById(id);
+                if (!el || el.value === '') return 0;
+                var v = parseFloat(el.value);
+                return isNaN(v) ? 0 : v;
+            }
+
+            function recalcTotal() {
+                var total = (num('fdcQty') * prices.fdc) + (num('leafletQty') * prices.leaflet) + (num('postmarkQty') * prices.postmark);
+                totalInput.value = Number(total).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            qtyIds.forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.addEventListener('input', recalcTotal);
+                if (el) el.addEventListener('change', recalcTotal);
+            });
+        })();
+    </script>
+}

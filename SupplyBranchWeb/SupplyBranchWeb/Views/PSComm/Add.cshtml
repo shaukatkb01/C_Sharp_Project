@@ -1,0 +1,173 @@
+@model SupplyBranchWeb.Models.PSCommAddViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Add New Comm Details";
+    ViewData["Subtitle"] = "PS Branch - Comm Details";
+    Func<decimal, string> money = v => v.ToString("0.##", CultureInfo.InvariantCulture);
+    string souvenirDisabled = Model.IsSouvenirType ? null : "disabled";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Add Commemorative Stamps Issue Details</h2>
+            <p>Creates the CommStamp, Design, StockPrice, StockPhilQuantity and StampImage rows and marks the file as Issued</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSComm" asp-action="Search">Search Comm Records</a>
+            <a class="btn btn-secondary" asp-controller="PSComm" asp-action="Correction">Edit / Update Comm</a>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSComm" asp-action="Add" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <span>@Html.ValidationSummary(true, "", new { @class = "mb-0" })</span>
+            </div>
+        }
+
+        @if (Model.PendingFiles.Count == 0)
+        {
+            <div class="alert alert-warning">
+                <span>No pending files found. Create a file with File Type 1-4 in <a asp-controller="PSFile" asp-action="Add">File Index &gt; Add New File</a> first.</span>
+            </div>
+        }
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="FileId">File No <span class="req">*</span></label>
+                <select name="FileId" id="FileId" required>
+                    <option value="">-- Select pending file --</option>
+                    @foreach (PSCommFileOption file in Model.PendingFiles)
+                    {
+                        <option value="@file.Id" data-filetype="@file.FileType" selected="@(Model.FileId == file.Id ? "selected" : null)">@file.DisplayText</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="DateOfIssue">Date of Issue <span class="req">*</span></label>
+                <input type="date" name="DateOfIssue" id="DateOfIssue" value="@Model.DateOfIssue.ToString("yyyy-MM-dd")" required />
+            </div>
+
+            <div class="field">
+                <label for="IssueNo">Issue No (auto generated)</label>
+                <input type="text" id="IssueNo" value="@Model.IssueNo" readonly
+                       title="Select the issue date. The issue number will be generated automatically." />
+                <small class="muted">Generated as count + 1 for the issue-date year (e.g. 3-2026).</small>
+            </div>
+        </div>
+
+        <h3 style="margin:22px 0 10px;font-size:13px;font-weight:700;">Design &amp; Prices</h3>
+        <div class="form-grid">
+            <div class="field">
+                <label for="StampDesignNo">Stamp Design No <span class="req">*</span></label>
+                <input type="number" name="StampDesignNo" id="StampDesignNo" min="0" max="255" step="1" value="@Model.StampDesignNo" required />
+            </div>
+            <div class="field">
+                <label for="SouvenirDesignNo">Souvenir Design No</label>
+                <input type="number" name="SouvenirDesignNo" id="SouvenirDesignNo" class="ps-souvenir" min="0" max="255" step="1" value="@Model.SouvenirDesignNo" disabled="@souvenirDisabled" />
+            </div>
+            <div class="field">
+                <label for="StampPrice">Stamp Price <span class="req">*</span></label>
+                <input type="number" name="StampPrice" id="StampPrice" min="0" max="10000" step="0.01" value="@money(Model.StampPrice)" required />
+            </div>
+            <div class="field">
+                <label for="SouvenirPrice">Souvenir Price</label>
+                <input type="number" name="SouvenirPrice" id="SouvenirPrice" class="ps-souvenir" min="0" max="10000" step="0.01" value="@money(Model.SouvenirPrice)" disabled="@souvenirDisabled" />
+            </div>
+            <div class="field">
+                <label for="FDCPrice">FDC Price <span class="req">*</span></label>
+                <input type="number" name="FDCPrice" id="FDCPrice" min="0" max="10000" step="0.01" value="@money(Model.FDCPrice)" required />
+            </div>
+            <div class="field">
+                <label for="LeafletPrice">Leaflet Price <span class="req">*</span></label>
+                <input type="number" name="LeafletPrice" id="LeafletPrice" min="0" max="10000" step="0.01" value="@money(Model.LeafletPrice)" required />
+            </div>
+            <div class="field">
+                <label for="PostmarkPrice">Postmark Price</label>
+                <input type="number" name="PostmarkPrice" id="PostmarkPrice" min="0" max="10000" step="0.01" value="@money(Model.PostmarkPrice)"
+                       title="Change carefully because this value is the same in every issue." />
+            </div>
+        </div>
+
+        <h3 style="margin:22px 0 10px;font-size:13px;font-weight:700;">Quantities</h3>
+        <div class="form-grid">
+            <div class="field">
+                <label for="StampFCQty">Stamp Free of Cost Qty <span class="req">*</span></label>
+                <input type="number" name="StampFCQty" id="StampFCQty" min="0" max="1000000" step="1" value="@Model.StampFCQty" required />
+            </div>
+            <div class="field">
+                <label for="StampQty">Stamp Qty <span class="req">*</span></label>
+                <input type="number" name="StampQty" id="StampQty" min="0" max="1000000" step="1" value="@Model.StampQty" required />
+            </div>
+            <div class="field">
+                <label for="SouvenirQty">Souvenir Qty</label>
+                <input type="number" name="SouvenirQty" id="SouvenirQty" class="ps-souvenir" min="0" max="1000000" step="1" value="@Model.SouvenirQty" disabled="@souvenirDisabled" />
+            </div>
+            <div class="field">
+                <label for="FDCQty">FDC Qty <span class="req">*</span></label>
+                <input type="number" name="FDCQty" id="FDCQty" min="0" max="1000000" step="1" value="@Model.FDCQty" required />
+            </div>
+            <div class="field">
+                <label for="LeafletQty">Leaflet Qty <span class="req">*</span></label>
+                <input type="number" name="LeafletQty" id="LeafletQty" min="0" max="1000000" step="1" value="@Model.LeafletQty" required />
+            </div>
+            <div class="field">
+                <label for="PostmarkQty">Postmark Qty</label>
+                <input type="number" name="PostmarkQty" id="PostmarkQty" min="0" max="1000000" step="1" value="@Model.PostmarkQty" />
+            </div>
+        </div>
+
+        <div class="field" style="margin-top:14px;">
+            <label for="Remarks">Remarks</label>
+            <textarea name="Remarks" id="Remarks" rows="3" maxlength="1000" placeholder="Insert Remark if any">@Model.Remarks</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-secondary" asp-controller="PSComm" asp-action="Add">Reset</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var fileSelect = document.getElementById('FileId');
+            var dateInput = document.getElementById('DateOfIssue');
+            var issueNoInput = document.getElementById('IssueNo');
+
+            function toggleSouvenir() {
+                var type = 0;
+                if (fileSelect && fileSelect.selectedIndex >= 0) {
+                    type = parseInt(fileSelect.options[fileSelect.selectedIndex].getAttribute('data-filetype') || '0', 10);
+                }
+                var enabled = (type === 2 || type === 4);
+                document.querySelectorAll('.ps-souvenir').forEach(function (el) {
+                    el.disabled = !enabled;
+                    if (!enabled && el.tagName !== 'SELECT' && el.type !== 'file') {
+                        // keep values for FileType 2/4 switching; disable prevents posting for non-souvenir types
+                    }
+                });
+            }
+
+            function refreshIssueNo() {
+                if (!dateInput || !dateInput.value || !issueNoInput) return;
+                var year = parseInt(dateInput.value.substring(0, 4), 10);
+                if (!year) return;
+                fetch('@Url.Action("NextIssueNo", "PSComm")?year=' + encodeURIComponent(year))
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (data) { if (data && data.issueNo) issueNoInput.value = data.issueNo; })
+                    .catch(function () { });
+            }
+
+            if (fileSelect) fileSelect.addEventListener('change', toggleSouvenir);
+            if (dateInput) dateInput.addEventListener('change', refreshIssueNo);
+            toggleSouvenir();
+        })();
+    </script>
+}

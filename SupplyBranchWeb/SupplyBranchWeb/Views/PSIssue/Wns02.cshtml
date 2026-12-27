@@ -1,0 +1,70 @@
+@model SupplyBranchWeb.Models.PSWns02ViewModel
+@{
+    ViewData["Title"] = "WNS02 Form";
+    ViewData["Subtitle"] = "PS Branch - Issue Printing Work";
+    string[] titles = new[] { "Mr.", "Mrs.", "Ms." };
+}
+
+<style>
+    .ps-wns .ps-radio-row { display: flex; flex-wrap: wrap; gap: 18px; padding: 8px 0 2px; }
+    .ps-wns .ps-radio-row label { display: inline-flex; align-items: center; gap: 7px; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .ps-wns .ps-radio-row input[type="radio"] { width: 16px; height: 16px; }
+    .ps-wns .ps-open { max-width: 320px; justify-content: center; padding: 14px 18px; font-size: 15px; }
+</style>
+
+<div class="card ps-wns">
+    <div class="card-head">
+        <div>
+            <h2>WNS02 Form</h2>
+            <p>WADP Numbering System (WNS) official notification of stamp issues</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" asp-controller="PSIssue" asp-action="Printing">Issue Printing Work</a>
+        </div>
+    </div>
+
+    <form method="post" action="@Url.Action("Wns02", "PSIssue")" id="wnsForm" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        <div class="form-grid" style="align-items:start;">
+            <div class="field">
+                <label for="signatureId">Signature</label>
+                <select name="SignatureId" id="signatureId">
+                    <option value="">-- Select Signature --</option>
+                    @foreach (var opt in Model.Signatures)
+                    {
+                        <option value="@opt.Value" selected="@(Model.SignatureId.HasValue && Model.SignatureId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Title</label>
+                <div class="ps-radio-row">
+                    @foreach (var t in titles)
+                    {
+                        <label for="title_@(t.TrimEnd('.'))">
+                            <input type="radio" name="Title" id="title_@(t.TrimEnd('.'))" value="@t" checked="@(Model.Title == t ? "checked" : null)" />
+                            <span>@t</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="fromDate">From</label>
+                <input type="date" name="FromDate" id="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="field">
+                <label for="toDate">To</label>
+                <input type="date" name="ToDate" id="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" />
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary ps-open" id="btnOpen">Open Form</button>
+        </div>
+        <p class="help" style="margin-top:10px;">From date must be earlier than today. One WNS 02 form is printed for each Commemorative / Special stamp issue found in the inclusive date range.</p>
+    </form>
+</div>

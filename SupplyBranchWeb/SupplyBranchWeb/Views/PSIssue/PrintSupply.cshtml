@@ -1,0 +1,138 @@
+@model SupplyBranchWeb.Models.PSSupplyReportViewModel
+@using System.Globalization
+@{
+    Layout = null;
+    var inv = CultureInfo.InvariantCulture;
+    int sr = 0;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Distribution List - @Model.FileNo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 22px 0; font-family: "Times New Roman", Times, serif; color: #111; background: #fff; font-size: 12px; }
+        .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm 10mm; background: #fff; }
+        .print-toolbar { display: flex; gap: 8px; justify-content: flex-end; width: 210mm; margin: 0 auto 12px; font-family: Arial, Helvetica, sans-serif; }
+        .print-toolbar button { padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 13px; cursor: pointer; }
+        .print-toolbar .secondary { background: #fff; color: #1d4ed8; }
+        .head { text-align: center; line-height: 1.35; margin-bottom: 8px; }
+        .head .org { font-weight: 700; font-size: 14px; }
+        .head .org2 { font-weight: 700; font-size: 13px; }
+        .head .addr { font-weight: 700; text-decoration: underline; font-size: 12px; }
+        .meta { display: grid; grid-template-columns: 120px 1fr; row-gap: 3px; margin: 8px 0 10px; font-weight: 700; }
+        .meta .right { text-align: right; }
+        .meta .span-all { grid-column: 1 / -1; }
+        .meta .u { text-decoration: underline; }
+        table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        table.data th, table.data td { border: 1px solid #111; padding: 3px 4px; font-size: 10.5px; vertical-align: top; }
+        table.data th { text-align: center; font-weight: 700; }
+        td.c { text-align: center; }
+        td.r { text-align: right; }
+        td.b { font-weight: 700; }
+        tfoot td { font-weight: 700; text-align: center; }
+        @@media print {
+            @@page { size: A4 portrait; margin: 0; }
+            body { padding: 0; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 10mm 9mm; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a class="secondary" href="@Url.Action("Printing", "PSIssue")" style="padding:8px 16px;border:1px solid #1d4ed8;border-radius:6px;background:#fff;color:#1d4ed8;font-size:13px;text-decoration:none;">Back to Printing</a>
+        <button type="button" class="secondary" onclick="window.close()">Close</button>
+        <button type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="sheet">
+        <div class="head">
+            <div class="org">PAKISTAN POST</div>
+            <div class="org2">OFFICE OF THE CHIEF CONTROLLER OF STAMPS</div>
+            <div class="addr">St-3, Secor-26 Korangi Industrial Area, Karachi</div>
+        </div>
+
+        <div class="meta">
+            <div>@Model.FileNo</div>
+            <div class="right">@Model.GeneratedAt.ToString("dd-MMM-yyyy", inv)</div>
+        </div>
+        <div class="meta">
+            <div class="right"><span class="u">IssueNo</span></div>
+            <div><span class="u">@Model.IssueNo</span></div>
+            <div class="right"><span class="u">Subject</span></div>
+            <div><span class="u">@Model.FileSubjectUpper</span></div>
+        </div>
+
+        <table class="data">
+            <colgroup>
+                <col style="width:30px;" />
+                <col />
+                <col style="width:72px;" />
+                <col style="width:58px;" />
+                <col style="width:58px;" />
+                <col style="width:58px;" />
+                <col style="width:64px;" />
+                <col style="width:64px;" />
+                <col style="width:80px;" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>Sr#</th>
+                    <th>Philitelic Bureau Name</th>
+                    <th>Supply Type</th>
+                    <th>Stamps</th>
+                    <th>FDC</th>
+                    <th>Leaflet</th>
+                    <th>FDC(Cancelld)</th>
+                    <th>Postmark Qty</th>
+                    <th>Remark</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    sr++;
+                    <tr>
+                        <td class="c">@sr</td>
+                        <td>@row.BureauName</td>
+                        <td>@row.SupplyType</td>
+                        <td class="c">@row.StampsQty</td>
+                        <td class="c">@row.FdcQty</td>
+                        <td class="c">@row.LeafletQty</td>
+                        <td class="c">@row.FdccQty</td>
+                        <td class="c">@row.PostmarkQty</td>
+                        <td></td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="r">Total:-</td>
+                    <td>@Model.TotalStamps</td>
+                    <td>@Model.TotalFdc</td>
+                    <td>@Model.TotalLeaflet</td>
+                    <td>@Model.TotalFdcc</td>
+                    <td>@Model.TotalPostmark</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="r">Balance:-</td>
+                    <td>@Model.BalanceStamps</td>
+                    <td>@Model.BalanceFdc</td>
+                    <td>@Model.BalanceLeaflet</td>
+                    <td>@Model.BalanceFdcc</td>
+                    <td>@Model.BalancePostmark</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+    </script>
+</body>
+</html>

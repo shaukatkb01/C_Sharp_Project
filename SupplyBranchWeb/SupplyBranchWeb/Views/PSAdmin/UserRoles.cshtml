@@ -1,0 +1,117 @@
+@model SupplyBranchWeb.Models.PSUserRolesPageViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Allow User (Roles)";
+    ViewData["Subtitle"] = "PS Branch - Administration";
+}
+
+<div class="alert alert-info">
+    <span>
+        <strong>Legacy bookkeeping only:</strong> role assignments on this page (dbo.Roles / dbo.UserRoles) do not grant access to the web application and are not used for authorization.
+        Module access is granted per user in <a asp-controller="UserManagement" asp-action="Index">User Management</a> &rarr; select the user &rarr; Module permissions
+        (for PS Branch grant the <strong>POSTALSTAMP</strong> module).
+    </span>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Assign Users Role</h2>
+            <p>Select a user and a legacy role, then press Save. Duplicate pairs are reported.</p>
+        </div>
+    </div>
+
+    <form method="post" asp-controller="PSAdmin" asp-action="AssignRole" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <div class="form-grid">
+            <div class="field">
+                <label for="userId">User Name <span class="req">*</span></label>
+                <select name="userId" id="userId">
+                    <option value="">-- Select user --</option>
+                    @foreach (var user in Model.Users)
+                    {
+                        <option value="@user.UserId" selected="@(Model.SelectedUserId == user.UserId ? "selected" : null)">@user.DisplayName</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="roleId">User Role <span class="req">*</span></label>
+                <select name="roleId" id="roleId">
+                    <option value="">-- Select role --</option>
+                    @foreach (var role in Model.Roles)
+                    {
+                        <option value="@role.RoleId">@role.RoleName</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            @if (Model.SelectedUserId.HasValue)
+            {
+                <a class="btn btn-secondary" asp-controller="PSAdmin" asp-action="UserRoles">Show all assignments</a>
+            }
+        </div>
+    </form>
+</div>
+
+<div class="card" style="margin-top:18px;">
+    <div class="card-head">
+        <div>
+            <h2>Assigned Roles</h2>
+            <p>@Model.Assignments.Count assignment(s). The Admin role (RoleID 1) cannot be removed from this screen.</p>
+        </div>
+    </div>
+
+    @if (Model.Assignments.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>No legacy roles assigned yet</strong>
+            Choose a user and a role above to create the first assignment.
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Assigned At</th>
+                        <th style="width:150px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Assignments)
+                    {
+                        bool isSelected = Model.SelectedUserId == row.UserId;
+                        <tr style="@(isSelected ? "background:rgba(37,99,235,.08);" : null)">
+                            <td>
+                                <strong>@row.FullName</strong>
+                                <div class="muted" style="font-size:11.5px;">@row.UserName</div>
+                            </td>
+                            <td>@row.RoleName</td>
+                            <td>@(row.AssignedAt.HasValue ? row.AssignedAt.Value.ToString("dd-MMM-yyyy HH:mm", CultureInfo.InvariantCulture) : string.Empty)</td>
+                            <td>
+                                @if (row.RoleId == 1)
+                                {
+                                    <span class="badge badge-open">Admin (protected)</span>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-controller="PSAdmin" asp-action="RemoveRole" class="mb-0" style="display:inline;" data-confirm="Are you sure you want to remove this role?">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@row.UserId" />
+                                        <input type="hidden" name="roleId" value="@row.RoleId" />
+                                        <button type="submit" class="btn btn-secondary btn-sm">Remove</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

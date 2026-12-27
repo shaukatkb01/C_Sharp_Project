@@ -1,0 +1,220 @@
+@model SupplyBranchWeb.Models.PSInvoiceAcknowledgeViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Acknowledge Invoice";
+    ViewData["Subtitle"] = "PS Branch - Invoice Work";
+    string pageTitle = Model.IsAcceptedTab ? "Accepted Invoices" : "Pending Invoices";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Invoice Acknowledge</h2>
+            <p>@pageTitle &mdash; acknowledge a pending invoice or update a selected record</p>
+        </div>
+        <div class="page-actions" id="typeTabs">
+            <a class="btn @(Model.IsAcceptedTab ? "btn-primary" : "btn-secondary")" asp-controller="PSInvoice" asp-action="Acknowledge" asp-route-status="1">Accepted</a>
+            <a class="btn @(!Model.IsAcceptedTab ? "btn-primary" : "btn-secondary")" asp-controller="PSInvoice" asp-action="Acknowledge" asp-route-status="2">Pending</a>
+        </div>
+    </div>
+
+    <form method="post" autocomplete="off" id="ackForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Status" value="@Model.Status" />
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="invoiceId">Select Invoice No <span class="req">*</span></label>
+                <select name="InvoiceId" id="invoiceId">
+                    <option value="">-- Select Invoice No --</option>
+                    @foreach (var opt in Model.InvoiceOptions)
+                    {
+                        <option value="@opt.Value" selected="@(Model.SelectedInvoiceId.HasValue && Model.SelectedInvoiceId.Value.ToString() == opt.Value ? "selected" : null)">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="receivingDate">Receiving date <span class="req">*</span></label>
+                <input type="date" name="ReceivingDate" id="receivingDate" value="@(Model.ReceivingDate?.ToString("yyyy-MM-dd") ?? string.Empty)" />
+            </div>
+            <div class="field">
+                <label for="pageNo">Page No</label>
+                <input type="number" name="PageNo" id="pageNo" min="0" max="255" step="1" value="@(Model.PageNo?.ToString() ?? string.Empty)" />
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+                <label for="remarks">Remark</label>
+                <textarea name="Remarks" id="remarks" rows="3" maxlength="100" placeholder="Remark">@Model.Remarks</textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnSave" formaction="@Url.Action("AcknowledgeSave", "PSInvoice")" title="Acknowledge the selected pending invoice">Save</button>
+            <button type="submit" class="btn btn-success" id="btnUpdate" formaction="@Url.Action("AcknowledgeUpdate", "PSInvoice")" disabled title="Update the selected record">Update</button>
+            <button type="button" class="btn btn-secondary" id="btnCancel" style="display:none;">Cancel</button>
+        </div>
+        <p id="ackHint" style="margin:10px 0 0;font-size:12px;color:var(--muted);">Select an Invoice No from the list (or click a grid row) to load its receiving details.</p>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>@pageTitle</h2>
+            <p>Click a row to load its receiving details into the form for update</p>
+        </div>
+        <span class="badge badge-open">@Model.Rows.Count row(s)</span>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>No invoices found</strong>
+            There are no @(Model.IsAcceptedTab ? "accepted" : "pending") invoices to show.
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap" data-top-scroll>
+            <table class="data" id="ackTable">
+                <thead>
+                    <tr>
+                        <th style="width:52px;">Sr#</th>
+                        <th>FileNo</th>
+                        <th style="width:110px;">IssueDate</th>
+                        <th style="width:130px;">InvoiceNo</th>
+                        <th>PhilitelicBuearuName</th>
+                        <th style="width:100px;">Totalamount</th>
+                        <th style="width:100px;">Status</th>
+                        <th style="width:110px;">ReceivingDate</th>
+                        <th style="width:80px;">PageNoInFile</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int sr = 0; }
+                    @foreach (var row in Model.Rows)
+                    {
+                        sr++;
+                        <tr class="ack-row" style="cursor:pointer;"
+                            data-id="@row.Id"
+                            data-date="@(row.ReceivingDate?.ToString("yyyy-MM-dd") ?? string.Empty)"
+                            data-page="@(row.PageNoInFile?.ToString() ?? string.Empty)"
+                            data-remarks="@(row.Remarks ?? string.Empty)">
+                            <td>@sr</td>
+                            <td>@row.FileNo</td>
+                            <td class="nowrap">@(row.IssueDate?.ToString("dd-MM-yyyy") ?? string.Empty)</td>
+                            <td>@row.InvoiceNo</td>
+                            <td>@row.PhilitelicBuearuName</td>
+                            <td style="text-align:right;">@row.Totalamount.ToString("N0", CultureInfo.InvariantCulture)</td>
+                            <td>@row.AcknowledgeType</td>
+                            <td class="nowrap">@(row.ReceivingDate?.ToString("dd-MM-yyyy") ?? string.Empty)</td>
+                            <td>@row.PageNoInFile</td>
+                            <td>@row.Remarks</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('ackForm');
+            var combo = document.getElementById('invoiceId');
+            var dateInput = document.getElementById('receivingDate');
+            var pageInput = document.getElementById('pageNo');
+            var remarksInput = document.getElementById('remarks');
+            var btnSave = document.getElementById('btnSave');
+            var btnUpdate = document.getElementById('btnUpdate');
+            var btnCancel = document.getElementById('btnCancel');
+            var hint = document.getElementById('ackHint');
+            var table = document.getElementById('ackTable');
+            var tabs = document.getElementById('typeTabs');
+            var detailsUrl = '@Url.Action("AcknowledgeDetails", "PSInvoice")';
+            var rowSelected = false;
+
+            function highlight(id) {
+                if (!table) return;
+                table.querySelectorAll('tr.ack-row').forEach(function (r) {
+                    r.style.background = (id && r.dataset.id === String(id)) ? 'rgba(56,189,248,.12)' : '';
+                });
+            }
+
+            function clearFields() {
+                if (dateInput) dateInput.value = '';
+                if (pageInput) pageInput.value = '';
+                if (remarksInput) remarksInput.value = '';
+            }
+
+            function resetMode() {
+                rowSelected = false;
+                if (btnSave) btnSave.disabled = false;
+                if (btnUpdate) btnUpdate.disabled = true;
+                if (btnCancel) btnCancel.style.display = 'none';
+                if (hint) hint.textContent = 'Select an Invoice No from the list (or click a grid row) to load its receiving details.';
+                highlight(null);
+            }
+
+            function loadDetails(invoiceId) {
+                if (!invoiceId) { clearFields(); return; }
+                fetch(detailsUrl + '?invoiceId=' + encodeURIComponent(invoiceId), { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (!data || !data.found) { clearFields(); return; }
+                        dateInput.value = data.receivingDate || '';
+                        pageInput.value = data.pageNo || '';
+                        remarksInput.value = data.remarks || '';
+                    })
+                    .catch(function () { });
+            }
+
+            if (combo) {
+                combo.addEventListener('change', function () {
+                    if (rowSelected) resetMode();
+                    loadDetails(combo.value);
+                });
+            }
+
+            if (btnSave) {
+                btnSave.addEventListener('click', function (e) {
+                    if (!combo.value) {
+                        // Let the server show the legacy "Select Invoice No first  to update status" message.
+                        return;
+                    }
+                    if (!window.confirm('Are you sure you want to acknowledge this Invoice?')) {
+                        e.preventDefault();
+                    }
+                });
+            }
+
+            if (table) {
+                table.querySelectorAll('tr.ack-row').forEach(function (tr) {
+                    tr.addEventListener('click', function () {
+                        var d = tr.dataset;
+                        rowSelected = true;
+                        combo.value = d.id;
+                        dateInput.value = d.date || '';
+                        pageInput.value = d.page || '';
+                        remarksInput.value = d.remarks || '';
+                        btnSave.disabled = true;
+                        btnUpdate.disabled = false;
+                        btnCancel.style.display = '';
+                        highlight(d.id);
+                        if (hint) hint.textContent = 'Editing invoice #' + d.id + ' — change the values and press Update.';
+                        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+            }
+
+            if (btnCancel) {
+                btnCancel.addEventListener('click', function () {
+                    combo.value = '';
+                    clearFields();
+                    resetMode();
+                });
+            }
+        })();
+    </script>
+}

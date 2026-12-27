@@ -58,9 +58,7 @@ D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\scopedcss
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\scopedcss\bundle\SupplyBranchWeb.styles.css
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\scopedcss\projectbundle\SupplyBranchWeb.bundle.scp.css
-D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\compressed\lnu0fzut1k-{0}-ewmif82xhg-ewmif82xhg.gz
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\compressed\ebwb31wmso-{0}-61n19gt1b8-61n19gt1b8.gz
-D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\compressed\8tj6w724ur-{0}-g4exgh2ei9-g4exgh2ei9.gz
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\compressed\ojg9fchyxs-{0}-bqjiyaj88i-bqjiyaj88i.gz
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\compressed\gyece45pkb-{0}-c2jlpeoesf-c2jlpeoesf.gz
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\compressed\lsdn5puijb-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -134,3 +132,5 @@ D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\refint\Su
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\SupplyBranchWeb.pdb
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\SupplyBranchWeb.genruntimeconfig.cache
 D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\ref\SupplyBranchWeb.dll
+D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\compressed\lnu0fzut1k-{0}-xd02dyoo9q-xd02dyoo9q.gz
+D:\C_Sharp_Project\SupplyBranchWeb\SupplyBranchWeb\obj\Release\net10.0\compressed\8tj6w724ur-{0}-helyxjehh0-helyxjehh0.gz
