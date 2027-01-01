@@ -53,9 +53,23 @@
     string Width(double value) => value.ToString("0.#####", CultureInfo.InvariantCulture) + "in";
 }
 
-<div class="card report-filter-card no-print">
-    <form method="get" asp-action="Index">
-        <div class="report-filters report-filters-top">
+<div id="reportPage">
+<div class="card report-filter-card no-print" x-data="{ filtersOpen: true }">
+    <div class="report-filter-bar">
+        <span class="report-filter-title"><i class="bi bi-funnel" aria-hidden="true"></i>Report filters</span>
+        <span class="report-filter-bar-actions">
+            <span id="reportLoading" class="htmx-indicator muted"><span class="ui-spinner" aria-hidden="true"></span>Updating…</span>
+            <button type="button" class="btn btn-secondary btn-sm" @@click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen.toString()">
+                <i class="bi" :class="filtersOpen ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i>
+                <span x-text="filtersOpen ? 'Hide filters' : 'Show filters'">Hide filters</span>
+            </button>
+        </span>
+    </div>
+    <form method="get" asp-action="Index"
+          hx-get="@Url.Action("Index", "Reports")" hx-target="#reportPage" hx-select="#reportPage" hx-swap="outerHTML"
+          hx-push-url="true" hx-indicator="#reportLoading"
+          hx-trigger="submit, change from:#reportType, change from:#denominationId, change from:#officeId, change from:#statusId, change from:#fromDate, change from:#toDate, change from:#financialYear, change from:#transactionType">
+        <div class="report-filters report-filters-top" x-show="filtersOpen">
             <div class="field report-type-field">
                 <label for="reportType">Report</label>
                 <select name="reportType" id="reportType">
@@ -172,7 +186,7 @@
             }
 
             <div class="field" style="flex:0 0 auto;">
-                <button type="submit" class="btn btn-primary">Run report</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-play-fill" aria-hidden="true"></i>Run report</button>
             </div>
         </div>
     </form>
@@ -180,11 +194,11 @@
 
 <div class="report-toolbar no-print">
     <div>
-        <strong>@ReportBuilder.DisplayName(reportType)</strong>
+        <strong><i class="bi bi-table" aria-hidden="true"></i> @ReportBuilder.DisplayName(reportType)</strong>
         <span class="muted">@Model.TotalRecords.ToString("#,##0") row(s)</span>
     </div>
     <div class="page-actions">
-        <button type="button" class="btn btn-secondary" onclick="window.print()">Print</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i>Print</button>
     </div>
 </div>
 
@@ -283,13 +297,13 @@
         }
     </style>
 }
+</div>
 
 @section Scripts {
     <script>
         (function () {
-            var docs = document.querySelectorAll('.report-doc');
             function fitDocs() {
-                docs.forEach(function (doc) {
+                document.querySelectorAll('.report-doc').forEach(function (doc) {
                     doc.style.zoom = '';
                     var wrap = doc.parentElement;
                     if (!wrap) return;
@@ -303,16 +317,27 @@
             window.addEventListener('resize', fitDocs);
             fitDocs();
 
-            var category = document.getElementById('categoryId');
-            var denomination = document.getElementById('denominationId');
-            if (!category || !denomination) return;
+            // The report panel is swapped in place by HTMX, so listen on the document
+            // instead of binding to elements that get replaced after each filter change.
+            document.addEventListener('htmx:afterSwap', function (event) {
+                if (event.target && event.target.id === 'reportPage') fitDocs();
+            });
+            document.addEventListener('htmx:afterSettle', function (event) {
+                if (event.target && event.target.id === 'reportPage') fitDocs();
+            });
 
-            category.addEventListener('change', function () {
+            document.addEventListener('change', function (event) {
+                var target = event.target;
+                if (!target || target.id !== 'categoryId') return;
+
+                var denomination = document.getElementById('denominationId');
+                if (!denomination) return;
                 denomination.innerHTML = '<option value="">Loading…</option>';
 
-                fetch('@Url.Action("Denominations", "Reports")?categoryId=' + encodeURIComponent(this.value || '0'))
+                fetch('@Url.Action("Denominations", "Reports")?categoryId=' + encodeURIComponent(target.value || '0'))
                     .then(function (r) { return r.json(); })
                     .then(function (items) {
+                        if (!denomination.isConnected) return;
                         denomination.innerHTML = '<option value="">All</option>';
                         items.forEach(function (item) {
                             var opt = document.createElement('option');
@@ -320,8 +345,19 @@
                             opt.textContent = item.text;
                             denomination.appendChild(opt);
                         });
+                        // Ask HTMX to refresh the report with the new denomination list.
+                        denomination.dispatchEvent(new Event('change', { bubbles: true }));
+                    })
+                    .catch(function () {
+                        if (denomination.isConnected) {
+                            denomination.innerHTML = '<option value="">All</option>';
+                            denomination.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
                     });
             });
+
+            // If the browser restores a pushed URL with the back/forward buttons, fit again.
+            window.addEventListener('popstate', function () { fitDocs(); });
         })();
     </script>
 }

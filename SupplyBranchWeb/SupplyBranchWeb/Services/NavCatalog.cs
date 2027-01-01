@@ -32,7 +32,9 @@ namespace SupplyBranchWeb.Services
                 Title = "Main",
                 Items =
                 {
-                    new NavItem { Text = "Dashboard", Controller = "Home", Action = "Index", Icon = "dashboard" }
+                    new NavItem { Text = "Dashboard", Controller = "Home", Action = "Index", Icon = "dashboard" },
+                    // Phase 3: AI Assistant chat (available to every signed-in user; no module code needed).
+                    new NavItem { Text = "AI Assistant", Controller = "AIChat", Action = "Index", Icon = "ai" }
                 }
             },
             new NavSection
@@ -133,6 +135,7 @@ namespace SupplyBranchWeb.Services
                 {
                     new NavItem { Text = "User Management", Controller = "UserManagement", Action = "Index", Code = "Master", Icon = "users", AdminOnly = true },
                     new NavItem { Text = "System Status", Controller = "SystemStatus", Action = "Index", Code = null, Icon = "status", AdminOnly = true },
+                    new NavItem { Text = "AI Provider Settings", Controller = "AI", Action = "Index", Code = null, Icon = "ai", AdminOnly = true },
                     new NavItem { Text = "Change Password", Controller = "Account", Action = "ChangePassword", Code = "ChangePassword", Icon = "lock" }
                 }
             },
@@ -170,6 +173,7 @@ namespace SupplyBranchWeb.Services
             ["print"] = "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",
             ["lock"] = "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4",
             ["status"] = "M3 12h4l3-8 4 16 3-8h4",
+            ["ai"] = "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z",
             ["help"] = "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
             ["info"] = "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01",
             ["file"] = "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7",
@@ -182,5 +186,51 @@ namespace SupplyBranchWeb.Services
             ["sign"] = "M3 17c3 0 5-12 8-12s2 12 5 12c2 0 3-2 5-2M3 21h18",
             ["dot"] = "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"
         };
+
+        /// <summary>
+        /// Bootstrap Icons class (without the "bi " prefix) for a navigation icon key.
+        /// Used by the top navigation and admin menus; the Feather-style SVG paths above
+        /// are kept for compatibility with any page that still renders them.
+        /// </summary>
+        public static string BiIcon(string? key)
+        {
+            if (string.IsNullOrEmpty(key)) return "bi-circle";
+            return key.ToLowerInvariant() switch
+            {
+                "dashboard" => "bi-grid-1x2",
+                "zone" => "bi-geo-alt",
+                "office" => "bi-buildings",
+                "category" => "bi-tags",
+                "money" => "bi-cash-coin",
+                "convert" => "bi-arrow-left-right",
+                "stockin" => "bi-box-arrow-in-down",
+                "balance" => "bi-boxes",
+                "adjust" => "bi-sliders",
+                "indent" => "bi-file-earmark-text",
+                "correction" => "bi-pencil-square",
+                "search" => "bi-search",
+                "draft" => "bi-file-earmark",
+                "return" => "bi-arrow-counterclockwise",
+                "stationery" => "bi-box-seam",
+                "report" => "bi-bar-chart-line",
+                "print" => "bi-printer",
+                "lock" => "bi-lock",
+                "status" => "bi-activity",
+                "ai" => "bi-stars",
+                "help" => "bi-question-circle",
+                "info" => "bi-info-circle",
+                "file" => "bi-file-earmark-plus",
+                "stamp" => "bi-postage-stamp",
+                "truck" => "bi-truck",
+                "mail" => "bi-envelope",
+                "box" => "bi-box",
+                "receipt" => "bi-receipt",
+                "address" => "bi-geo",
+                "sign" => "bi-pen",
+                "users" => "bi-people",
+                "dot" => "bi-circle-fill",
+                _ => "bi-circle"
+            };
+        }
     }
 }

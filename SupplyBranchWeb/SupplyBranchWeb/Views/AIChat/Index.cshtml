@@ -1,0 +1,478 @@
+@model SupplyBranchWeb.Models.AiChatViewModel
+@using SupplyBranchWeb.Services.AI
+@{
+    Layout = Model.Embed ? "_LayoutEmbed" : "_Layout";
+    ViewData["Title"] = "AI Assistant";
+    ViewData["Subtitle"] = "Free-tier assistant";
+    int historyCount = Model.Messages.Count;
+}
+
+<div class="ai-chat-shell @(Model.Embed ? "ai-chat-shell-embed" : "")" id="aiChat"
+     data-send-url="@Url.Action("Send", "AIChat")"
+     data-clear-url="@Url.Action("Clear", "AIChat")"
+     data-embed="@(Model.Embed ? "1" : "0")"
+     data-max-length="@Model.MaxInputCharacters"
+     data-attachments-supported="@(Model.AttachmentsSupported ? "1" : "0")"
+     data-max-files="@Model.MaxAttachmentsPerMessage"
+     data-max-image-bytes="@Model.MaxImageAttachmentBytes"
+     data-max-audio-bytes="@Model.MaxAudioAttachmentBytes"
+     data-max-pdf-bytes="@Model.MaxPdfAttachmentBytes"
+     data-max-total-bytes="@Model.MaxTotalAttachmentBytes">
+
+    <div class="card ai-chat-card">
+        <div class="card-head ai-chat-head">
+            <div>
+                <h2>Supply Branch AI Assistant</h2>
+                <p>Provider: <strong>@Model.ProviderDisplayName</strong> &nbsp;·&nbsp; Model: <code>@Model.Model</code> &nbsp;·&nbsp; Free tier only</p>
+            </div>
+            <div class="ai-badge-row">
+                <span class="badge @(Model.ProviderConfigured ? "badge-approved" : "badge-draft")">@(Model.ProviderConfigured ? "Ready" : "Key not configured")</span>
+                <span class="badge badge-open">Read-only indent lookup</span>
+                <span class="badge badge-open">Confirmed indent draft entry</span>
+                <span class="badge badge-open">Confirmed supply draft entry</span>
+                <span class="badge badge-open">Confirmed corrections &amp; entries</span>
+                <span class="badge badge-open">Image, audio &amp; PDF attachments (Gemini)</span>
+                @if (Model.IsAdmin)
+                {
+                    <span class="badge badge-open">Admin database explorer (read-only)</span>
+                    <span class="badge badge-open">Admin AI agent (confirm required)</span>
+                }
+            </div>
+        </div>
+
+        <div class="alert alert-info ai-chat-notice">
+            <span>
+                Free-tier AI only (Google Gemini / Groq). If the free quota is exhausted the request stops — the app never switches to a paid service.
+                This assistant can look up records <strong>read-only</strong> in your Supply Branch database: indents (latest indent of an office, indent search by number, recent indent lists), supply register (drafts, last supply, list, search by number), stock balance, sale returns, and Postal Stamp Branch files, pending issues, invoices and philatelic balances - each using your existing module permissions.
+                It can also prepare a new indent draft from your message or from attached files (for example a PDF indent form) - nothing is saved until you click <strong>Confirm and save</strong> on the draft card (Indent Entryer permission, same rules as the Indent entry screen).
+                It can also prepare a draft supply from an indent's full current remaining balance (the indent from your message, or the indent you last looked up in this chat) - draft only, nothing is saved until you click <strong>Confirm and save supply draft</strong> on the supply draft card (Supply Search permission, same rules as the Supply entry screen). The assistant never approves or issues a supply, and stock is not deducted until the supply is issued on the Supply screen.
+                It can also prepare correction and entry drafts: indent correction, stock in, stock adjustment, Postal Stamp Branch file add/update and commemorative issue add. These are shown on an action draft card with every field and row; nothing is saved until you click the Confirm button on that card (same module permissions and rules as the matching screen).
+                The assistant never approves, issues, deletes or changes the status of any supply, indent or invoice: approve, issue and status changes stay manual on the normal screens. Reports are not connected yet.
+                The assistant also remembers things you ask it to keep (for example <em>yaad rakho ...</em> facts or preferences, plus the last indent you viewed) in a separate server-side memory for your user, so it carries over to new chats; this memory is sent to the free-tier provider together with your prompt, is never shown to other users, and is removed with <em>bhool jao ...</em> or <em>sab bhool jao</em> (Clear chat does not erase it). Never store passwords, API keys or other secrets in it — secrets are refused.
+                <br /><strong>Google Gemini only:</strong> you can attach up to @Model.MaxAttachmentsPerMessage files to one message: images (PNG, JPEG, WEBP, GIF - max @(Model.MaxImageAttachmentBytes / 1048576) MB each), audio (MP3, WAV, OGG, FLAC, M4A, AAC, AIFF - max @(Model.MaxAudioAttachmentBytes / 1048576) MB each) or PDF documents (max @(Model.MaxPdfAttachmentBytes / 1048576) MB each); @(Model.MaxTotalAttachmentBytes / 1048576) MB total per message. Attachments are sent to the provider with that single request, are never saved by the app on disk or in the database, and only the file name, type and size stay in this chat's session history. A message with an attachment is answered as information only (it cannot run lookups or change data), with one exception: an explicit new indent request such as "is PDF se naya indent banayein" prepares an indent draft from the file, and that draft is also saved only after you click Confirm and save. Never attach passwords, CNIC or other sensitive documents - free-tier prompts may be used by the provider to improve its products.
+                Never type passwords, API keys or other secrets — free-tier prompts may be used by the provider to improve its products.
+                @if (Model.IsAdmin)
+                {
+                    <text>
+                        <br /><strong>Admin only:</strong> you can also ask questions about the whole database in read-only mode (table list, columns, counts, lists and simple filters). The model only returns a structured plan; the server validates it against the live schema and builds a parameterized SELECT itself - raw SQL is refused, and restricted columns such as passwords are hidden and never returned. You can also ask the AI agent to add a new record or edit one existing field in any table. It prepares a draft card with every field and old/new values; nothing is saved until you click <strong>Confirm and save</strong> on the agent draft card. Delete, approve and issue are never available to the assistant, approval/issue statuses are blocked, and a new UsersInfo password is hashed on the server and never shown.
+                    </text>
+                }
+            </span>
+        </div>
+
+        @if (!Model.ProviderConfigured)
+        {
+            <div class="alert alert-warning ai-chat-not-configured" id="aiChatNotConfigured">
+                <span>
+                    <strong>@Model.ProviderDisplayName is not configured.</strong>
+                    An administrator needs to add <code>@Model.KeySettingName</code> in Azure App Service → Environment variables → App settings
+                    (older portal: <em>Configuration → Application settings</em>; locally: <code>dotnet user-secrets</code>), then restart the app.
+                    @if (Model.IsAdmin)
+                    {
+                        <text> Open </text><a asp-controller="AI" asp-action="Index" target="_top">AI Provider Settings</a><text> to check the keys, or reload this page after adding the setting.</text>
+                    }
+                </span>
+            </div>
+        }
+
+        <div class="ai-chat-toolbar">
+            <span class="ai-chat-meta">
+                Chatting as <strong>@Model.UserDisplayName</strong>
+                &nbsp;·&nbsp; Last @Model.MaxHistoryMessages messages kept in this session
+                &nbsp;·&nbsp; Limit: @Model.MaxMessagesPerMinute/min, @Model.MaxMessagesPerDay/day
+            </span>
+            <div class="ai-chat-toolbar-actions">
+                @if (Model.IsAdmin)
+                {
+                    <a class="btn btn-secondary btn-sm" asp-controller="AI" asp-action="Index" target="_top">Provider settings</a>
+                }
+                <button type="button" class="btn btn-secondary btn-sm" id="aiChatClearButton" disabled="@(historyCount == 0 ? "disabled" : null)">Clear chat</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ai-chat-log" id="aiChatLog" role="log" aria-live="polite" aria-label="Chat messages">
+        <div class="ai-chat-empty" id="aiChatEmpty" hidden="@(historyCount > 0 ? "hidden" : null)">
+            <strong>Assalam-o-Alaikum!</strong>
+            <span>Ask a general question, get help drafting text, or ask about indents, supply, stock, sale returns or Postal Stamp Branch records - for example: "Treasury Office Quetta ka last indent ki denomination aur quantity batao". English aur Roman Urdu dono mein pooch sakte hain. Lookups are read-only; you can also ask to prepare a new indent draft ("Naya indent banayein: office, indent no, date, items") - nothing is saved until you click Confirm on the draft card. After an indent lookup you can also ask for a draft supply from that indent's remaining balance ("is indent ka draft supply bana do") - it is shown on a supply draft card and nothing is saved until you confirm it (draft only, not approved or issued). Indent corrections, stock in, stock adjustments and Postal Stamp Branch file/issue entries are also shown as drafts and saved only after you click Confirm on the action draft card. Approve, issue and status changes stay manual on the normal screens; reports are not connected yet. After an indent lookup you can ask "tum dubara dekho database main maujood h" or "iska supply aur balance batao" for a fresh read-only supply vs balance check. Aap assistant ko baatein yaad bhi karwa sakte hain: "yaad rakho mujhe Urdu pasand hai", "kya yaad hai", "bhool jao &lt;baat&gt;" ya "sab bhool jao" - ye per-user memory nayi chat mein bhi yaad rehti hai (Clear chat se nahi mitti).</span>
+        </div>
+        @foreach (AiChatMessage message in Model.Messages)
+        {
+            bool isUser = string.Equals(message.Role, "user", StringComparison.OrdinalIgnoreCase);
+            AiChatSource? source = isUser ? null : message.Source;
+            string sourceText = string.Empty;
+            if (source != null)
+            {
+                string sourceLabel = source.Label ?? string.Empty;
+                string sourceDetail = source.Detail ?? string.Empty;
+                string sourceParts = sourceLabel.Length > 0 && sourceDetail.Length > 0
+                    ? sourceLabel + " — " + sourceDetail
+                    : (sourceLabel.Length > 0 ? sourceLabel : sourceDetail);
+                if (sourceParts.Length > 0)
+                    sourceText = "Source: " + sourceParts + (source.VerifiedSummary ? " (verified summary)" : string.Empty);
+            }
+            <div class="ai-chat-row @(isUser ? "ai-chat-row-user" : "ai-chat-row-assistant")">
+                <div class="ai-chat-bubble">
+                    <div class="ai-chat-role">@(isUser ? "You" : "Assistant")</div>
+                    <div class="ai-chat-text">@message.Content</div>
+                    @if (sourceText.Length > 0)
+                    {
+                        <div class="ai-chat-source">@sourceText</div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.PendingDraft != null)
+    {
+        AiIndentDraft draft = Model.PendingDraft;
+        string draftDate = draft.IndentDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            + " (" + draft.IndentDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) + ")";
+        <div class="card ai-draft-card" id="aiDraftCard">
+            <div class="ai-draft-head">
+                <h3>New indent draft — waiting for your confirmation</h3>
+                <p><strong>Nothing has been saved yet.</strong> Check the office, indent number, date, remarks and items below. The indent is saved only after you click <strong>Confirm and save</strong>. The draft expires after 30 minutes, and clearing the chat discards it.</p>
+            </div>
+            <dl class="ai-draft-fields">
+                <div><dt>Office</dt><dd>@draft.OfficeName</dd></div>
+                <div><dt>Indent No</dt><dd>@draft.IndentNo</dd></div>
+                <div><dt>Indent Date</dt><dd>@draftDate</dd></div>
+                <div><dt>Remarks</dt><dd>@(string.IsNullOrWhiteSpace(draft.Remarks) ? "(none)" : draft.Remarks)</dd></div>
+            </dl>
+            <div class="ai-draft-table-wrap">
+                <table class="table ai-draft-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Category</th>
+                            <th>Denomination</th>
+                            <th>Sheets</th>
+                            <th>Loose pieces</th>
+                            <th>Pieces per sheet</th>
+                            <th>Total pieces</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int rowNumber = 1; }
+                        @foreach (AiIndentDraftItem item in draft.Items)
+                        {
+                            <tr>
+                                <td>@rowNumber</td>
+                                <td>@item.CategoryName</td>
+                                <td>Rs. @item.Denomination.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                <td>@item.SheetQty</td>
+                                <td>@item.PieceQty</td>
+                                <td>@item.PiecesPerSheet</td>
+                                <td>@item.TotalPieces</td>
+                            </tr>
+                            rowNumber++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="ai-draft-total"><strong>Total pieces (all items): @draft.TotalPieces</strong></p>
+            <div class="ai-draft-actions">
+                <form method="post" asp-controller="AIChat" asp-action="ConfirmIndent" asp-route-embed="@(Model.Embed ? "1" : null)" class="ai-draft-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="draftId" value="@draft.DraftId" />
+                    <button type="submit" class="btn btn-primary" id="aiDraftConfirmButton">Confirm and save</button>
+                </form>
+            </div>
+            <p class="help">Saving uses the normal Indent entry rules and needs the Indent Entryer permission. The assistant cannot approve, issue or change status; the saved indent gets the app's default status.</p>
+        </div>
+    }
+
+    @if (Model.PendingSupplyDraft != null)
+    {
+        AiSupplyDraft sdraft = Model.PendingSupplyDraft;
+        string supplyDateText = sdraft.SupplyDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            + " (" + sdraft.SupplyDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) + ")";
+        string indentDateText = sdraft.IndentDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            + " (" + sdraft.IndentDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) + ")";
+        <div class="card ai-draft-card ai-supply-draft-card" id="aiSupplyDraftCard">
+            <div class="ai-draft-head">
+                <h3>New supply draft (indent remaining balance) - waiting for your confirmation</h3>
+                <p><strong>Nothing has been saved yet.</strong> Check the indent, header fields and every denomination below. The supply is saved as a <strong>DRAFT only</strong> after you click <strong>Confirm and save supply draft</strong> - it is not approved or issued, and stock is not deducted until it is issued on the Supply screen. The draft expires after 30 minutes, and clearing the chat discards it.</p>
+            </div>
+            <dl class="ai-draft-fields">
+                <div><dt>Office</dt><dd>@sdraft.OfficeName</dd></div>
+                <div><dt>Indent No</dt><dd>@sdraft.IndentNo</dd></div>
+                <div><dt>Indent Date</dt><dd>@indentDateText</dd></div>
+                <div><dt>Supply Date</dt><dd>@supplyDateText</dd></div>
+                <div><dt>Supply Type</dt><dd>@sdraft.SupplyTypeName@(sdraft.SupplyTypeDefaulted ? " (default)" : "")</dd></div>
+                <div><dt>Dispatch Mode</dt><dd>@sdraft.DispatchMode@(sdraft.DispatchDefaulted ? " (default)" : "")</dd></div>
+                <div><dt>Packing Type</dt><dd>@sdraft.PackingType@(sdraft.PackingDefaulted ? " (default)" : "")</dd></div>
+                @if (!string.IsNullOrWhiteSpace(sdraft.OtherPackingType))
+                {
+                    <div><dt>Other Packing Type</dt><dd>@sdraft.OtherPackingType</dd></div>
+                }
+                <div><dt>Packing Qty</dt><dd>@sdraft.PackingQty</dd></div>
+                <div><dt>Remarks</dt><dd>@(string.IsNullOrWhiteSpace(sdraft.Remarks) ? "(none)" : sdraft.Remarks)</dd></div>
+            </dl>
+            <div class="ai-draft-table-wrap">
+                <table class="table ai-draft-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Category</th>
+                            <th>Denomination</th>
+                            <th>Balance pieces</th>
+                            <th>Pieces per sheet</th>
+                            <th>Supply sheets</th>
+                            <th>Loose pieces</th>
+                            <th>Total pieces</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int supplyRowNumber = 1; }
+                        @foreach (AiSupplyDraftItem item in sdraft.Items)
+                        {
+                            <tr>
+                                <td>@supplyRowNumber</td>
+                                <td>@item.CategoryName</td>
+                                <td>Rs. @item.Denomination.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                <td>@item.BalancePieces</td>
+                                <td>@item.PiecesPerSheet</td>
+                                <td>@item.SupplySheets</td>
+                                <td>@item.LoosePieces</td>
+                                <td>@item.TotalPieces</td>
+                            </tr>
+                            supplyRowNumber++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="ai-draft-total"><strong>Total supply pieces (all items): @sdraft.TotalPieces</strong> &nbsp;&#xB7;&nbsp; Items: @sdraft.Items.Count (full current remaining balance of the indent)</p>
+            <div class="ai-draft-actions">
+                <form method="post" asp-controller="AIChat" asp-action="ConfirmSupply" asp-route-embed="@(Model.Embed ? "1" : null)" class="ai-draft-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="draftId" value="@sdraft.DraftId" />
+                    <button type="submit" class="btn btn-primary" id="aiSupplyDraftConfirmButton">Confirm and save supply draft</button>
+                </form>
+            </div>
+            <p class="help">Saving uses the normal Supply entry rules and needs the Supply Search (Generate Draft) permission. The assistant cannot approve, issue or change status; stock is not deducted until the supply is issued on the Supply screen. If this indent already has a draft supply when you confirm, nothing will be saved and you will be told to open the existing draft.</p>
+        </div>
+    }
+
+    @if (Model.PendingAction != null)
+    {
+        AiPendingAction adraft = Model.PendingAction;
+        <div class="card ai-draft-card ai-action-draft-card" id="aiActionDraftCard" data-action-type="@adraft.ActionType">
+            <div class="ai-draft-head">
+                <h3>@adraft.Title</h3>
+                <p><strong>Nothing has been saved yet.</strong> Check every field below. The change is saved only after you click <strong>@adraft.ConfirmLabel</strong>. The draft expires after 30 minutes, and clearing the chat discards it.</p>
+            </div>
+            <dl class="ai-draft-fields">
+                @foreach (AiActionField field in adraft.Fields)
+                {
+                    <div class="@(field.Emphasize ? "ai-draft-field-emphasis" : null)"><dt>@field.Label</dt><dd>@field.Value</dd></div>
+                }
+            </dl>
+            @if (adraft.Table != null && adraft.Table.Columns.Count > 0)
+            {
+                <div class="ai-draft-table-wrap">
+                    <table class="table ai-draft-table">
+                        <thead>
+                            <tr>
+                                @foreach (string column in adraft.Table.Columns)
+                                {
+                                    <th>@column</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (List<string> row in adraft.Table.Rows)
+                            {
+                                <tr>
+                                    @foreach (string cell in row)
+                                    {
+                                        <td>@cell</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <div class="ai-draft-actions">
+                <form method="post" asp-controller="AIChat" asp-action="ConfirmAction" asp-route-embed="@(Model.Embed ? "1" : null)" class="ai-draft-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="draftId" value="@adraft.DraftId" />
+                    <button type="submit" class="btn btn-primary" id="aiActionConfirmButton">@adraft.ConfirmLabel</button>
+                </form>
+            </div>
+            <p class="help">@adraft.Warning</p>
+        </div>
+    }
+
+    @if (Model.PendingAgentDraft != null)
+    {
+        AiAgentDraft gdraft = Model.PendingAgentDraft;
+        <div class="card ai-draft-card ai-agent-draft-card" id="aiAgentDraftCard" data-operation="@gdraft.Operation" data-table="@gdraft.Table">
+            <div class="ai-draft-head">
+                <h3>AI agent draft — @gdraft.OperationLabel in @gdraft.Table (waiting for your confirmation)</h3>
+                <p><strong>Nothing has been saved yet.</strong> Check every field below. The change is saved only after you click <strong>Confirm and save</strong>. The draft expires after 30 minutes, and clearing the chat discards it. Delete, approve and issue are never available.</p>
+            </div>
+            <dl class="ai-draft-fields">
+                <div><dt>Operation</dt><dd>@gdraft.OperationLabel</dd></div>
+                <div><dt>Table</dt><dd>@gdraft.Table</dd></div>
+                @if (!string.IsNullOrWhiteSpace(gdraft.Summary))
+                {
+                    <div><dt>Reason</dt><dd>@gdraft.Summary</dd></div>
+                }
+            </dl>
+            @if (gdraft.IsUpdate)
+            {
+                <div class="ai-draft-table-wrap">
+                    <table class="table ai-draft-table">
+                        <thead>
+                            <tr><th>Key column</th><th>Key value (must match exactly one row)</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (AiAgentValue key in gdraft.Key)
+                            {
+                                <tr>
+                                    <td>@key.Column</td>
+                                    <td>@(key.IsNull ? "NULL" : key.IsSecret ? "(hidden)" : key.Value)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <div class="ai-draft-table-wrap">
+                <table class="table ai-draft-table">
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            @if (gdraft.IsUpdate)
+                            {
+                                <th>Current value</th>
+                                <th>New value</th>
+                            }
+                            else
+                            {
+                                <th>Value</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (AiAgentValue value in gdraft.Values)
+                        {
+                            string oldText = "-";
+                            if (gdraft.IsUpdate)
+                            {
+                                AiAgentValue? old = gdraft.OldValues.FirstOrDefault(o => string.Equals(o.Column, value.Column, StringComparison.OrdinalIgnoreCase));
+                                oldText = old == null ? "(not loaded)" : (old.IsNull ? "NULL" : old.Value);
+                            }
+                            string newText = value.IsSecret
+                                ? "(hidden - new password is hashed on save)"
+                                : (value.IsNull ? "NULL" : value.Value);
+                            <tr>
+                                <td>@value.Column</td>
+                                @if (gdraft.IsUpdate)
+                                {
+                                    <td>@oldText</td>
+                                }
+                                <td>@newText</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="ai-draft-actions">
+                <form method="post" asp-controller="AIChat" asp-action="ConfirmAgent" asp-route-embed="@(Model.Embed ? "1" : null)" class="ai-draft-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="draftId" value="@gdraft.DraftId" />
+                    <button type="submit" class="btn btn-primary" id="aiAgentDraftConfirmButton">Confirm and save</button>
+                </form>
+            </div>
+            <p class="help">Admin-only. Confirm re-checks the table, columns, key, foreign keys and approval-status guard with fresh data, then saves with one parameterized statement. It never deletes and never approves or issues. Passwords are hashed on the server and never shown.</p>
+        </div>
+    }
+
+    @if (Model.ProviderConfigured)
+    {
+        <div class="ai-chat-suggestions" id="aiChatSuggestions" hidden="@(historyCount > 0 ? "hidden" : null)">
+            <button type="button" class="ai-chat-chip" data-prompt="Treasury Office Quetta ka last indent ki denomination aur quantity batao">Last indent of an office</button>
+            <button type="button" class="ai-chat-chip" data-prompt="Naya indent banayein: office Treasury Office Quetta, indent no ZZ/AI/ENTRY/2026/001, date 2026-12-28, Service Postage 2 Rs 10 sheets">New indent draft (confirm first)</button>
+            <button type="button" class="ai-chat-chip" data-prompt="Is indent ka draft supply bana do">Draft supply from last indent (confirm first)</button>
+            <button type="button" class="ai-chat-chip" data-prompt="Public Postage Rs 10 ka stock balance batao">Stock balance lookup</button>
+            <button type="button" class="ai-chat-chip" data-prompt="PS branch summary dikhao">Postal Stamp Branch summary</button>
+            <button type="button" class="ai-chat-chip" data-prompt="Stock in karo: Service Postage Rs 10, sheet 5, remarks stock received">Stock in draft (confirm first)</button>
+            <button type="button" class="ai-chat-chip" data-prompt="Introduce yourself and tell me what you can help with in this app.">Introduce yourself</button>
+            <button type="button" class="ai-chat-chip" data-prompt="Write a short, polite official note for a supply branch file.">Draft a short official note</button>
+            <button type="button" class="ai-chat-chip" data-prompt="Explain the difference between an indent and a supply in simple words.">Indent vs Supply (simple)</button>
+            @if (Model.IsAdmin)
+            {
+                <button type="button" class="ai-chat-chip" data-prompt="List tables in database">Admin: list database tables</button>
+                <button type="button" class="ai-chat-chip" data-prompt="UsersInfo ke columns dikhao">Admin: columns of a table</button>
+                <button type="button" class="ai-chat-chip" data-prompt="Count rows in IndentMaster">Admin: count rows (read-only)</button>
+            }
+        </div>
+
+        <div class="ai-chat-attachment-strip" id="aiChatAttachments" aria-live="polite" hidden></div>
+        <form id="aiChatForm" class="ai-chat-composer" method="post" asp-controller="AIChat" asp-action="Send" enctype="multipart/form-data" autocomplete="off" novalidate>
+            @Html.AntiForgeryToken()
+            <button type="button" class="btn btn-secondary ai-chat-attach-btn" id="aiChatAttachButton"
+                    title="@(Model.AttachmentsSupported ? "Attach an image, audio or PDF file" : "Attachments need Google Gemini - the selected provider is text-only")"
+                    aria-label="Attach image, audio or PDF" disabled="@(Model.AttachmentsSupported ? null : "disabled")">
+                <i class="bi bi-paperclip" aria-hidden="true"></i>
+            </button>
+            <input type="file" id="aiChatAttachmentInput" name="attachments" accept="@Model.AttachmentAccept" multiple hidden
+                   disabled="@(Model.AttachmentsSupported ? null : "disabled")" aria-label="Choose image, audio or PDF files" />
+            <textarea id="aiChatInput" name="message" rows="2" maxlength="@Model.MaxInputCharacters"
+                      placeholder="@(Model.AttachmentsSupported ? "Type your message… (Enter to send, Shift+Enter for a new line; attach an image, audio or PDF with the paperclip)" : "Type your message… (Enter to send, Shift+Enter for a new line)")"
+                      aria-label="Message to AI assistant" required></textarea>
+            <div class="ai-chat-composer-side">
+                <button type="submit" class="btn btn-primary" id="aiChatSendButton">Send</button>
+                <span class="ai-chat-counter" id="aiChatCounter">0 / @Model.MaxInputCharacters</span>
+            </div>
+        </form>
+        <p class="ai-chat-attach-hint" id="aiChatAttachHint">
+            @if (Model.AttachmentsSupported)
+            {
+                <text>Paperclip or drag &amp; drop: up to @Model.MaxAttachmentsPerMessage files - images (PNG, JPEG, WEBP, GIF, max @(Model.MaxImageAttachmentBytes / 1048576) MB each), audio (MP3, WAV, OGG, FLAC, M4A, AAC, AIFF, max @(Model.MaxAudioAttachmentBytes / 1048576) MB each) or PDF (max @(Model.MaxPdfAttachmentBytes / 1048576) MB each; @(Model.MaxTotalAttachmentBytes / 1048576) MB total). Files are sent to @Model.ProviderDisplayName with this message only and are not stored by the app. Attachment messages are information-only, except a new indent request (for example "is PDF se naya indent banayein") which prepares an indent draft that is saved only after you click Confirm and save.</text>
+            }
+            else
+            {
+                <text>Image, audio and PDF attachments are available with Google Gemini only. The selected provider (@Model.ProviderDisplayName) is text-only, so the paperclip is disabled — an administrator can switch the provider to Gemini in AI Provider Settings.</text>
+            }
+        </p>
+        <p class="help ai-chat-help">
+            Enter = send &nbsp;·&nbsp; Shift+Enter = new line &nbsp;·&nbsp; Messages are sent to the selected free-tier provider (@Model.ProviderDisplayName).
+            Indent lookups are read-only and figures come from the Indent register; replies that add numbers not in that record are replaced with a verified summary.
+            New indent drafts are saved only after you click Confirm and save on the draft card, with your Indent Entryer permission.
+            Draft supplies are created from the indent's full current remaining balance and saved only after you click Confirm and save supply draft on the supply draft card, with your Supply Search permission - as a draft only (not approved or issued).
+            Supply, stock, sale return and Postal Stamp Branch lookups are read-only and reuse your existing module permissions; the assistant never approves, issues or changes any supply, indent or invoice status.
+            Indent correction, stock in, stock adjustment and Postal Stamp Branch file/issue entries are saved only after you click Confirm on the action draft card, with the matching module permission and the same rules as the matching screen.
+            Images, audio and PDF documents can be attached only when the provider is Google Gemini; only the file name, type and size are kept in this chat's session history - file contents are sent to the provider with that one request and are never stored by the app.
+            Chat history stays in this browser's server session and is lost when the session/app restarts.
+            The assistant's per-user long-term memory (things you asked it to remember and the last indent you viewed) is kept on the server in a file across new chats and is added to the free-tier prompt; "Clear chat" does not erase it - use "bhool jao &lt;baat&gt;" or "sab bhool jao" to remove it. Passwords, API keys and other secrets are refused and never stored.
+            @if (Model.IsAdmin)
+            {
+                <text>
+                Admin database explorer (read-only) answers schema and data questions with server-built, parameterized queries; raw SQL and restricted columns (such as passwords) are refused.
+                Admin AI agent drafts for adding or editing one record are saved only after you click Confirm and save on the agent draft card; delete, approve and issue are never available.
+                </text>
+            }
+        </p>
+    }
+    else
+    {
+        <p class="help ai-chat-help">
+            The message box will appear here after the administrator configures a free-tier provider key.
+        </p>
+    }
+
+    <noscript>
+        <div class="alert alert-warning">
+            <span>JavaScript is required to use the AI Assistant chat.</span>
+        </div>
+    </noscript>
+</div>
+
+@section Scripts {
+    <script src="~/js/ai-chat.js" asp-append-version="true"></script>
+}

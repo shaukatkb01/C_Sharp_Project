@@ -80,11 +80,6 @@
                         <button type="submit" class="btn btn-warning">Approve anyway (over supply)</button>
                     </form>
                 }
-                <form method="post" asp-action="Cancel" class="mb-0" data-confirm="Cancel this draft supply?">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@supplyId" />
-                    <button type="submit" class="btn btn-danger">Cancel draft</button>
-                </form>
                 <form method="post" asp-action="DeleteDraft" class="mb-0" data-confirm="Delete this draft supply permanently?">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@supplyId" />

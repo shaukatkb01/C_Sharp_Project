@@ -1,0 +1,122 @@
+@model SupplyBranchWeb.Models.DashboardViewModel
+@using System.Data
+@{
+    string PriorityText(int priority) => priority switch
+    {
+        1 => "Low",
+        2 => "Medium",
+        3 => "High",
+        4 => "Critical",
+        _ => "Medium"
+    };
+
+    string PriorityClass(int priority) => priority switch
+    {
+        4 => "badge-cancelled",
+        3 => "badge-draft",
+        2 => "badge-issued",
+        _ => "badge-open"
+    };
+}
+
+@* Dashboard "My Tasks" card. Rendered inside Home/Index and returned as an HTMX
+   partial after Add / Toggle / Delete / Update priority, so the task list updates
+   in place without a page reload. *@
+<section class="card dashboard-tasks" id="tasksCard">
+    <div class="card-head">
+        <div>
+            <h2><i class="bi bi-check2-square" aria-hidden="true"></i>My Tasks</h2>
+            <p>Tasks for @User.Identity?.Name</p>
+        </div>
+        <span class="badge badge-open">@Model.PendingTasks open</span>
+    </div>
+
+    <form method="post" asp-controller="Home" asp-action="AddTask" class="toolbar dashboard-task-form"
+          hx-post="@Url.Action("AddTask", "Home")" hx-target="#tasksCard" hx-swap="outerHTML"
+          hx-disabled-elt="find button[type='submit']">
+        @Html.AntiForgeryToken()
+        <div class="field task-description-field">
+            <label>New task</label>
+            <input type="text" name="taskDescription" maxlength="250" placeholder="What needs to be done?" required />
+        </div>
+        <div class="field task-priority-field">
+            <label>Priority</label>
+            <select name="priority">
+                <option value="1">Low</option>
+                <option value="2" selected>Medium</option>
+                <option value="3">High</option>
+                <option value="4">Critical</option>
+            </select>
+        </div>
+        <div class="field task-due-field">
+            <label>Due date</label>
+            <input type="date" name="dueDate" />
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add task</button>
+    </form>
+
+    @if (Model.Tasks.Rows.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>No tasks to show</strong>
+            Use Add task to create one.
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap dashboard-task-table">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th style="width:38px;"></th>
+                        <th>Task</th>
+                        <th style="width:92px;">Priority</th>
+                        <th style="width:105px;">Created</th>
+                        <th style="width:105px;">Due date</th>
+                        <th style="width:64px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DataRow row in Model.Tasks.Rows)
+                    {
+                        int taskId = Convert.ToInt32(row["TaskID"]);
+                        int priority = row["Priority"] == DBNull.Value ? 2 : Convert.ToInt32(row["Priority"]);
+                        bool completed = row["IsCompleted"] != DBNull.Value && Convert.ToBoolean(row["IsCompleted"]);
+                        DateTime? created = row["CreatedDate"] == DBNull.Value ? null : Convert.ToDateTime(row["CreatedDate"]);
+                        DateTime? due = row["DueDate"] == DBNull.Value ? null : Convert.ToDateTime(row["DueDate"]);
+                        bool overdue = !completed && due.HasValue && due.Value.Date < DateTime.Today;
+
+                        <tr style="@(completed ? "opacity:.55;" : "")">
+                            <td>
+                                <form method="post" asp-controller="Home" asp-action="ToggleTask" class="mb-0"
+                                      hx-post="@Url.Action("ToggleTask", "Home")" hx-target="#tasksCard" hx-swap="outerHTML">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@taskId" />
+                                    <button type="submit" class="btn-link" title="@(completed ? "Mark as open" : "Mark as completed")">
+                                        <i class="bi @(completed ? "bi-check-square" : "bi-square")" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <td style="@(completed ? "text-decoration:line-through;" : "")">@row["TaskDescription"]</td>
+                            <td><span class="badge @PriorityClass(priority)">@PriorityText(priority)</span></td>
+                            <td class="nowrap">@(created.HasValue ? created.Value.ToString("dd MMM yyyy") : "—")</td>
+                            <td class="nowrap" style="@(overdue ? "color:var(--danger);font-weight:600;" : "")">
+                                @(due.HasValue ? due.Value.ToString("dd MMM yyyy") : "—")
+                            </td>
+                            <td>
+                                <form method="post" asp-controller="Home" asp-action="DeleteTask" class="mb-0" data-confirm="Delete this task?"
+                                      hx-post="@Url.Action("DeleteTask", "Home")" hx-target="#tasksCard" hx-swap="outerHTML">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@taskId" />
+                                    <button type="submit" class="btn-link" style="color:var(--danger);" title="Delete task">
+                                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

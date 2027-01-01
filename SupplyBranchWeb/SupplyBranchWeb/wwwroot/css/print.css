@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Supply Branch - shared print stylesheet
+   Used by the main layout (media="print"), the Reports & Demand Print pages
+   and every standalone PS print / report view. Keeps printed output clean
+   while leaving on-screen styling untouched.
+   ========================================================================== */
+
+@media print {
+  @page { margin: 12mm; }
+
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  body { font-size: 10pt; }
+
+  /* Screen-only chrome */
+  .no-print,
+  .print-toolbar,
+  .topbar,
+  .sidebar,
+  .toast-stack,
+  .ai-fab,
+  .ai-widget,
+  .ui-lightbox,
+  .report-toolbar,
+  .form-actions,
+  .sticky-actions,
+  .toolbar,
+  .report-filter-card,
+  .report-filter-bar,
+  .dt-container > .dt-layout-row,
+  .dt-container .dt-search,
+  .dt-container .dt-length,
+  .dt-container .dt-info,
+  .dt-container .dt-paging {
+    display: none !important;
+  }
+
+  .app-shell,
+  .main {
+    display: block !important;
+    min-height: 0 !important;
+  }
+  .page {
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Cards become plain document sections */
+  .card {
+    background: #fff !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 0 10px !important;
+    break-inside: auto;
+  }
+  .card-head {
+    border-bottom: 1px solid #000 !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Tables */
+  table,
+  .report-doc-table,
+  table.data,
+  table.dataTable {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+  }
+  thead { display: table-header-group !important; }
+  tfoot { display: table-footer-group !important; }
+  tr, img { break-inside: avoid !important; page-break-inside: avoid !important; }
+  th, td,
+  table.data th, table.data td,
+  .report-doc-table th, .report-doc-table td {
+    border: 1px solid #333 !important;
+    padding: 4px 6px !important;
+    color: #000 !important;
+    background: transparent !important;
+    position: static !important;
+    box-shadow: none !important;
+  }
+  th,
+  table.data th,
+  .report-doc-table th {
+    background: #e5e7eb !important;
+    font-size: 8.5pt !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  table.data tbody tr:hover { background: transparent !important; }
+  .table-wrap,
+  .report-table-wrap {
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  a { color: #000 !important; text-decoration: none !important; }
+  .badge {
+    border: 1px solid #555 !important;
+    background: transparent !important;
+    color: #000 !important;
+  }
+
+  /* Report preview pages */
+  .report-doc-wrap { display: block !important; overflow: visible !important; padding: 0 !important; }
+  .report-doc,
+  .report-doc.landscape {
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    zoom: 1 !important;
+  }
+  .print-preview-body { padding: 0 !important; margin: 0 !important; background: #fff !important; }
+  .rdlc-preview { display: block !important; }
+  .rdlc-page {
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rdlc-page:last-child { break-after: auto !important; page-break-after: auto !important; }
+  .page-break { break-before: page; page-break-before: always; }
+
+  .print-only { display: block !important; }
+  .print-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    font-size: 8pt;
+    color: #444;
+  }
+  .report-print-head h2 { font-size: 14pt; }
+}

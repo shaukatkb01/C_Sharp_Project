@@ -1,0 +1,80 @@
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+publish/
+Publish/
+*.nupkg
+*.snupkg
+
+# ---------------------------------------------------------------------------
+# Visual Studio / IDE / user-specific files
+# ---------------------------------------------------------------------------
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.rsuser
+*.VC.db
+*.VC.opendb
+*.sln.iml
+
+# ---------------------------------------------------------------------------
+# Secrets and local environment settings
+# ---------------------------------------------------------------------------
+# appsettings.json on this machine contains the SQL connection string with a
+# password. Keep it out of git; on Azure these values come from App Settings
+# (ConnectionStrings__DefaultConnection, AI__Gemini__ApiKey, AI__Groq__ApiKey).
+appsettings.json
+appsettings.Production.json
+appsettings.Staging.json
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+secrets.json
+
+# Visual Studio publish profiles (machine/account specific, may contain the
+# deployment user name or credentials)
+Properties/PublishProfiles/
+*.pubxml
+*.pubxml.user
+
+# ---------------------------------------------------------------------------
+# Runtime data (local DB backups, AI memory file, uploaded/exported files)
+# ---------------------------------------------------------------------------
+App_Data/
+*.bak
+*.mdf
+*.ldf
+*.ndf
+*.sqlite
+*.db
+
+# ---------------------------------------------------------------------------
+# Empty stray scaffold folders at the solution root (the real files live in
+# SupplyBranchWeb/Views and SupplyBranchWeb/wwwroot and are tracked)
+# ---------------------------------------------------------------------------
+/Views/
+/wwwroot/
+
+# ---------------------------------------------------------------------------
+# Logs, test output and temporary files
+# ---------------------------------------------------------------------------
+logs/
+*.log
+TestResults/
+[Tt]est[Rr]esults/
+coverage*/
+*.trx
+*.coverage
+*.coveragexml
+*.tmp
+*.temp
+*.cache

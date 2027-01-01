@@ -218,8 +218,9 @@
                             int pendingPieces = GetInt(row, "PendingPieces");
                             int pendingSheets = GetInt(row, "PendingSheets");
                             int balance = GetInt(row, "BalancePieces");
-                            int supplySheets = GetInt(row, "SupplySheets");
-                            int supplyPieces = GetInt(row, "SupplyPieces");
+                            // New supply: every supply qty starts at 0. Existing supply: show its saved draft qty.
+                            int supplySheets = isExisting ? GetInt(row, "SupplySheets") : 0;
+                            int supplyPieces = isExisting ? GetInt(row, "SupplyPieces") : 0;
                             string ledger = GetStr(row, "LedgerFolio");
                             string caseFrom = GetStr(row, "CaseNoFrom");
                             string caseTo = GetStr(row, "CaseNoTo");

@@ -1,0 +1,616 @@
+/* ==========================================================================
+   Supply Branch - UI motion layer (loaded after site.css)
+   --------------------------------------------------------------------------
+   Progressive enhancement only. Nothing here is required for the app to work:
+   every effect is wired by wwwroot/js/motion.js and falls back to the plain UI
+   when JavaScript is unavailable or the user prefers reduced motion.
+
+   Effects:
+    1. Search Expand        - top-nav search and page search/filter fields grow on focus
+    2. Skeleton Handoff     - AI "Thinking" skeleton lines, reply handoff, page-load skeleton
+    3. Tab Pill Glide       - sliding active pill for the dashboard metric toggle / tab groups
+    4. Toggle Squash        - springy press squash for buttons, chips, switches and checkboxes
+    5. Origin-Aware Menu    - nav dropdowns scale in from the trigger that opened them
+    6. Magnetic Button      - primary .btn controls lean slightly toward the pointer
+    7. Button to Progress   - submitting buttons morph into an in-place progress spinner
+    8. Velocity Tilt        - cards tilt subtly based on pointer speed (not position)
+    9. Hold to Confirm      - destructive buttons fill while held (Clear chat)
+   10. Liquid Heart         - helpful heart on assistant answers with liquid fill
+   ========================================================================== */
+
+:root {
+  --sb-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --sb-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --sb-ease-pill: cubic-bezier(.3, 1.25, .4, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1. Search Expand
+   -------------------------------------------------------------------------- */
+
+/* Top navigation search opens like a growing pill and widens further on focus. */
+.top-nav-search.open {
+  transform-origin: top right;
+  animation: sb-search-expand .32s var(--sb-ease-out);
+}
+@keyframes sb-search-expand {
+  from { opacity: 0; transform: translateY(-6px) scaleX(.55); }
+  to   { opacity: 1; transform: none; }
+}
+.top-nav-search input {
+  transition: max-width .36s var(--sb-ease-out), box-shadow .25s ease, border-color .18s ease;
+}
+.top-nav-search.open input:focus {
+  max-width: 620px;
+  box-shadow: 0 12px 26px rgba(79, 70, 229, .18), 0 0 0 3px var(--primary-soft);
+}
+
+/* Page search / filter fields (added by motion.js). */
+.sb-search-field {
+  transition: width .32s var(--sb-ease-out), max-width .32s var(--sb-ease-out),
+              box-shadow .22s ease, border-color .18s ease !important;
+}
+.sb-search-field.sb-search-open {
+  box-shadow: 0 0 0 3px var(--primary-soft), 0 8px 18px rgba(15, 23, 42, .10);
+}
+/* Inputs that sit directly in a card head / toolbar (no wrapping .field):
+   widen temporarily on focus, capped so they never overflow small screens. */
+.sb-search-field.sb-search-solo.sb-search-open {
+  width: 320px;
+  max-width: min(400px, 76vw) !important;
+}
+/* Inputs inside a toolbar .field: the field itself grows to make room. */
+.field.sb-search-host {
+  transition: flex-basis .32s var(--sb-ease-out), flex-grow .32s var(--sb-ease-out);
+}
+.field.sb-search-open {
+  flex: 1 1 280px;
+}
+.field.sb-search-open > .sb-search-field {
+  max-width: 460px !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Skeleton Handoff
+   -------------------------------------------------------------------------- */
+
+/* AI chat "Thinking..." bubble turns into three shimmering skeleton lines.
+   The original text stays in the DOM (visually hidden) for screen readers. */
+.ai-chat-bubble-typing.sb-skeleton-active {
+  min-width: 210px;
+}
+.ai-chat-bubble-typing.sb-skeleton-active .ai-chat-text.ai-chat-typing {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.sb-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0 2px;
+}
+.sb-skeleton-lines i {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+      color-mix(in srgb, var(--muted) 14%, transparent) 20%,
+      color-mix(in srgb, var(--muted) 36%, transparent) 40%,
+      color-mix(in srgb, var(--muted) 14%, transparent) 60%);
+  background-size: 220% 100%;
+  animation: sb-shimmer 1.15s linear infinite;
+}
+.sb-skeleton-lines i:nth-child(1) { width: 92%; }
+.sb-skeleton-lines i:nth-child(2) { width: 71%; animation-delay: .08s; }
+.sb-skeleton-lines i:nth-child(3) { width: 46%; animation-delay: .16s; }
+@keyframes sb-shimmer {
+  from { background-position: 120% 0; }
+  to   { background-position: -100% 0; }
+}
+
+/* The real assistant reply takes over from the skeleton with a soft rise. */
+.ai-chat-row-assistant.sb-handoff .ai-chat-bubble {
+  animation: sb-reply-handoff .34s var(--sb-ease-out) both;
+}
+@keyframes sb-reply-handoff {
+  from { opacity: 0; transform: translateY(8px) scale(.985); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+/* Page navigation skeleton: only shown if navigation takes longer than ~140ms. */
+.sb-nav-host {
+  position: relative !important;
+}
+.sb-nav-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  overflow: hidden;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--app-bg, #0b1220) 90%, transparent);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: sb-skeleton-in .18s ease both;
+}
+body.ai-embed-body .sb-nav-skeleton {
+  position: fixed;
+  z-index: 60;
+}
+@keyframes sb-skeleton-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.sb-sk-line {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+      color-mix(in srgb, var(--muted) 12%, transparent) 20%,
+      color-mix(in srgb, var(--muted) 30%, transparent) 40%,
+      color-mix(in srgb, var(--muted) 12%, transparent) 60%);
+  background-size: 220% 100%;
+  animation: sb-shimmer 1.15s linear infinite;
+}
+.sb-sk-title { width: 34%; height: 20px; }
+.sb-sk-toolbar { width: 58%; height: 38px; border-radius: 10px; }
+.sb-sk-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+.sb-sk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, var(--card-bg), var(--card-soft));
+}
+.sb-sk-card .sb-sk-line:nth-child(1) { width: 46%; height: 9px; }
+.sb-sk-card .sb-sk-line:nth-child(2) { width: 62%; height: 24px; }
+.sb-sk-card .sb-sk-line:nth-child(3) { width: 38%; height: 9px; }
+.sb-sk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  flex: 1;
+  min-height: 170px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, var(--card-bg), var(--card-soft));
+}
+.sb-sk-panel .sb-sk-line:nth-child(1) { width: 28%; height: 15px; }
+.sb-sk-panel .sb-sk-line:nth-child(2) { width: 100%; }
+.sb-sk-panel .sb-sk-line:nth-child(3) { width: 93%; }
+.sb-sk-panel .sb-sk-line:nth-child(4) { width: 97%; }
+.sb-sk-panel .sb-sk-line:nth-child(5) { width: 88%; }
+.sb-sk-panel .sb-sk-line:nth-child(6) { width: 94%; }
+.sb-sk-panel .sb-sk-line:nth-child(7) { width: 61%; }
+
+/* --------------------------------------------------------------------------
+   3. Tab Pill Glide
+   -------------------------------------------------------------------------- */
+.sb-pill-group {
+  position: relative;
+}
+.sb-pill-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 6px;
+  background: var(--primary);
+  box-shadow: 0 6px 14px rgba(79, 70, 229, .32), inset 0 1px 0 rgba(255, 255, 255, .18);
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+  will-change: transform, width;
+}
+.sb-pill-group.sb-pill-ready .sb-pill-glide {
+  opacity: 1;
+  transition: transform .42s var(--sb-ease-pill), width .42s var(--sb-ease-pill),
+              height .42s var(--sb-ease-pill), opacity .18s ease;
+}
+.dashboard-metric-toggle.sb-pill-group button {
+  position: relative;
+  z-index: 1;
+  transition: color .2s ease;
+}
+.dashboard-metric-toggle.sb-pill-group button.active {
+  background: transparent !important;
+  color: #fff;
+}
+/* Generic Bootstrap-style tab/pill groups (if added later). */
+.nav-pills.sb-pill-group > .active,
+.nav-tabs.sb-pill-group > .active {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  position: relative;
+  z-index: 1;
+}
+.nav-tabs.sb-pill-group {
+  border-bottom-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   4. Toggle Squash (+ shared press transform for 6. Magnetic Button)
+   -------------------------------------------------------------------------- */
+.sb-pressable.sb-pressable {
+  --sb-mx: 0px;
+  --sb-my: 0px;
+  --sb-sx: 1;
+  --sb-sy: 1;
+  transform: translate3d(var(--sb-mx), var(--sb-my), 0) scale(var(--sb-sx), var(--sb-sy));
+  transition: transform .34s var(--sb-ease-spring), box-shadow .25s ease,
+              border-color .18s ease, color .18s ease, background-color .18s ease,
+              filter .18s ease;
+  transform-origin: center;
+  will-change: transform;
+}
+/* Higher specificity than site.css .icon-btn:hover / .btn:hover etc. */
+.sb-pressable.sb-pressable:hover {
+  transform: translate3d(var(--sb-mx), var(--sb-my), 0) scale(var(--sb-sx), var(--sb-sy));
+}
+.sb-pressable.sb-pressable.is-pressing {
+  --sb-sx: .93;
+  --sb-sy: .88;
+  transition-duration: .07s;
+  transition-timing-function: ease-out;
+}
+.sb-pressable.sb-pressable.sb-magnetic {
+  transition: transform .22s var(--sb-ease-out), box-shadow .25s ease,
+              border-color .18s ease, color .18s ease, background-color .18s ease,
+              filter .18s ease;
+}
+.sb-pressable.sb-pressable.sb-magnetic.is-pressing {
+  transition-duration: .07s;
+  transition-timing-function: ease-out;
+}
+.sb-pressable.sb-pressable:disabled {
+  transform: none !important;
+  --sb-mx: 0px;
+  --sb-my: 0px;
+}
+input[type="checkbox"].sb-pressable {
+  transform-origin: center;
+}
+.ai-fab-head-btn.sb-pressable {
+  transform-origin: center;
+}
+
+/* --------------------------------------------------------------------------
+   5. Origin-Aware Menu
+   -------------------------------------------------------------------------- */
+.top-nav-dropdown.open .top-nav-menu.sb-origin-menu,
+.dropdown-menu.show.sb-origin-menu {
+  animation: sb-menu-origin-in .26s var(--sb-ease-out) both;
+  will-change: transform, opacity;
+}
+@keyframes sb-menu-origin-in {
+  from { opacity: 0; transform: scale(.82) translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (max-width: 900px) {
+  /* On small screens the nav menu is an inline accordion, not a floating panel. */
+  .top-nav-dropdown.open .top-nav-menu.sb-origin-menu {
+    animation: sb-menu-accordion-in .24s var(--sb-ease-out) both;
+    transform-origin: top center !important;
+  }
+  @keyframes sb-menu-accordion-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: none; }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Magnetic Button
+   -------------------------------------------------------------------------- */
+.sb-magnetic.sb-magnetic {
+  will-change: transform;
+}
+.sb-magnetic.sb-magnetic:not(.is-pressing):active {
+  --sb-sx: .97;
+  --sb-sy: .95;
+}
+
+/* --------------------------------------------------------------------------
+   7. Button to Progress
+   -------------------------------------------------------------------------- */
+.btn.sb-btn-progress,
+button.sb-btn-progress {
+  position: relative;
+  color: transparent !important;
+  text-shadow: none !important;
+  pointer-events: none;
+  cursor: progress;
+}
+.btn.sb-btn-progress > *,
+button.sb-btn-progress > * {
+  opacity: 0 !important;
+}
+.btn.sb-btn-progress::after,
+button.sb-btn-progress::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin: -8.5px 0 0 -8.5px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .32);
+  border-top-color: #fff;
+  animation: sb-spin .7s linear infinite;
+  pointer-events: none;
+}
+.btn-secondary.sb-btn-progress::after {
+  border-color: color-mix(in srgb, var(--text) 22%, transparent);
+  border-top-color: var(--text);
+}
+.btn-success.sb-btn-progress::after {
+  border-color: rgba(5, 46, 22, .22);
+  border-top-color: #052e16;
+}
+.btn-warning.sb-btn-progress::after {
+  border-color: rgba(59, 37, 0, .22);
+  border-top-color: #3b2500;
+}
+@keyframes sb-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   8. Velocity Tilt
+   -------------------------------------------------------------------------- */
+.sb-tilt {
+  --sb-rx: 0deg;
+  --sb-ry: 0deg;
+  transform: perspective(900px) rotateX(var(--sb-rx)) rotateY(var(--sb-ry));
+  transition: transform .38s var(--sb-ease-spring), box-shadow .25s ease, border-color .22s ease;
+  will-change: transform;
+}
+.sb-tilt.sb-tilting {
+  transition: transform .07s linear, box-shadow .25s ease, border-color .22s ease;
+}
+/* Preserve the dashboard stat-card lift while tilting. */
+.stat-card.sb-tilt:hover {
+  transform: perspective(900px) translateY(-3px) rotateX(var(--sb-rx)) rotateY(var(--sb-ry));
+}
+.card.sb-tilt:hover {
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  box-shadow: 0 16px 36px rgba(15, 23, 42, .18);
+}
+/* Never tilt a card while a field inside it is focused/being typed in. */
+.sb-tilt:focus-within {
+  transform: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Hold to Confirm
+   -------------------------------------------------------------------------- */
+[data-hold-confirm] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.sb-hold-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 0%;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(239, 68, 68, .42), rgba(244, 63, 94, .72));
+  border-radius: inherit;
+}
+[data-hold-confirm].sb-holding {
+  border-color: rgba(244, 63, 94, .65) !important;
+}
+[data-hold-confirm].sb-hold-done {
+  animation: sb-hold-done .5s var(--sb-ease-spring);
+  box-shadow: 0 0 0 4px rgba(244, 63, 94, .22);
+}
+@keyframes sb-hold-done {
+  0%   { transform: scale(.97); }
+  55%  { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+[data-hold-confirm].sb-hold-nudge {
+  animation: sb-hold-nudge .42s ease;
+}
+@keyframes sb-hold-nudge {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  88% { transform: translateX(2px); }
+}
+
+/* --------------------------------------------------------------------------
+   10. Liquid Heart
+   -------------------------------------------------------------------------- */
+.sb-heart-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 7px;
+}
+.ai-chat-bubble .sb-heart-row + .ai-chat-meta-line,
+.ai-chat-bubble .sb-heart-row + .ai-chat-source {
+  margin-top: 6px;
+}
+.sb-heart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-soft) 82%, transparent);
+  color: var(--muted);
+  cursor: pointer;
+  overflow: visible;
+  transition: color .25s ease, border-color .25s ease, background-color .25s ease,
+              transform .35s var(--sb-ease-spring);
+}
+.sb-heart:hover {
+  color: #fb7185;
+  border-color: rgba(244, 63, 94, .45);
+  transform: translateY(-1px);
+}
+.sb-heart:active {
+  transform: scale(.88);
+}
+.sb-heart:focus-visible {
+  outline: 2px solid rgba(244, 63, 94, .65);
+  outline-offset: 2px;
+}
+.sb-heart-svg {
+  width: 17px;
+  height: 16px;
+  overflow: visible;
+  pointer-events: none;
+}
+.sb-heart-outline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke .25s ease;
+}
+.sb-heart-liquid {
+  transform: translateY(26px);
+  transition: transform .58s cubic-bezier(.34, 1.45, .64, 1);
+}
+.sb-heart-wave {
+  animation: none;
+}
+.sb-heart.is-liked {
+  color: #f43f5e;
+  border-color: rgba(244, 63, 94, .5);
+  background: rgba(244, 63, 94, .10);
+}
+.sb-heart.is-liked .sb-heart-liquid {
+  transform: translateY(0);
+}
+.sb-heart.is-liked .sb-heart-wave {
+  animation: sb-heart-wave 1.7s linear infinite;
+}
+@keyframes sb-heart-wave {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-16px); }
+}
+.sb-heart.is-liked.sb-heart-burst {
+  animation: sb-heart-pop .62s var(--sb-ease-spring);
+}
+@keyframes sb-heart-pop {
+  0%   { transform: scale(1); }
+  32%  { transform: scale(1.3); }
+  58%  { transform: scale(.92); }
+  80%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+/* Two tiny droplets splash out when the heart is liked. */
+.sb-heart-burst::before,
+.sb-heart-burst::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fb7185;
+  pointer-events: none;
+  opacity: 0;
+}
+.sb-heart-burst::before {
+  animation: sb-heart-drop-left .66s ease-out;
+}
+.sb-heart-burst::after {
+  animation: sb-heart-drop-right .66s ease-out;
+}
+@keyframes sb-heart-drop-left {
+  0%   { opacity: 1; transform: translate(-2px, 2px) scale(.6); }
+  100% { opacity: 0; transform: translate(-15px, -10px) scale(1.05); }
+}
+@keyframes sb-heart-drop-right {
+  0%   { opacity: 1; transform: translate(-2px, 2px) scale(.6); }
+  100% { opacity: 0; transform: translate(12px, -12px) scale(1.05); }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion / print
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .top-nav-search.open,
+  .top-nav-dropdown.open .top-nav-menu.sb-origin-menu,
+  .dropdown-menu.show.sb-origin-menu,
+  .ai-chat-row-assistant.sb-handoff .ai-chat-bubble,
+  .sb-skeleton-lines i,
+  .sb-nav-skeleton,
+  .sb-sk-line,
+  .sb-btn-progress::after,
+  [data-hold-confirm].sb-hold-done,
+  [data-hold-confirm].sb-hold-nudge,
+  .sb-heart.is-liked.sb-heart-burst,
+  .sb-heart-burst::before,
+  .sb-heart-burst::after,
+  .sb-heart.is-liked .sb-heart-wave {
+    animation: none !important;
+  }
+  .sb-pressable.sb-pressable,
+  .sb-pressable.sb-pressable:hover,
+  .sb-pressable.sb-pressable.is-pressing,
+  .sb-tilt,
+  .sb-tilt.sb-tilting,
+  .stat-card.sb-tilt:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+  .sb-search-field,
+  .field.sb-search-host,
+  .top-nav-search input,
+  .sb-pill-glide,
+  .sb-heart,
+  .sb-heart-liquid {
+    transition: none !important;
+  }
+  .sb-pill-group.sb-pill-ready .sb-pill-glide {
+    transition: none !important;
+  }
+  .sb-heart.is-liked .sb-heart-liquid {
+    transform: translateY(0);
+  }
+}
+
+@media print {
+  .sb-nav-skeleton,
+  .sb-heart-row,
+  .sb-hold-fill {
+    display: none !important;
+  }
+}

@@ -22,7 +22,18 @@ namespace SupplyBranchWeb.Controllers
             _supplyDal = supplyDal;
         }
 
-        public IActionResult Index()
+        private bool IsHtmxRequest =>
+            string.Equals(Request.Headers["HX-Request"].ToString(), "true", StringComparison.OrdinalIgnoreCase);
+
+        private void SetHtmxToast(string message, string type)
+        {
+            Response.Headers["HX-Trigger"] = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
+            {
+                ["ui-toast"] = new { message, type }
+            });
+        }
+
+        private DashboardViewModel BuildTasksModel()
         {
             string userName = _currentUser.UserName;
             var model = new DashboardViewModel();
@@ -35,6 +46,26 @@ namespace SupplyBranchWeb.Controllers
 
             if (taskStats.Rows.Count > 0 && taskStats.Rows[0]["Pending"] != DBNull.Value)
                 model.PendingTasks = Convert.ToInt32(taskStats.Rows[0]["Pending"]);
+
+            model.Tasks = _db.ExecuteQuery(
+                @"SELECT TaskID, TaskDescription, Priority, IsCompleted, CreatedDate, DueDate
+                  FROM ToDoList
+                  WHERE UserName = @UserName
+                  ORDER BY IsCompleted ASC, Priority DESC, DueDate ASC, TaskID DESC",
+                new[] { new SqlParameter("@UserName", userName) });
+
+            return model;
+        }
+
+        private IActionResult TaskResult(DashboardViewModel tasksModel)
+        {
+            return IsHtmxRequest ? PartialView("_DashboardTasks", tasksModel) : RedirectToAction(nameof(Index));
+        }
+
+        public IActionResult Index()
+        {
+            string userName = _currentUser.UserName;
+            var model = BuildTasksModel();
 
             DataTable summary = _db.ExecuteQuery(
                 @"SELECT
@@ -64,13 +95,6 @@ namespace SupplyBranchWeb.Controllers
                 financialYears.CurrentFY,
                 financialYears.LastFY);
 
-            model.Tasks = _db.ExecuteQuery(
-                @"SELECT TaskID, TaskDescription, Priority, IsCompleted, CreatedDate, DueDate
-                  FROM ToDoList
-                  WHERE UserName = @UserName
-                  ORDER BY IsCompleted ASC, Priority DESC, DueDate ASC, TaskID DESC",
-                new[] { new SqlParameter("@UserName", userName) });
-
             return View(model);
         }
 
@@ -80,6 +104,11 @@ namespace SupplyBranchWeb.Controllers
         {
             if (string.IsNullOrWhiteSpace(taskDescription))
             {
+                if (IsHtmxRequest)
+                {
+                    SetHtmxToast("Task description is required.", "warning");
+                    return TaskResult(BuildTasksModel());
+                }
                 TempData["Warning"] = "Task description is required.";
                 return RedirectToAction(nameof(Index));
             }
@@ -97,6 +126,12 @@ namespace SupplyBranchWeb.Controllers
                     new SqlParameter("@CreatedDate", DateTime.Now),
                     new SqlParameter("@DueDate", (object?)dueDate ?? DBNull.Value)
                 });
+
+            if (IsHtmxRequest)
+            {
+                SetHtmxToast("Task added.", "success");
+                return TaskResult(BuildTasksModel());
+            }
 
             TempData["Success"] = "Task added.";
             return RedirectToAction(nameof(Index));
@@ -116,7 +151,7 @@ namespace SupplyBranchWeb.Controllers
                     new SqlParameter("@UserName", _currentUser.UserName)
                 });
 
-            return RedirectToAction(nameof(Index));
+            return TaskResult(BuildTasksModel());
         }
 
         [HttpPost]
@@ -130,6 +165,12 @@ namespace SupplyBranchWeb.Controllers
                     new SqlParameter("@TaskID", id),
                     new SqlParameter("@UserName", _currentUser.UserName)
                 });
+
+            if (IsHtmxRequest)
+            {
+                SetHtmxToast("Task deleted.", "success");
+                return TaskResult(BuildTasksModel());
+            }
 
             TempData["Success"] = "Task deleted.";
             return RedirectToAction(nameof(Index));
@@ -151,7 +192,7 @@ namespace SupplyBranchWeb.Controllers
                     new SqlParameter("@UserName", _currentUser.UserName)
                 });
 
-            return RedirectToAction(nameof(Index));
+            return TaskResult(BuildTasksModel());
         }
 
         public IActionResult AccessDenied()

@@ -175,14 +175,18 @@
     };
 
     // ---------- Delete confirmation ----------
-    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            var message = form.getAttribute('data-confirm') || 'Are you sure?';
-            if (!window.confirm(message)) {
-                event.preventDefault();
-            }
-        });
-    });
+    // Delegated in the capture phase so it also covers forms swapped in by HTMX and
+    // runs before HTMX's own submit listener (cancelled confirms stop the request).
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form || form.tagName !== 'FORM') return;
+        var message = form.getAttribute('data-confirm');
+        if (!message) return;
+        if (!window.confirm(message)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
 
     // ---------- Auto-submit filter selects ----------
     document.querySelectorAll('[data-autosubmit]').forEach(function (element) {

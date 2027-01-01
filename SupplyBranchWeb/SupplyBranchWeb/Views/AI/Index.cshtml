@@ -1,0 +1,97 @@
+@model SupplyBranchWeb.Models.AiSettingsViewModel
+@{
+    ViewData["Title"] = "AI Provider Settings";
+    ViewData["Subtitle"] = "Administration";
+}
+
+<div class="card">
+    <div class="card-head">
+        <div>
+            <h2>Zero-cost AI integration</h2>
+            <p>Free-tier providers only — no paid API, no billing, no automatic paid fallback</p>
+        </div>
+        <span class="badge badge-approved">Free tier only</span>
+    </div>
+
+    <div class="alert alert-info">
+        <span>
+            This application uses <strong>Google Gemini Free Tier</strong> (primary) and <strong>Groq Free API</strong> (alternative) only.
+            OpenAI and paid APIs are not integrated. If a free quota or rate limit is exhausted, the request stops and a clear message is shown —
+            the app never switches to a paid service. API keys stay on the server (Azure App Service Configuration or local user secrets)
+            and are never shown on this page, in HTML, in JavaScript or in browser responses.
+        </span>
+    </div>
+
+    <p class="muted" style="margin-bottom:0;">
+        Server default provider: <strong>@Model.DefaultProvider</strong>
+        &nbsp;·&nbsp; Request timeout: <strong>@Model.TimeoutSeconds s</strong>
+        &nbsp;·&nbsp; Your selected provider in this browser: <strong>@Model.SelectedProvider</strong>
+    </p>
+</div>
+
+<form id="aiProviderSelectionForm" method="post" asp-controller="AI" asp-action="SelectProvider" class="mb-0">
+    @Html.AntiForgeryToken()
+</form>
+
+<div class="grid-2">
+    @foreach (AiProviderViewModel provider in Model.Providers)
+    {
+        <div class="card ai-provider-card @(provider.IsSelected ? "ai-provider-selected" : "")">
+            <div class="card-head">
+                <div>
+                    <h2>@provider.DisplayName</h2>
+                    <p>@provider.Role provider · Free tier</p>
+                </div>
+                <div class="ai-badge-row">
+                    <span class="badge @(provider.IsSelected ? "badge-issued" : "badge-open")">@(provider.IsSelected ? "Selected" : "Available")</span>
+                    <span class="badge @(provider.KeyConfigured ? "badge-approved" : "badge-draft")">@(provider.KeyConfigured ? "Key configured" : "Key not configured")</span>
+                </div>
+            </div>
+
+            <div class="ai-provider-meta">
+                <div><span class="muted">Model:</span> <code>@provider.Model</code></div>
+                <div><span class="muted">Server setting for API key:</span> <code>@provider.KeySettingName</code></div>
+            </div>
+
+            <p class="help" style="margin-top:10px;">@provider.FreeTierNote</p>
+
+            <label class="ai-radio-row" for="provider_@provider.Name">
+                <input type="radio" id="provider_@provider.Name" name="provider" value="@provider.Name" form="aiProviderSelectionForm" checked="@provider.IsSelected" />
+                <span>Use <strong>@provider.DisplayName</strong> for AI requests</span>
+            </label>
+
+            <div class="alert alert-info ai-key-help" style="margin-top:12px;">
+                <span>
+                    The key is never displayed here. The admin adds <code>@provider.KeySettingName</code> in
+                    <strong>Azure App Service → Environment variables → App settings</strong>
+                    (older portal: <em>Configuration → Application settings</em>; locally: <code>dotnet user-secrets</code>). Saving that setting restarts the app automatically.
+                </span>
+            </div>
+
+            <form method="post" asp-controller="AI" asp-action="TestConnection" class="ai-test-form mb-0" data-ai-test-form data-provider="@provider.Name">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="provider" value="@provider.Name" />
+                <button type="submit" class="btn btn-secondary" data-ai-test-button>
+                    Test @provider.DisplayName connection
+                </button>
+            </form>
+            <div class="ai-test-result" data-ai-result="@provider.Name" role="status" aria-live="polite" hidden></div>
+        </div>
+    }
+</div>
+
+<div class="form-actions">
+    <button type="submit" form="aiProviderSelectionForm" class="btn btn-primary">Save provider selection</button>
+    <a class="btn btn-secondary" asp-controller="AIChat" asp-action="Index">Open AI Assistant</a>
+    <a class="btn btn-secondary" asp-controller="Home" asp-action="Index">Back to Dashboard</a>
+</div>
+
+<p class="help">
+    The selected provider is stored in an HTTP-only cookie for this browser only (no secret is stored there) and is
+    validated on the server against the allowed providers (Gemini, Groq). Other users get the server default.
+    After changing a key or model on the server, restart/reload the app and run the connection test again.
+</p>
+
+@section Scripts {
+    <script src="~/js/ai-settings.js" asp-append-version="true"></script>
+}

@@ -5,6 +5,7 @@ using Microsoft.Data.SqlClient;
 using SupplyBranchWeb.DataAccess;
 using SupplyBranchWeb.Helpers;
 using SupplyBranchWeb.Services;
+using SupplyBranchWeb.Services.AI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,6 +51,34 @@ builder.Services.AddScoped<SupplyNumberGenerator>();
 // Auth / permissions
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<PermissionService>();
+
+// Zero-cost AI providers (Phase 2): Google Gemini Free Tier (primary) + Groq Free API (alternative).
+// API keys are read from server-side configuration only (Azure App Service Application settings /
+// environment variables, or dotnet user-secrets locally). They are never written to appsettings.json
+// and never sent to the browser. No paid provider is registered and no paid fallback exists.
+builder.Services.Configure<AiOptions>(builder.Configuration.GetSection(AiOptions.SectionName));
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<IAiProvider, GeminiAiProvider>();
+builder.Services.AddSingleton<IAiProvider, GroqAiProvider>();
+builder.Services.AddSingleton<AiProviderRegistry>();
+builder.Services.AddSingleton<AiProviderSelection>();
+
+// Phase 3: chat orchestration (session history bound to the signed-in user + per-user local limits).
+// Phase 4: predefined read-only indent lookup tools (permission-checked, reuses IndentDAL/OfficeDAL).
+builder.Services.AddSingleton<AiChatRateLimiter>();
+// Phase 9: persistent per-user assistant memory (file-based, no DB schema change, secrets refused).
+builder.Services.AddSingleton<AiMemoryService>();
+builder.Services.AddScoped<AiDataToolService>();
+// Phase 7: read-only lookups (supply, stock, sale returns, Postal Stamp Branch) + Phase 8: confirmation-gated action drafts.
+builder.Services.AddScoped<AiLookupService>();
+builder.Services.AddScoped<AiActionService>();
+builder.Services.AddScoped<AiIndentEntryService>();
+builder.Services.AddScoped<AiSupplyEntryService>();
+// Phase 10: admin-only read-only database explorer (validated query plan, parameterized SELECT).
+// Phase 11: admin-only controlled write agent (confirm-gated insert/update; delete/approve/issue blocked).
+builder.Services.AddScoped<AiDatabaseService>();
+builder.Services.AddScoped<AiAgentService>();
+builder.Services.AddScoped<AiChatService>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

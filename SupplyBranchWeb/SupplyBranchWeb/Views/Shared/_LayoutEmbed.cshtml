@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Supply Branch</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true" />
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('sb-theme') || 'dark';
+                if (theme === 'light') document.documentElement.classList.add('theme-light-pending');
+            } catch (e) { }
+        })();
+    </script>
+</head>
+<body class="ai-embed-body">
+    @RenderBody()
+    <div class="toast-stack" id="toastStack"></div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/motion.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

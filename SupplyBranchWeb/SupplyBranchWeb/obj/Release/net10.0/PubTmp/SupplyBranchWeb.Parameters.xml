@@ -1,6 +1,0 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<parameters>
-  <parameter name="IIS Web Application Name" description="" value="supplybranch" tags="IisApp">
-    <parameterEntry kind="ProviderPath" scope="IisApp" match="^D:\\C_Sharp_Project\\SupplyBranchWeb\\SupplyBranchWeb\\obj\\Release\\net10\.0\\PubTmp\\Out\\$" />
-  </parameter>
-</parameters>

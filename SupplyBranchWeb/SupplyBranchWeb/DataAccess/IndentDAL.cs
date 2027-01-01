@@ -559,11 +559,180 @@ ORDER BY ID.DetailID";
             }
         }
 
+        // -----------------------------------------------------------------
+        // AI Assistant read-only lookups (Phase 4). SELECT-only queries that
+        // reuse the existing tables; callers enforce the normal module
+        // permissions. No insert/update/delete happens here.
+        // -----------------------------------------------------------------
 
+        public DataRow? GetLastIndentByOffice(int officeID)
+        {
+            string query = @"
+SELECT TOP 1
+    IM.IndentID,
+    IM.IndentNo,
+    IM.IndentDate,
+    IM.OfficeID,
+    O.OfficeName,
+    O.OfficeCode,
+    OZ.ZoneName,
+    IM.Remarks,
+    IM.IndentStatus,
+    ST.StatusName
+FROM IndentMaster IM
+INNER JOIN Office O ON IM.OfficeID = O.OfficeID
+INNER JOIN OfficeZone OZ ON O.ZoneID = OZ.ZoneID
+LEFT JOIN Status ST ON ST.StatusID = IM.IndentStatus
+WHERE IM.OfficeID = @OfficeID
+ORDER BY IM.IndentDate DESC, IM.IndentID DESC";
 
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@OfficeID", officeID)
+            };
 
+            DataTable dt = db.ExecuteQuery(query, parameters);
+            return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+        }
 
+        // -----------------------------------------------------------------
+        // AI Assistant confirmed indent entry (Phase 5). SELECT-only helpers;
+        // the actual write still goes through the existing SaveIndent method.
+        // -----------------------------------------------------------------
 
+        public int? GetIndentIDByNo(string indentNo)
+        {
+            string query = @"SELECT TOP 1 IndentID FROM IndentMaster WHERE IndentNo = @IndentNo ORDER BY IndentID DESC";
+
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@IndentNo", indentNo)
+            };
+
+            object? result = db.ExecuteScalar(query, parameters);
+            if (result == null || result == DBNull.Value)
+                return null;
+
+            return Convert.ToInt32(result);
+        }
+
+        public DataTable GetDenominationEntryOptions(int categoryID)
+        {
+            string query = @"
+SELECT
+    UCM.DenominationID,
+    D.Denomination,
+    UCM.PiecesPerSheet
+FROM UnitConversionMaster UCM
+INNER JOIN Denomination D ON UCM.DenominationID = D.DenominationID
+WHERE UCM.CategoryID = @CategoryID
+ORDER BY D.Denomination";
+
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@CategoryID", categoryID)
+            };
+
+            return db.ExecuteQuery(query, parameters);
+        }
+
+        public DataRow? GetIndentRecord(int indentID)
+        {
+            string query = @"
+SELECT
+    IM.IndentID,
+    IM.IndentNo,
+    IM.IndentDate,
+    IM.OfficeID,
+    O.OfficeName,
+    O.OfficeCode,
+    OZ.ZoneName,
+    IM.Remarks,
+    IM.IndentStatus,
+    ST.StatusName
+FROM IndentMaster IM
+INNER JOIN Office O ON IM.OfficeID = O.OfficeID
+INNER JOIN OfficeZone OZ ON OZ.ZoneID = OZ.ZoneID
+LEFT JOIN Status ST ON ST.StatusID = IM.IndentStatus
+WHERE IM.IndentID = @IndentID";
+
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@IndentID", indentID)
+            };
+
+            DataTable dt = db.ExecuteQuery(query, parameters);
+            return dt.Rows.Count > 0 ? dt.Rows[0] : null;
+        }
+
+        // -----------------------------------------------------------------
+        // AI Assistant read-only supply vs balance lookups (Phase 9). SELECT-only
+        // against the existing vwIndentBalance view and SupplyMaster/Status
+        // tables; callers enforce the normal indent view permissions.
+        // -----------------------------------------------------------------
+
+        public DataTable GetIndentBalance(int indentID)
+        {
+            string query = @"
+SELECT
+    DetailID,
+    Denomination,
+    IndentSheets,
+    IndentLoosePieces,
+    PiecesPerSheet,
+    IndentTotalPieces,
+    SupplySheets,
+    SupplyLoosePieces,
+    SupplyTotalPieces,
+    RemainingSheets,
+    RemainingLoosePieces,
+    RemainingTotalPieces
+FROM vwIndentBalance
+WHERE IndentID = @IndentID";
+
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@IndentID", indentID)
+            };
+
+            return db.ExecuteQuery(query, parameters);
+        }
+
+        public DataTable GetIndentSupplyRecords(int indentID)
+        {
+            string query = @"
+SELECT
+    SM.SupplyID,
+    SM.SupplyNo,
+    SM.SupplyDate,
+    SM.StatusID,
+    ST.StatusName,
+    SM.InvoiceNo,
+    SM.FinancialYear,
+    ISNULL(SD.ItemCount, 0) AS ItemCount,
+    ISNULL(SD.SuppliedPieces, 0) AS SuppliedPieces
+FROM SupplyMaster SM
+LEFT JOIN Status ST ON ST.StatusID = SM.StatusID
+LEFT JOIN (
+    SELECT
+        SD.SupplyID,
+        COUNT(*) AS ItemCount,
+        ISNULL(SUM(SD.TotalPieces), 0) AS SuppliedPieces
+    FROM SupplyDetail SD
+    INNER JOIN SupplyMaster SM2 ON SM2.SupplyID = SD.SupplyID
+    WHERE SM2.IndentID = @IndentID
+    GROUP BY SD.SupplyID
+) SD ON SD.SupplyID = SM.SupplyID
+WHERE SM.IndentID = @IndentID
+ORDER BY SM.SupplyDate ASC, SM.SupplyID ASC";
+
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@IndentID", indentID)
+            };
+
+            return db.ExecuteQuery(query, parameters);
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-﻿@model SupplyBranchWeb.Models.DashboardViewModel
+@model SupplyBranchWeb.Models.DashboardViewModel
 @using System.Data
 @using System.Globalization
 @using SupplyBranchWeb.Services
@@ -8,23 +8,6 @@
     ViewData["Subtitle"] = "Supply Branch Management System";
 
     string displayName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
-
-    string PriorityText(int priority) => priority switch
-    {
-        1 => "Low",
-        2 => "Medium",
-        3 => "High",
-        4 => "Critical",
-        _ => "Medium"
-    };
-
-    string PriorityClass(int priority) => priority switch
-    {
-        4 => "badge-cancelled",
-        3 => "badge-draft",
-        2 => "badge-issued",
-        _ => "badge-open"
-    };
 }
 
 <section class="dashboard-heading">
@@ -38,27 +21,27 @@
 <nav class="dashboard-actions" aria-label="Dashboard quick actions">
     @if (Permissions.Can("IndentEntryer"))
     {
-        <a class="btn btn-primary" asp-controller="Indent" asp-action="Create"><span class="action-icon">+</span>New Indent</a>
+        <a class="btn btn-primary" asp-controller="Indent" asp-action="Create"><i class="bi bi-plus-lg action-icon" aria-hidden="true"></i>New Indent</a>
     }
     @if (Permissions.Can("SupplySearch"))
     {
-        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Index"><span class="action-icon">&#9638;</span>Generate Draft</a>
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Index"><i class="bi bi-file-earmark-plus action-icon" aria-hidden="true"></i>Generate Draft</a>
     }
     @if (Permissions.Can("DraftSearch"))
     {
-        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Drafts"><span class="action-icon">&#9633;</span>Draft Supplies</a>
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Drafts"><i class="bi bi-files action-icon" aria-hidden="true"></i>Draft Supplies</a>
     }
     @if (Permissions.Can("GeneralReport"))
     {
-        <a class="btn btn-secondary" asp-controller="Reports" asp-action="Index"><span class="action-icon">&#9636;</span>Reports</a>
+        <a class="btn btn-secondary" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart-line action-icon" aria-hidden="true"></i>Reports</a>
     }
     @if (Permissions.Can("StockBalance"))
     {
-        <a class="btn btn-secondary" asp-controller="Stock" asp-action="Balance"><span class="action-icon">&#9634;</span>Stock Balance</a>
+        <a class="btn btn-secondary" asp-controller="Stock" asp-action="Balance"><i class="bi bi-boxes action-icon" aria-hidden="true"></i>Stock Balance</a>
     }
     @if (Permissions.Can("SupplySearch"))
     {
-        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Performa" asp-route-id="0" target="_blank"><span class="action-icon">&#9635;</span>Blank Performa</a>
+        <a class="btn btn-secondary" asp-controller="Supply" asp-action="Performa" asp-route-id="0" target="_blank"><i class="bi bi-clipboard2 action-icon" aria-hidden="true"></i>Blank Performa</a>
     }
 </nav>
 
@@ -98,106 +81,15 @@
 </div>
 
 <div class="dashboard-work-area">
-    <section class="card dashboard-tasks" id="tasks">
-        <div class="card-head">
-            <div>
-                <h2>My Tasks</h2>
-                <p>Tasks for @User.Identity?.Name</p>
-            </div>
-            <span class="badge badge-open">@Model.PendingTasks open</span>
-        </div>
-
-        <form method="post" asp-controller="Home" asp-action="AddTask" class="toolbar dashboard-task-form">
-            @Html.AntiForgeryToken()
-            <div class="field task-description-field">
-                <label>New task</label>
-                <input type="text" name="taskDescription" maxlength="250" placeholder="What needs to be done?" required />
-            </div>
-            <div class="field task-priority-field">
-                <label>Priority</label>
-                <select name="priority">
-                    <option value="1">Low</option>
-                    <option value="2" selected>Medium</option>
-                    <option value="3">High</option>
-                    <option value="4">Critical</option>
-                </select>
-            </div>
-            <div class="field task-due-field">
-                <label>Due date</label>
-                <input type="date" name="dueDate" />
-            </div>
-            <button type="submit" class="btn btn-primary">Add task</button>
-        </form>
-
-        @if (Model.Tasks.Rows.Count == 0)
-        {
-            <div class="empty-state">
-                <strong>No tasks to show</strong>
-                Use Add task to create one.
-            </div>
-        }
-        else
-        {
-            <div class="table-wrap dashboard-task-table">
-                <table class="data">
-                    <thead>
-                        <tr>
-                            <th style="width:38px;"></th>
-                            <th>Task</th>
-                            <th style="width:92px;">Priority</th>
-                            <th style="width:105px;">Created</th>
-                            <th style="width:105px;">Due date</th>
-                            <th style="width:64px;"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (DataRow row in Model.Tasks.Rows)
-                        {
-                            int taskId = Convert.ToInt32(row["TaskID"]);
-                            int priority = row["Priority"] == DBNull.Value ? 2 : Convert.ToInt32(row["Priority"]);
-                            bool completed = row["IsCompleted"] != DBNull.Value && Convert.ToBoolean(row["IsCompleted"]);
-                            DateTime? created = row["CreatedDate"] == DBNull.Value ? null : Convert.ToDateTime(row["CreatedDate"]);
-                            DateTime? due = row["DueDate"] == DBNull.Value ? null : Convert.ToDateTime(row["DueDate"]);
-                            bool overdue = !completed && due.HasValue && due.Value.Date < DateTime.Today;
-
-                            <tr style="@(completed ? "opacity:.55;" : "")">
-                                <td>
-                                    <form method="post" asp-controller="Home" asp-action="ToggleTask" class="mb-0">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@taskId" />
-                                        <button type="submit" class="btn-link" title="@(completed ? "Mark as open" : "Mark as completed")">
-                                            @(completed ? "☑" : "☐")
-                                        </button>
-                                    </form>
-                                </td>
-                                <td style="@(completed ? "text-decoration:line-through;" : "")">@row["TaskDescription"]</td>
-                                <td><span class="badge @PriorityClass(priority)">@PriorityText(priority)</span></td>
-                                <td class="nowrap">@(created.HasValue ? created.Value.ToString("dd MMM yyyy") : "—")</td>
-                                <td class="nowrap" style="@(overdue ? "color:var(--danger);font-weight:600;" : "")">
-                                    @(due.HasValue ? due.Value.ToString("dd MMM yyyy") : "—")
-                                </td>
-                                <td>
-                                    <form method="post" asp-controller="Home" asp-action="DeleteTask" class="mb-0" data-confirm="Delete this task?">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@taskId" />
-                                        <button type="submit" class="btn-link" style="color:var(--danger);">Delete</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+    <partial name="_DashboardTasks" model="Model" />
 
     @if (Permissions.Can("GeneralReport"))
     {
     <section class="card dashboard-chart-card">
         <div class="card-head dashboard-chart-head">
             <div>
-                <h2>Category Supply: FY Comparison</h2>
-                <p>Compare approved and issued supply by category</p>
+                <h2><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Category Indent vs Supply: FY Comparison</h2>
+                <p>Compare indent and approved/issued supply by category</p>
             </div>
             <div class="dashboard-metric-toggle" role="group" aria-label="Chart measurement">
                 <button type="button" class="active" data-chart-metric="sheets" aria-pressed="true">Sheets</button>
@@ -207,17 +99,26 @@
 
         <div class="comparison-chart-toolbar">
             <div class="dashboard-chart-legend">
-                <span><i class="legend-swatch legend-last"></i>Last FY (@Model.LastFinancialYear)</span>
-                <span><i class="legend-swatch legend-current"></i>Current FY (@Model.CurrentFinancialYear)</span>
+                <span><i class="legend-swatch legend-last-indent"></i>Last FY (@Model.LastFinancialYear) Indent</span>
+                <span><i class="legend-swatch legend-last-supply"></i>Last FY (@Model.LastFinancialYear) Supply</span>
+                <span><i class="legend-swatch legend-current-indent"></i>Current FY (@Model.CurrentFinancialYear) Indent</span>
+                <span><i class="legend-swatch legend-current-supply"></i>Current FY (@Model.CurrentFinancialYear) Supply</span>
             </div>
             <span class="comparison-scale" data-chart-scale>Highest: 0</span>
         </div>
 
+        @if (Model.CategorySupplyComparison.Rows.Count > 0)
+        {
+            <div class="dashboard-chart-canvas-wrap" data-chart-canvas-wrap>
+                <canvas id="supplyComparisonChart" role="img" aria-label="Category indent and supply comparison for last and current financial year"></canvas>
+            </div>
+        }
+
         @if (Model.CategorySupplyComparison.Rows.Count == 0)
         {
             <div class="empty-state dashboard-chart-empty">
-                <strong>No supply comparison data</strong>
-                There is no approved or issued supply for the current or previous financial year.
+                <strong>No indent or supply comparison data</strong>
+                There is no indent entry or approved/issued supply for the current or previous financial year.
             </div>
         }
         else
@@ -225,32 +126,57 @@
             <div class="comparison-chart" data-metric="sheets">
                 @foreach (DataRow row in Model.CategorySupplyComparison.Rows)
                 {
+                    decimal lastIndentSheets = row["LastFyIndentSheets"] == DBNull.Value ? 0 : Convert.ToDecimal(row["LastFyIndentSheets"]);
+                    decimal currentIndentSheets = row["CurrentFyIndentSheets"] == DBNull.Value ? 0 : Convert.ToDecimal(row["CurrentFyIndentSheets"]);
+                    decimal lastIndentValue = row["LastFyIndentValue"] == DBNull.Value ? 0 : Convert.ToDecimal(row["LastFyIndentValue"]);
+                    decimal currentIndentValue = row["CurrentFyIndentValue"] == DBNull.Value ? 0 : Convert.ToDecimal(row["CurrentFyIndentValue"]);
                     decimal lastSheets = row["LastFySheets"] == DBNull.Value ? 0 : Convert.ToDecimal(row["LastFySheets"]);
                     decimal currentSheets = row["CurrentFySheets"] == DBNull.Value ? 0 : Convert.ToDecimal(row["CurrentFySheets"]);
                     decimal lastValue = row["LastFyValue"] == DBNull.Value ? 0 : Convert.ToDecimal(row["LastFyValue"]);
                     decimal currentValue = row["CurrentFyValue"] == DBNull.Value ? 0 : Convert.ToDecimal(row["CurrentFyValue"]);
                     <div class="comparison-row"
+                         data-last-indent-sheets="@lastIndentSheets.ToString(CultureInfo.InvariantCulture)"
+                         data-current-indent-sheets="@currentIndentSheets.ToString(CultureInfo.InvariantCulture)"
+                         data-last-indent-value="@lastIndentValue.ToString(CultureInfo.InvariantCulture)"
+                         data-current-indent-value="@currentIndentValue.ToString(CultureInfo.InvariantCulture)"
                          data-last-sheets="@lastSheets.ToString(CultureInfo.InvariantCulture)"
                          data-current-sheets="@currentSheets.ToString(CultureInfo.InvariantCulture)"
                          data-last-value="@lastValue.ToString(CultureInfo.InvariantCulture)"
                          data-current-value="@currentValue.ToString(CultureInfo.InvariantCulture)">
                         <div class="comparison-category-row">
                             <div class="comparison-category" title="@row["CategoryName"]">@row["CategoryName"]</div>
-                            <span class="comparison-trend" data-trend>0%</span>
+                            <div class="comparison-trends">
+                                <span class="comparison-trend trend-neutral" data-trend="indent" title="Indent change over last FY">Indent 0%</span>
+                                <span class="comparison-trend trend-neutral" data-trend="supply" title="Supply change over last FY">Supply 0%</span>
+                            </div>
                         </div>
                         <div class="comparison-series">
-                            <span class="comparison-series-label">@Model.LastFinancialYear</span>
-                            <div class="comparison-track" title="Last FY: @lastSheets.ToString("N0")">
-                                <span class="comparison-bar comparison-bar-last" data-bar="last"></span>
+                            <span class="comparison-series-label">@Model.LastFinancialYear Indent</span>
+                            <div class="comparison-track" title="Last FY Indent: @lastIndentSheets.ToString("N0")">
+                                <span class="comparison-bar comparison-bar-last-indent" data-bar="last-indent"></span>
                             </div>
-                            <span class="comparison-number" data-number="last">@lastSheets.ToString("N0")</span>
+                            <span class="comparison-number" data-number="last-indent">@lastIndentSheets.ToString("N0")</span>
                         </div>
                         <div class="comparison-series">
-                            <span class="comparison-series-label">@Model.CurrentFinancialYear</span>
-                            <div class="comparison-track" title="Current FY: @currentSheets.ToString("N0")">
-                                <span class="comparison-bar comparison-bar-current" data-bar="current"></span>
+                            <span class="comparison-series-label">@Model.LastFinancialYear Supply</span>
+                            <div class="comparison-track" title="Last FY Supply: @lastSheets.ToString("N0")">
+                                <span class="comparison-bar comparison-bar-last-supply" data-bar="last-supply"></span>
                             </div>
-                            <span class="comparison-number" data-number="current">@currentSheets.ToString("N0")</span>
+                            <span class="comparison-number" data-number="last-supply">@lastSheets.ToString("N0")</span>
+                        </div>
+                        <div class="comparison-series">
+                            <span class="comparison-series-label">@Model.CurrentFinancialYear Indent</span>
+                            <div class="comparison-track" title="Current FY Indent: @currentIndentSheets.ToString("N0")">
+                                <span class="comparison-bar comparison-bar-current-indent" data-bar="current-indent"></span>
+                            </div>
+                            <span class="comparison-number" data-number="current-indent">@currentIndentSheets.ToString("N0")</span>
+                        </div>
+                        <div class="comparison-series">
+                            <span class="comparison-series-label">@Model.CurrentFinancialYear Supply</span>
+                            <div class="comparison-track" title="Current FY Supply: @currentSheets.ToString("N0")">
+                                <span class="comparison-bar comparison-bar-current-supply" data-bar="current-supply"></span>
+                            </div>
+                            <span class="comparison-number" data-number="current-supply">@currentSheets.ToString("N0")</span>
                         </div>
                     </div>
                 }
@@ -261,6 +187,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
     <script>
         (() => {
             const chart = document.querySelector('.comparison-chart');
@@ -269,41 +196,128 @@
 
             const formatNumber = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 
+            // Chart.js grouped bar chart (canvas above the detailed comparison rows).
+            // Four bars per category: Last FY Indent, Last FY Supply, Current FY Indent, Current FY Supply.
+            // It shares the Sheets / Value toggle with the accessible bar list.
+            const canvas = document.getElementById('supplyComparisonChart');
+            const series = [
+                { id: 'last-indent', label: 'Last FY Indent', color: 'rgba(148, 163, 184, .42)', hover: 'rgba(148, 163, 184, .62)' },
+                { id: 'last-supply', label: 'Last FY Supply', color: 'rgba(100, 116, 139, .88)', hover: 'rgba(71, 85, 105, .97)' },
+                { id: 'current-indent', label: 'Current FY Indent', color: 'rgba(129, 140, 248, .55)', hover: 'rgba(99, 102, 241, .78)' },
+                { id: 'current-supply', label: 'Current FY Supply', color: 'rgba(99, 102, 241, .92)', hover: 'rgba(124, 58, 237, 1)' }
+            ];
+            const datasetKeys = {
+                sheets: ['lastIndentSheets', 'lastSheets', 'currentIndentSheets', 'currentSheets'],
+                value: ['lastIndentValue', 'lastValue', 'currentIndentValue', 'currentValue']
+            };
+            let canvasChart = null;
+            if (canvas && typeof window.Chart !== 'undefined') {
+                const allRows = [...chart.querySelectorAll('.comparison-row')];
+                const labels = allRows.map(row => (row.querySelector('.comparison-category')?.textContent || '').trim());
+                const axisColor = getComputedStyle(document.body).getPropertyValue('--muted').trim() || '#94a3b8';
+                canvasChart = new Chart(canvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: series.map(s => ({
+                            label: s.label,
+                            data: [],
+                            backgroundColor: s.color,
+                            hoverBackgroundColor: s.hover,
+                            borderRadius: 6,
+                            maxBarThickness: 22
+                        }))
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 450 },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (ctx) {
+                                        const isValue = chart.dataset.metric === 'value';
+                                        return ctx.dataset.label + ': ' + (isValue ? 'Rs. ' : '') + formatNumber.format(ctx.parsed.y || 0);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: axisColor, maxRotation: 35, minRotation: 0, autoSkip: false, font: { size: 10 } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(148, 163, 184, .16)' },
+                                ticks: { color: axisColor, precision: 0 }
+                            }
+                        }
+                    }
+                });
+
+                // Keep axis label colours readable when the dark/light theme is toggled.
+                let lastLightTheme = document.body.classList.contains('light');
+                new MutationObserver(() => {
+                    const isLightTheme = document.body.classList.contains('light');
+                    if (isLightTheme === lastLightTheme) return;
+                    lastLightTheme = isLightTheme;
+                    const tickColor = getComputedStyle(document.body).getPropertyValue('--muted').trim() || '#94a3b8';
+                    canvasChart.options.scales.x.ticks.color = tickColor;
+                    canvasChart.options.scales.y.ticks.color = tickColor;
+                    canvasChart.update('none');
+                }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            }
+
             function updateChart(metric) {
                 const rows = [...chart.querySelectorAll('.comparison-row')];
-                const lastKey = metric === 'value' ? 'lastValue' : 'lastSheets';
-                const currentKey = metric === 'value' ? 'currentValue' : 'currentSheets';
-                const values = rows.flatMap(row => [Number(row.dataset[lastKey]) || 0, Number(row.dataset[currentKey]) || 0]);
+                const valueMode = metric === 'value';
+                const keys = valueMode ? datasetKeys.value : datasetKeys.sheets;
+                const values = rows.flatMap(row => keys.map(key => Number(row.dataset[key]) || 0));
                 const maxValue = Math.max(0, ...values);
+                const formatWithUnit = value => (valueMode ? 'Rs. ' : '') + formatNumber.format(value);
 
                 for (const row of rows) {
-                    const last = Number(row.dataset[lastKey]) || 0;
-                    const current = Number(row.dataset[currentKey]) || 0;
-                    const lastBar = row.querySelector('[data-bar="last"]');
-                    const currentBar = row.querySelector('[data-bar="current"]');
+                    series.forEach((s, i) => {
+                        const value = Number(row.dataset[keys[i]]) || 0;
+                        const bar = row.querySelector(`[data-bar="${s.id}"]`);
+                        const number = row.querySelector(`[data-number="${s.id}"]`);
+                        if (bar) {
+                            bar.style.width = maxValue ? `${Math.max(value ? 2 : 0, value / maxValue * 100)}%` : '0%';
+                            bar.parentElement.title = `${s.label}: ${formatWithUnit(value)}`;
+                        }
+                        if (number) number.textContent = formatWithUnit(value);
+                    });
 
-                    lastBar.style.width = maxValue ? `${Math.max(last ? 2 : 0, last / maxValue * 100)}%` : '0%';
-                    currentBar.style.width = maxValue ? `${Math.max(current ? 2 : 0, current / maxValue * 100)}%` : '0%';
-                    lastBar.parentElement.title = `Last FY: ${metric === 'value' ? 'Rs. ' : ''}${formatNumber.format(last)}`;
-                    currentBar.parentElement.title = `Current FY: ${metric === 'value' ? 'Rs. ' : ''}${formatNumber.format(current)}`;
-                    row.querySelector('[data-number="last"]').textContent = metric === 'value' ? `Rs. ${formatNumber.format(last)}` : formatNumber.format(last);
-                    row.querySelector('[data-number="current"]').textContent = metric === 'value' ? `Rs. ${formatNumber.format(current)}` : formatNumber.format(current);
-
-                    const trend = last > 0 ? ((current - last) / last * 100) : (current > 0 ? 100 : 0);
-                    const trendElement = row.querySelector('[data-trend]');
-                    const trendDirection = trend > 0 ? 'up' : (trend < 0 ? 'down' : 'neutral');
-                    trendElement.textContent = trendDirection === 'neutral'
-                        ? '— 0.0%'
-                        : `${trendDirection === 'up' ? '▲' : '▼'} ${Math.abs(trend).toFixed(1)}%`;
-                    trendElement.className = `comparison-trend trend-${trendDirection}`;
-                    trendElement.title = trendDirection === 'up'
-                        ? 'Increase over last FY'
-                        : (trendDirection === 'down' ? 'Decrease over last FY' : 'No change over last FY');
+                    const trends = [
+                        { id: 'indent', label: 'Indent', last: Number(row.dataset[keys[0]]) || 0, current: Number(row.dataset[keys[2]]) || 0 },
+                        { id: 'supply', label: 'Supply', last: Number(row.dataset[keys[1]]) || 0, current: Number(row.dataset[keys[3]]) || 0 }
+                    ];
+                    for (const trend of trends) {
+                        const element = row.querySelector(`[data-trend="${trend.id}"]`);
+                        if (!element) continue;
+                        const percent = trend.last > 0 ? ((trend.current - trend.last) / trend.last * 100) : (trend.current > 0 ? 100 : 0);
+                        const direction = percent > 0 ? 'up' : (percent < 0 ? 'down' : 'neutral');
+                        element.textContent = trend.label + ' ' + (direction === 'neutral' ? '— 0.0%' : (direction === 'up' ? '▲ ' : '▼ ') + Math.abs(percent).toFixed(1) + '%');
+                        element.className = `comparison-trend trend-${direction}`;
+                        element.title = `${trend.label} ${direction === 'up' ? 'increase' : (direction === 'down' ? 'decrease' : 'no change')} over last FY`;
+                    }
                 }
 
                 const scaleElement = chart.closest('.dashboard-chart-card').querySelector('[data-chart-scale]');
-                scaleElement.textContent = `Highest: ${metric === 'value' ? 'Rs. ' : ''}${formatNumber.format(maxValue)}`;
+                scaleElement.textContent = `Highest: ${formatWithUnit(maxValue)}`;
                 chart.dataset.metric = metric;
+
+                if (canvasChart) {
+                    canvasChart.data.datasets.forEach((dataset, i) => {
+                        dataset.data = rows.map(row => Number(row.dataset[keys[i]]) || 0);
+                    });
+                    canvasChart.options.scales.y.ticks.callback = function (value) {
+                        return valueMode ? 'Rs. ' + formatNumber.format(value) : formatNumber.format(value);
+                    };
+                    canvasChart.update();
+                }
                 buttons.forEach(button => {
                     const selected = button.dataset.chartMetric === metric;
                     button.classList.toggle('active', selected);

@@ -18,8 +18,6 @@
 
         return string.Equals(item.Action, currentAction, StringComparison.OrdinalIgnoreCase);
     }
-
-    string IconPath(string key) => NavCatalog.Icons.TryGetValue(key, out string? path) ? path : NavCatalog.Icons["dot"];
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -28,6 +26,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Supply Branch</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/datatables/css/dataTables.dataTables.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/print.css" asp-append-version="true" media="print" />
     <script>
         (function () {
             try {
@@ -54,7 +57,7 @@
 
                 <button type="button" class="icon-btn top-nav-mobile-toggle" id="topNavMobileToggle"
                         aria-label="Toggle navigation" aria-controls="topNavigation" aria-expanded="false">
-                    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+                    <i class="bi bi-list" aria-hidden="true"></i>
                 </button>
 
                 <nav class="top-navigation" id="topNavigation" aria-label="Main navigation">
@@ -84,7 +87,7 @@
                             <div class="top-nav-dropdown @(sectionActive ? "active" : "")">
                                 <button type="button" class="top-nav-trigger" aria-expanded="false">
                                     @navSection.Title
-                                    <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+                                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
                                 </button>
                                 @if (grouped)
                                 {
@@ -102,7 +105,7 @@
                                                        aria-current="@(IsActive(item) ? "page" : null)"
                                                        asp-controller="@item.Controller"
                                                        asp-action="@item.Action">
-                                                        <svg viewBox="0 0 24 24"><path d="@IconPath(item.Icon)" /></svg>
+                                                        <i class="bi @NavCatalog.BiIcon(item.Icon)" aria-hidden="true"></i>
                                                         <span>@item.Text</span>
                                                     </a>
                                                 }
@@ -119,7 +122,7 @@
                                                aria-current="@(IsActive(item) ? "page" : null)"
                                                asp-controller="@item.Controller"
                                                asp-action="@item.Action">
-                                                <svg viewBox="0 0 24 24"><path d="@IconPath(item.Icon)" /></svg>
+                                                <i class="bi @NavCatalog.BiIcon(item.Icon)" aria-hidden="true"></i>
                                                 <span>@item.Text</span>
                                             </a>
                                         }
@@ -132,10 +135,10 @@
 
                 <div class="topbar-right">
                     <button type="button" class="icon-btn top-nav-search-toggle" id="topNavSearchToggle" title="Search menu (Ctrl+K)" aria-label="Search menu" aria-expanded="false">
-                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+                        <i class="bi bi-search" aria-hidden="true"></i>
                     </button>
                     <button type="button" class="icon-btn" id="themeToggle" title="Toggle theme">
-                        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+                        <i class="bi bi-moon-stars" aria-hidden="true"></i>
                     </button>
 
                     <div class="user-chip">
@@ -149,14 +152,14 @@
                     <form method="post" asp-controller="Account" asp-action="Logout" class="mb-0">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="icon-btn" title="Sign out">
-                            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                         </button>
                     </form>
                 </div>
             </header>
 
             <div class="top-nav-search" id="topNavSearch">
-                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                <i class="bi bi-search" aria-hidden="true"></i>
                 <input type="text" id="navSearch" placeholder="Search menu" autocomplete="off" />
             </div>
 
@@ -181,7 +184,35 @@
 
     <div class="toast-stack" id="toastStack"></div>
 
+    @* Image lightbox modal (Alpine.js). Opened by ui.js through the ui-lightbox window event. *@
+    <div class="ui-lightbox" id="uiLightbox"
+         x-data="{ open: false, src: '', alt: 'Preview' }"
+         x-cloak
+         :class="{ 'is-open': open }"
+         x-effect="document.body.classList.toggle('ui-modal-open', open)"
+         @@ui-lightbox.window="open = true; src = $event.detail.src || ''; alt = $event.detail.alt || 'Preview'"
+         @@keydown.escape.window="open = false">
+        <div class="ui-lightbox-backdrop" @@click="open = false"></div>
+        <figure class="ui-lightbox-dialog" role="dialog" aria-modal="true" aria-label="Image preview">
+            <button type="button" class="ui-lightbox-close" @@click="open = false" aria-label="Close preview">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+            <img :src="src" :alt="alt" />
+            <figcaption x-text="alt"></figcaption>
+        </figure>
+    </div>
+
+    @* Floating, draggable AI Assistant launcher (shown on every signed-in page). *@
+    <partial name="_AiAssistantWidget" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/lib/datatables/js/dataTables.min.js" asp-append-version="true"></script>
+    <script src="~/lib/htmx/htmx.min.js" asp-append-version="true"></script>
+    <script src="~/lib/alpinejs/cdn.min.js" asp-append-version="true" defer></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/ui.js" asp-append-version="true"></script>
+    <script src="~/js/ai-assistant-widget.js" asp-append-version="true"></script>
+    <script src="~/js/motion.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

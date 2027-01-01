@@ -117,37 +117,117 @@ namespace SupplyBranchWeb.DataAccess
             };
         }
 
+        /// <summary>
+        /// Category-wise comparison for the dashboard card "Category Indent vs Supply: FY Comparison".
+        /// Supply = Approved / Issued supplies (SupplyMaster.StatusID IN (2, 3)) for the stored FinancialYear.
+        /// Indent = non-cancelled indent entries whose IndentDate falls in the financial year (July - June);
+        /// IndentMaster has no FinancialYear column, so the FY is derived from IndentDate using the same FY
+        /// boundaries. Draft / Open / Partial / Closed indents all count because they are requested quantities.
+        /// Both sides return the same columns: sheets, pieces and value (TotalPieces x Denomination) for
+        /// the last and current FY. Supply columns keep their original names (LastFySheets, CurrentFySheets,
+        /// LastFyValue, CurrentFyValue); indent columns are prefixed with Indent.
+        /// </summary>
         public DataTable GetCategorySupplyComparison(string currentFY, string lastFY)
         {
+            (DateTime currentStart, DateTime currentEnd) = GetFinancialYearDates(currentFY);
+            (DateTime lastStart, DateTime lastEnd) = GetFinancialYearDates(lastFY);
+
             string query = @"
+;WITH IndentAgg AS
+(
+    SELECT
+        ID.CategoryID,
+        SUM(CASE WHEN IM.IndentDate >= @CurrentFyStart AND IM.IndentDate < @CurrentFyEnd THEN CAST(ISNULL(ID.SheetQty, 0) AS DECIMAL(18, 2)) ELSE 0 END) AS CurrentFySheets,
+        SUM(CASE WHEN IM.IndentDate >= @LastFyStart    AND IM.IndentDate < @LastFyEnd    THEN CAST(ISNULL(ID.SheetQty, 0) AS DECIMAL(18, 2)) ELSE 0 END) AS LastFySheets,
+        SUM(CASE WHEN IM.IndentDate >= @CurrentFyStart AND IM.IndentDate < @CurrentFyEnd THEN CAST(ISNULL(ID.TotalPieces, 0) AS DECIMAL(18, 2)) ELSE 0 END) AS CurrentFyPieces,
+        SUM(CASE WHEN IM.IndentDate >= @LastFyStart    AND IM.IndentDate < @LastFyEnd    THEN CAST(ISNULL(ID.TotalPieces, 0) AS DECIMAL(18, 2)) ELSE 0 END) AS LastFyPieces,
+        SUM(CASE WHEN IM.IndentDate >= @CurrentFyStart AND IM.IndentDate < @CurrentFyEnd
+                 THEN CAST(ISNULL(ID.TotalPieces, 0) AS DECIMAL(18, 2)) * ISNULL(D.Denomination, 0)
+                 ELSE 0 END) AS CurrentFyValue,
+        SUM(CASE WHEN IM.IndentDate >= @LastFyStart    AND IM.IndentDate < @LastFyEnd
+                 THEN CAST(ISNULL(ID.TotalPieces, 0) AS DECIMAL(18, 2)) * ISNULL(D.Denomination, 0)
+                 ELSE 0 END) AS LastFyValue
+    FROM IndentDetail ID
+    INNER JOIN IndentMaster IM ON ID.IndentID = IM.IndentID
+    LEFT JOIN Denomination D ON ID.DenominationID = D.DenominationID
+    WHERE ((IM.IndentDate >= @CurrentFyStart AND IM.IndentDate < @CurrentFyEnd)
+        OR (IM.IndentDate >= @LastFyStart    AND IM.IndentDate < @LastFyEnd))
+      AND ISNULL(IM.StatusID, 0) <> 4
+      AND ISNULL(IM.IndentStatus, 0) <> 4
+    GROUP BY ID.CategoryID
+),
+SupplyAgg AS
+(
+    SELECT
+        SD.CategoryID,
+        SUM(CASE WHEN SM.FinancialYear = @CurrentFY THEN CAST(ISNULL(SD.SupplyQty, 0) AS DECIMAL(18, 2)) ELSE 0 END) AS CurrentFySheets,
+        SUM(CASE WHEN SM.FinancialYear = @LastFY    THEN CAST(ISNULL(SD.SupplyQty, 0) AS DECIMAL(18, 2)) ELSE 0 END) AS LastFySheets,
+        SUM(CASE WHEN SM.FinancialYear = @CurrentFY THEN CAST(ISNULL(SD.TotalPieces, 0) AS DECIMAL(18, 2)) ELSE 0 END) AS CurrentFyPieces,
+        SUM(CASE WHEN SM.FinancialYear = @LastFY    THEN CAST(ISNULL(SD.TotalPieces, 0) AS DECIMAL(18, 2)) ELSE 0 END) AS LastFyPieces,
+        SUM(CASE WHEN SM.FinancialYear = @CurrentFY
+                 THEN CAST(ISNULL(SD.TotalPieces, 0) AS DECIMAL(18, 2)) * ISNULL(D.Denomination, 0)
+                 ELSE 0 END) AS CurrentFyValue,
+        SUM(CASE WHEN SM.FinancialYear = @LastFY
+                 THEN CAST(ISNULL(SD.TotalPieces, 0) AS DECIMAL(18, 2)) * ISNULL(D.Denomination, 0)
+                 ELSE 0 END) AS LastFyValue
+    FROM SupplyDetail SD
+    INNER JOIN SupplyMaster SM ON SD.SupplyID = SM.SupplyID
+    LEFT JOIN Denomination D ON SD.DenominationID = D.DenominationID
+    WHERE SM.FinancialYear IN (@CurrentFY, @LastFY)
+      AND SM.StatusID IN (2, 3)
+    GROUP BY SD.CategoryID
+)
 SELECT
     SC.Name AS CategoryName,
-    SUM(CASE WHEN SM.FinancialYear = @CurrentFY THEN ISNULL(SD.SupplyQty, 0) ELSE 0 END) AS CurrentFySheets,
-    SUM(CASE WHEN SM.FinancialYear = @LastFY    THEN ISNULL(SD.SupplyQty, 0) ELSE 0 END) AS LastFySheets,
-    SUM(CASE WHEN SM.FinancialYear = @CurrentFY THEN ISNULL(SD.TotalPieces, 0) ELSE 0 END) AS CurrentFyPieces,
-    SUM(CASE WHEN SM.FinancialYear = @LastFY    THEN ISNULL(SD.TotalPieces, 0) ELSE 0 END) AS LastFyPieces,
-    SUM(CASE WHEN SM.FinancialYear = @CurrentFY
-             THEN CAST(ISNULL(SD.TotalPieces, 0) AS DECIMAL(18, 2)) * ISNULL(D.Denomination, 0)
-             ELSE 0 END) AS CurrentFyValue,
-    SUM(CASE WHEN SM.FinancialYear = @LastFY
-             THEN CAST(ISNULL(SD.TotalPieces, 0) AS DECIMAL(18, 2)) * ISNULL(D.Denomination, 0)
-             ELSE 0 END) AS LastFyValue
-FROM SupplyDetail SD
-INNER JOIN SupplyMaster SM ON SD.SupplyID = SM.SupplyID
-INNER JOIN StampCategory SC ON SD.CategoryID = SC.CategoryID
-LEFT JOIN Denomination D ON SD.DenominationID = D.DenominationID
-WHERE SM.FinancialYear IN (@CurrentFY, @LastFY)
-  AND SM.StatusID IN (2, 3)
-GROUP BY SC.Name
+    ISNULL(I.LastFySheets, 0)    AS LastFyIndentSheets,
+    ISNULL(I.CurrentFySheets, 0) AS CurrentFyIndentSheets,
+    ISNULL(I.LastFyPieces, 0)    AS LastFyIndentPieces,
+    ISNULL(I.CurrentFyPieces, 0) AS CurrentFyIndentPieces,
+    ISNULL(I.LastFyValue, 0)     AS LastFyIndentValue,
+    ISNULL(I.CurrentFyValue, 0)  AS CurrentFyIndentValue,
+    ISNULL(S.LastFySheets, 0)    AS LastFySheets,
+    ISNULL(S.CurrentFySheets, 0) AS CurrentFySheets,
+    ISNULL(S.LastFyPieces, 0)    AS LastFyPieces,
+    ISNULL(S.CurrentFyPieces, 0) AS CurrentFyPieces,
+    ISNULL(S.LastFyValue, 0)     AS LastFyValue,
+    ISNULL(S.CurrentFyValue, 0)  AS CurrentFyValue
+FROM StampCategory SC
+LEFT JOIN IndentAgg I ON I.CategoryID = SC.CategoryID
+LEFT JOIN SupplyAgg S ON S.CategoryID = SC.CategoryID
+WHERE I.CategoryID IS NOT NULL OR S.CategoryID IS NOT NULL
 ORDER BY SC.Name;";
 
             SqlParameter[] parameters =
             {
-        new SqlParameter("@CurrentFY", currentFY ?? string.Empty),
-        new SqlParameter("@LastFY", lastFY ?? string.Empty)
-    };
+                new SqlParameter("@CurrentFY", currentFY ?? string.Empty),
+                new SqlParameter("@LastFY", lastFY ?? string.Empty),
+                new SqlParameter("@CurrentFyStart", currentStart),
+                new SqlParameter("@CurrentFyEnd", currentEnd),
+                new SqlParameter("@LastFyStart", lastStart),
+                new SqlParameter("@LastFyEnd", lastEnd)
+            };
 
             return db.ExecuteQuery(query, parameters);
+        }
+
+        /// <summary>July 1 .. next July 1 boundaries for a financial year label such as "26-27" (Pakistan FY: July - June).</summary>
+        private static (DateTime Start, DateTime End) GetFinancialYearDates(string? fy)
+        {
+            string label = (fy ?? string.Empty).Trim();
+            string startPart = label.Split('-')[0];
+            int startYear;
+            if (startPart.Length is 2 or 4 && int.TryParse(startPart, out int parsed))
+            {
+                startYear = startPart.Length == 2 ? 2000 + parsed : parsed;
+            }
+            else
+            {
+                FinancialYearRange fallback = GetFinancialYearsRange(DateTime.Today);
+                startYear = 2000 + int.Parse(fallback.CurrentFY.Split('-')[0]);
+            }
+
+            DateTime start = new DateTime(startYear, 7, 1);
+            return (start, start.AddYears(1));
         }
 
         public int GetSheetsPerCase(int categoryID, int denominationID)
@@ -448,9 +528,12 @@ SELECT CASE WHEN @IndentID IS NULL THEN 0 ELSE 1 END;";
          WHERE U.CategoryID = vwIndentBalance.CategoryID
            AND U.DenominationID = vwIndentBalance.DenominationID) AS SheetsPerCase,
 
-        SupplySheets,
-        SupplyLoosePieces,
-        SupplyTotalPieces
+        -- A new supply always starts with empty quantities. Previously supplied
+        -- quantities stay visible through the Indent / Pending / Balance columns.
+        0 AS SupplySheets,
+        0 AS SupplyPieces,
+        0 AS SupplyLoosePieces,
+        0 AS SupplyTotalPieces
 
     FROM vwIndentBalance
 
